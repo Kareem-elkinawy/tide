@@ -9,6 +9,15 @@ export const HistoryIcon = () => (
 export const InsightsIcon = () => (
   <svg {...base}><path d="M6 20v-7M12 20V5M18 20v-10" /></svg>
 )
+export const ClockIcon = () => (
+  <svg {...base}><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
+)
+export const UploadIcon = () => (
+  <svg {...base}><path d="M12 15V4M8 8l4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" /></svg>
+)
+export const DownloadIcon = () => (
+  <svg {...base}><path d="M12 4v11M8 11l4 4 4-4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" /></svg>
+)
 export const SettingsIcon = () => (
   <svg {...base}><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>
 )

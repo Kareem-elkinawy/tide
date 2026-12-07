@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide: proposals</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#DCE9E2;--tile:#CBDDD3;--paper:#F6FAF8;--ink:#17323A;--ink2:#3F5E65;--line:#B9CFC5;--butter:#F2C94C;--berry:#B5385A}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,system-ui,sans-serif;background:#e9efec;color:var(--ink);padding:32px 16px;display:flex;flex-direction:column;align-items:center;gap:28px}
+h1{font-family:Fraunces,serif;font-weight:600;font-size:28px;text-align:center}
+h2.sec{font-family:Fraunces,serif;font-weight:500;font-size:22px;text-align:center}
+.sub{color:var(--ink2);max-width:560px;text-align:center;font-size:15px;line-height:1.5;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:32px;justify-content:center}
+.cap{text-align:center;font-size:14px;color:var(--ink2);margin-top:12px;max-width:320px;line-height:1.4}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+.phone{width:320px;height:660px;border-radius:44px;background:var(--bg);border:8px solid #101c20;position:relative;overflow:hidden;box-shadow:0 20px 50px rgba(23,50,58,.25)}
+.status{display:flex;justify-content:space-between;padding:14px 26px 0;font-size:13px;font-weight:600}
+.pad{padding:14px 20px}
+.h{font-family:Fraunces,serif;font-weight:500;font-size:28px;margin-top:8px}
+.hint{color:var(--ink2);font-size:13px;margin-top:4px;line-height:1.4}
+.dim{position:absolute;inset:0;background:rgba(16,28,32,.5)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:30px 30px 0 0;padding:0 18px 18px}
+.grabarea{padding:10px 0 6px;cursor:grab;touch-action:none;display:flex;align-items:center;justify-content:center;position:relative}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line)}
+.close{position:absolute;right:-4px;top:2px;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--ink2)}
+.close span{width:30px;height:30px;border-radius:50%;background:var(--tile);display:grid;place-items:center;font-size:16px}
+.sheet h3{font-family:Fraunces,serif;font-weight:500;font-size:24px}
+.lbl{font-size:13px;font-weight:600;margin:14px 0 8px}
+.field{display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:15px}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;background:var(--tile);display:inline-flex;align-items:center;font-size:14px}
+.chip.on{background:var(--ink);color:#fff}
+.save{margin-top:16px;width:100%;height:54px;border-radius:27px;background:var(--ink);color:#F6FAF8;font-size:17px;font-weight:600;text-align:center}
+.pill{position:absolute;left:14px;right:14px;bottom:12px;height:64px;display:flex;gap:4px;padding:6px;border-radius:32px;background:rgba(246,250,248,.85);border:1px solid var(--line)}
+/* settings */
+.grp-title{font-size:13px;font-weight:600;color:var(--ink2);margin:20px 4px 8px}
+.card{background:var(--paper);border-radius:20px;overflow:hidden}
+.act{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;font-size:15px;border-bottom:1px solid var(--tile);min-height:56px}
+.act:last-child{border:0}
+.act .ic{width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:16px;flex:none}
+.act small{display:block;font-size:12px;color:var(--ink2);margin-top:2px}
+.act .chev{margin-left:auto;color:var(--ink2);font-size:20px}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;font-size:15px;border-bottom:1px solid var(--tile);min-height:56px}
+.ctl:last-child{border:0}
+.ctl .box{width:130px;height:38px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:flex-end;padding:0 10px;color:var(--ink2);font-size:14px}
+.seg{display:flex;background:var(--tile);border-radius:12px;padding:3px}
+.seg span{padding:7px 12px;border-radius:9px;font-size:13px}
+.seg .on{background:var(--ink);color:#fff}
+.soon{display:flex;align-items:center;gap:12px;padding:12px 16px;opacity:.6;font-size:15px;border-bottom:1px dashed var(--line)}
+.soon:last-child{border:0}
+.badge{margin-left:auto;font-size:11px;font-weight:600;padding:3px 9px;border-radius:10px;background:var(--tile)}
+.info{display:flex;gap:10px;padding:2px 6px;font-size:13px;line-height:1.5;color:var(--ink2);margin-top:12px}
+.info b{color:var(--ink)}
+.i{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ink2);display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:2px}
+.demo-page{padding:14px 20px}
+.btn-small{margin-top:12px;padding:10px 16px;border-radius:20px;background:var(--ink);color:#fff;font-size:14px;font-weight:600}
+</style>
+</head>
+<body>
+<div>
+  <h1>Tide: proposals</h1>
+  <p class="sub">Three things to look at: the date and time fix, sheets you can drag away, and a clearer Settings page. Nothing here is built into the real app yet.</p>
+</div>
+
+<h2 class="sec">1. Date and time</h2>
+<div class="row">
+  <div>
+    <div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="pad" style="opacity:.5"><div class="h">Good morning</div></div><div class="dim"></div>
+      <div class="sheet">
+        <div class="grabarea"><div class="grab"></div><button class="close" aria-label="Close"><span>✕</span></button></div>
+        <h3>When was it?</h3>
+        <div class="lbl">Date and time</div>
+        <div class="two"><div class="field">📅&nbsp; Mon, 7 Dec</div><div class="field">🕒&nbsp; 3:52 AM</div></div>
+        <div class="hint" style="margin-top:8px">Both fields fit the screen. Each opens the iPhone date or time picker.</div>
+        <button class="save">Done</button>
+      </div></div>
+    <div class="cap"><b>Option A:</b> two fields side by side. Familiar and precise.</div>
+  </div>
+  <div>
+    <div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="pad" style="opacity:.5"><div class="h">Good morning</div></div><div class="dim"></div>
+      <div class="sheet">
+        <div class="grabarea"><div class="grab"></div><button class="close" aria-label="Close"><span>✕</span></button></div>
+        <h3>When was it?</h3>
+        <div class="lbl">Day</div>
+        <div class="chips"><span class="chip on">Today</span><span class="chip">Yesterday</span><span class="chip">Pick date…</span></div>
+        <div class="lbl">Time</div>
+        <div class="field" style="width:160px">🕒&nbsp; 3:52 AM</div>
+        <div class="hint" style="margin-top:8px">Most logs are today or yesterday, so that is one tap.</div>
+        <button class="save">Done</button>
+      </div></div>
+    <div class="cap"><b>Option B:</b> one-tap days plus a time field. Faster for most logs.</div>
+  </div>
+</div>
+
+<h2 class="sec">2. Sheets you can drag away</h2>
+<div class="row">
+  <div>
+    <div class="phone" id="demo">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="demo-page"><div class="h">Good morning</div><div class="hint">Drag the grey bar down, or tap ✕.</div>
+        <button class="btn-small" id="reopen" hidden>Open the sheet again</button></div>
+      <div class="dim" id="dim"></div>
+      <div class="sheet" id="sh">
+        <div class="grabarea" id="grab"><div class="grab"></div><button class="close" id="x" aria-label="Close"><span>✕</span></button></div>
+        <h3>How did it go?</h3>
+        <div class="lbl">Pick the closest pebble</div>
+        <div class="chips"><span class="chip">Type 3</span><span class="chip on">Type 4</span><span class="chip">Type 5</span></div>
+        <button class="save">Save</button>
+      </div>
+    </div>
+    <div class="cap">Try it: the sheet follows your finger. Drag past about a third of its height, or flick, and it closes. Let go early and it springs back. A visible ✕ button is there too, because the grey bar is easy to miss.</div>
+  </div>
+</div>
+
+<h2 class="sec">3. Settings: what you can tap</h2>
+<div class="row">
+  <div>
+    <div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="pad" style="padding-top:6px;height:600px;overflow:hidden">
+        <div class="h">Settings</div>
+        <div class="grp-title">Your details</div>
+        <div class="card">
+          <div class="ctl"><span>Your name</span><div class="box">Optional</div></div>
+          <div class="ctl"><span>Appearance</span><div class="seg"><span class="on">Auto</span><span>Light</span><span>Dark</span></div></div>
+        </div>
+        <div class="grp-title">Your data</div>
+        <div class="card">
+          <button class="act"><span class="ic">⇪</span><span>Back up my data<small>11 logs</small></span><span class="chev">›</span></button>
+          <button class="act"><span class="ic">⇩</span><span>Restore from backup<small>Adds logs from a file</small></span><span class="chev">›</span></button>
+        </div>
+        <div class="grp-title">Coming later</div>
+        <div class="card" style="background:transparent;border:1.5px dashed var(--line)">
+          <div class="soon"><span>Daily reminder</span><span class="badge">Soon</span></div>
+          <div class="soon"><span>Report for my doctor</span><span class="badge">Soon</span></div>
+          <div class="soon"><span>App lock</span><span class="badge">Soon</span></div>
+        </div>
+        <div class="grp-title">About</div>
+        <div class="info"><span class="i">i</span><span><b>Your data stays on this phone.</b> Nothing is sent anywhere. Deleting the app or clearing Safari data erases your logs, so back up now and then.</span></div>
+        <div class="info"><span class="i">i</span><span><b>Install on iPhone.</b> In Safari, tap Share, then Add to Home Screen.</span></div>
+        <div class="info" style="margin-top:8px"><span class="i" style="visibility:hidden">i</span><span>Tide 1.0</span></div>
+      </div>
+      <div class="pill"></div>
+    </div>
+    <div class="cap">Rows with an icon and a chevron open something. Boxed fields and switches are controls. Dashed, faded rows with a "Soon" badge are not available yet. Plain text with an ⓘ is only information.</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const sh = document.getElementById('sh'), dim = document.getElementById('dim'), grab = document.getElementById('grab'), reopen = document.getElementById('reopen');
+  let startY = 0, dy = 0, dragging = false, t0 = 0;
+  const set = (y, anim) => { sh.style.transition = anim ? 'transform .28s cubic-bezier(.2,.8,.2,1)' : 'none'; sh.style.transform = `translateY(${y}px)`; dim.style.transition = anim ? 'opacity .28s' : 'none'; dim.style.opacity = Math.max(0, 1 - y / sh.offsetHeight); };
+  const close = () => { set(sh.offsetHeight + 20, true); setTimeout(() => { dim.style.display = 'none'; reopen.hidden = false; }, 280); };
+  grab.addEventListener('pointerdown', e => { if (e.target.closest('#x')) return; dragging = true; startY = e.clientY; t0 = e.timeStamp; grab.setPointerCapture(e.pointerId); });
+  grab.addEventListener('pointermove', e => { if (!dragging) return; dy = Math.max(0, e.clientY - startY); set(dy, false); });
+  const end = e => { if (!dragging) return; dragging = false; const v = dy / Math.max(1, e.timeStamp - t0); if (dy > sh.offsetHeight / 3 || v > 0.6 && dy > 30) close(); else set(0, true); dy = 0; };
+  grab.addEventListener('pointerup', end); grab.addEventListener('pointercancel', end);
+  document.getElementById('x').addEventListener('click', close);
+  reopen.addEventListener('click', () => { reopen.hidden = true; dim.style.display = ''; sh.style.transition = 'none'; sh.style.transform = `translateY(${sh.offsetHeight + 20}px)`; dim.style.opacity = 0; requestAnimationFrame(() => requestAnimationFrame(() => { set(0, true); })); });
+})();
+</script>
+</body>
+</html>

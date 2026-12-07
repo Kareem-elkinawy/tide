@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { exportBackup, importBackup } from './backup'
+import { DownloadIcon, UploadIcon } from './Icons'
 
 interface Props {
   name: string
@@ -29,12 +30,13 @@ export function Settings({ name, setName, theme, setTheme, count }: Props) {
     <div className="screen">
       <h1 className="title">Settings</h1>
 
-      <div className="grp">
-        <label className="li">
-          <span>Your name<small>Shown in the greeting</small></span>
-          <input className="inline" value={name} maxLength={30} placeholder="Optional" onChange={(e) => setName(e.target.value)} />
+      <h2 className="grp-title">Your details</h2>
+      <div className="set-card">
+        <label className="ctl">
+          <span>Your name</span>
+          <input className="box" value={name} maxLength={30} placeholder="Optional" onChange={(e) => setName(e.target.value)} />
         </label>
-        <div className="li">
+        <div className="ctl">
           <span>Appearance</span>
           <div className="seg small" role="radiogroup" aria-label="Appearance">
             {[['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => (
@@ -44,36 +46,44 @@ export function Settings({ name, setName, theme, setTheme, count }: Props) {
         </div>
       </div>
 
-      <div className="grp">
-        <button className="li" onClick={exportBackup}>
-          <span>Back up my data<small>Saves a file you can keep ({count} log{count === 1 ? '' : 's'})</small></span>
-          <em>Export ›</em>
+      <h2 className="grp-title">Your data</h2>
+      <div className="set-card">
+        <button className="act" onClick={exportBackup}>
+          <span className="ic"><UploadIcon /></span>
+          <span>Back up my data<small>{count} log{count === 1 ? '' : 's'} saved as a file</small></span>
+          <span className="chev" aria-hidden="true">›</span>
         </button>
-        <button className="li" onClick={() => file.current?.click()}>
+        <button className="act" onClick={() => file.current?.click()}>
+          <span className="ic"><DownloadIcon /></span>
           <span>Restore from backup<small>Adds logs from a file. Nothing is deleted.</small></span>
-          <em>Import ›</em>
+          <span className="chev" aria-hidden="true">›</span>
         </button>
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
-        {msg && <p className="msg" role="status">{msg}</p>}
       </div>
+      {msg && <p className="msg" role="status">{msg}</p>}
 
-      <div className="grp">
-        <div className="li"><span>Daily reminder<small>Planned</small></span><em>Soon</em></div>
-        <div className="li"><span>Report for my doctor<small>Planned: a PDF of the last 4 weeks</small></span><em>Soon</em></div>
-        <div className="li"><span>App lock<small>Planned: PIN or Face ID</small></span><em>Soon</em></div>
-      </div>
-
-      <div className="grp">
-        <div className="li">
-          <span>Your data stays on this phone<small>Nothing is sent anywhere. Back up now and then, because deleting the app or clearing Safari data erases your logs.</small></span>
-        </div>
-        {!standalone && (
-          <div className="li">
-            <span>Install on iPhone<small>In Safari, tap the Share button, then Add to Home Screen.</small></span>
+      <h2 className="grp-title">Coming later</h2>
+      <div className="soon-card">
+        {['Daily reminder', 'Report for my doctor', 'App lock'].map((t) => (
+          <div key={t} className="soon-row" aria-disabled="true">
+            <span>{t}</span>
+            <span className="badge">Soon</span>
           </div>
-        )}
-        <div className="li"><span>Version</span><em>1.0</em></div>
+        ))}
       </div>
+
+      <h2 className="grp-title">About</h2>
+      <div className="info">
+        <span className="i" aria-hidden="true">i</span>
+        <span><b>Your data stays on this phone.</b> Nothing is sent anywhere. Deleting the app or clearing Safari data erases your logs, so back up now and then.</span>
+      </div>
+      {!standalone && (
+        <div className="info">
+          <span className="i" aria-hidden="true">i</span>
+          <span><b>Install on iPhone.</b> In Safari, tap Share, then Add to Home Screen.</span>
+        </div>
+      )}
+      <p className="version">Tide 1.0</p>
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { db } from './db'
 import { Sheet } from './Sheet'
 import { Pebble } from './Pebbles'
 import { showToast } from './Toast'
+import { ClockIcon, HistoryIcon } from './Icons'
 import { COLORS, TYPES, URGENCY, needsCare, type ColorKey, type Log } from './types'
 import { fromInput, shortDay, timeStr, toInput } from './dates'
 
@@ -37,6 +38,15 @@ export function LogSheet({ initial, defaultAt, onClose }: Props) {
   const isNow = !editing && !defaultAt && !touchedWhen
   const whenLabel = isNow ? 'Now' : `${shortDay(at)}, ${timeStr(at)}`
   const showCare = needsCare({ blood, color })
+
+  // Date and time are separate fields so each stays narrow on a phone. Never allow a future time.
+  function changeWhen(date: string, time: string) {
+    if (!date || !time) return
+    const v = fromInput(`${date}T${time}`)
+    if (Number.isNaN(v)) return
+    setAt(Math.min(v, Date.now()))
+    setTouchedWhen(true)
+  }
 
   async function save() {
     if (!type) return
@@ -96,20 +106,27 @@ export function LogSheet({ initial, defaultAt, onClose }: Props) {
         </div>
 
         {whenOpen && (
-          <input
-            className="field-input"
-            type="datetime-local"
-            aria-label="Date and time"
-            value={toInput(at)}
-            max={toInput(Date.now())}
-            onChange={(e) => {
-              const v = fromInput(e.target.value)
-              if (!Number.isNaN(v)) {
-                setAt(v)
-                setTouchedWhen(true)
-              }
-            }}
-          />
+          <div className="when">
+            <label>
+              <HistoryIcon />
+              <input
+                type="date"
+                aria-label="Date"
+                value={toInput(at).slice(0, 10)}
+                max={toInput(Date.now()).slice(0, 10)}
+                onChange={(e) => changeWhen(e.target.value, toInput(at).slice(11))}
+              />
+            </label>
+            <label>
+              <ClockIcon />
+              <input
+                type="time"
+                aria-label="Time"
+                value={toInput(at).slice(11)}
+                onChange={(e) => changeWhen(toInput(at).slice(0, 10), e.target.value)}
+              />
+            </label>
+          </div>
         )}
 
         {showCare && (
