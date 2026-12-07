@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Sheet } from './Sheet'
+import { Seg } from './Seg'
 import { ChevronRightIcon } from './Icons'
 import { PinScreen } from './PinScreen'
 import { showToast } from './Toast'
@@ -110,11 +111,7 @@ export function AppLockSheet({ cfg, onChange, onClose }: Props) {
             )}
             <div className="ctl stack">
               <span>Lock after</span>
-              <div className="seg" role="radiogroup" aria-label="Lock after">
-                {DELAYS.map(([v, l]) => (
-                  <button key={v} role="radio" aria-checked={cfg.delay === v} className={cfg.delay === v ? 'on' : ''} onClick={() => setDelay(v)}>{l}</button>
-                ))}
-              </div>
+              <Seg label="Lock after" value={cfg.delay} onChange={setDelay} options={DELAYS} />
             </div>
             <button className="ctl" onClick={() => go('verify-change')}>
               <span>Change PIN</span>

@@ -127,7 +127,7 @@ main { flex: 1; overflow-y: auto; padding-bottom: calc(var(--tabs-h) + var(--bar
 
 /* Sheets */
 .dim { position: fixed; inset: 0; background: rgba(16, 28, 32, .5); display: flex; align-items: flex-end; justify-content: center; z-index: 20; animation: fade .2s ease; }
-.sheet { width: 100%; max-width: 520px; max-height: 90dvh; display: flex; flex-direction: column; background: var(--paper); border-radius: 30px 30px 0 0; padding: 0 20px 0; animation: rise .25s cubic-bezier(.2, .8, .2, 1); }
+.sheet { width: 100%; max-width: 520px; max-height: 90dvh; display: flex; flex-direction: column; background: var(--paper); border-radius: 30px 30px 0 0; padding: 0 20px 0; }
 .grabarea { flex: none; position: relative; display: flex; justify-content: center; align-items: center; padding: 10px 0 14px; margin: 0 -20px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .grabarea:active { cursor: grabbing; }
 .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); }
@@ -226,7 +226,7 @@ input[type='range'] { width: 100%; accent-color: var(--ink); height: 28px; }
 
 /* Toast */
 .toast-wrap { position: fixed; bottom: calc(var(--tabs-h) + var(--bar-bottom) + 84px); left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; z-index: 40; }
-.toast { pointer-events: auto; display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-radius: 24px; background: #17323A; color: #F6FAF8; border: 1px solid rgba(255, 255, 255, .18); font-size: 16px; font-weight: 500; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); animation: drop .25s cubic-bezier(.2, .8, .2, 1); }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-radius: 24px; background: #17323A; color: #F6FAF8; border: 1px solid rgba(255, 255, 255, .18); font-size: 16px; font-weight: 500; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
 .toast button { color: var(--butter); font-weight: 600; min-height: 44px; padding: 0 4px; margin: -12px -4px -12px 0; }
 @keyframes drop { from { transform: translateY(40%); opacity: 0; } }
 
@@ -368,3 +368,62 @@ main.no-tabs { padding-bottom: calc(var(--safe-bottom) + 32px); }
 .dayrow i svg { width: 18px; height: 18px; }
 .streak-done svg, .checkin-btn svg { width: 18px; height: 18px; vertical-align: -4px; }
 .pin-pad button.small svg { width: 26px; height: 26px; margin: 0 auto; display: block; }
+
+
+/* ---- Motion ---- */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* A soft light follows the finger on whatever she presses */
+[data-down]::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, .34), transparent 62%); animation: sheen .6s ease-out forwards; }
+@keyframes sheen { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+
+/* The sheet's backdrop softens what is behind it */
+.dim { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.confirm-scrim { animation: fade .2s ease; }
+.confirm { animation: pop .34s cubic-bezier(.2, 1.2, .3, 1); }
+@keyframes pop { from { opacity: 0; transform: scale(.88); } }
+
+/* Tab bar: the yellow pill glides between tabs */
+.tabs button { position: relative; z-index: 1; }
+.tabs .pill { position: absolute; top: 6px; bottom: 6px; left: 0; border-radius: 26px; background: var(--butter); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 2px 8px rgba(242, 201, 76, .35); z-index: 0; will-change: transform; }
+.tabs button.on { background: transparent; }
+
+/* Selectors: the highlight slides */
+.seg { position: relative; }
+.seg .thumb { position: absolute; top: 3px; bottom: 3px; left: 0; border-radius: 11px; background: var(--ink); z-index: 0; will-change: transform; }
+.seg button { position: relative; z-index: 1; }
+.seg button.on { background: transparent; color: var(--on-ink); }
+
+/* Switches: the knob stretches while pressed and springs into place */
+.switch { transition: background .25s; }
+.switch::after { transition: transform .42s cubic-bezier(.34, 1.5, .5, 1), width .16s ease-out; }
+[role='switch'][data-down] .switch::after { width: 34px; }
+.switch[data-on='true']::after { transform: translateX(20px); }
+[role='switch'][data-down] .switch[data-on='true']::after { transform: translateX(12px); }
+
+/* The Profile is a layer that slides over the tabs */
+.layer { position: absolute; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(var(--safe-bottom) + 32px); box-shadow: -14px 0 36px rgba(0, 0, 0, .18); }
+
+/* Toast: a check pops in */
+.toast .ck { width: 22px; height: 22px; border-radius: 50%; background: var(--butter); color: #17323A; display: grid; place-items: center; flex: none; }
+.toast .ck svg { width: 14px; height: 14px; stroke-width: 3; }
+
+/* Calendar: sliding highlight, rising day panel */
+.cal-cells { position: relative; }
+.cal-cells .hl { position: absolute; left: 0; top: 0; border-radius: 16px; background: var(--sel-bg); z-index: 0; opacity: 0; will-change: transform; }
+.cell { position: relative; z-index: 1; }
+.cell.sel, .cell.sel.has { background: transparent; color: var(--sel-fg); }
+.daypanel { animation: panelIn .4s cubic-bezier(.22, 1, .36, 1); }
+@keyframes panelIn { from { opacity: 0; transform: translateY(12px); } }
+
+/* Bars grow from the bottom */
+.bars i { transform-origin: bottom; }
+
+/* Streak card in dark mode: lit from the corner, not the same flat card as in light mode */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .streak { background: radial-gradient(120% 140% at 100% 0%, rgba(242, 201, 76, .30), transparent 55%), linear-gradient(160deg, #2B5C67, #173139); border-color: rgba(255, 255, 255, .16); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+}
+:root[data-theme='dark'] .streak { background: radial-gradient(120% 140% at 100% 0%, rgba(242, 201, 76, .30), transparent 55%), linear-gradient(160deg, #2B5C67, #173139); border-color: rgba(255, 255, 255, .16); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+
+/* The count-up number keeps the size of the number around it */
+.stats3 b span, .streak-big b span { font-size: inherit; color: inherit; opacity: 1; }

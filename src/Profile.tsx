@@ -5,6 +5,9 @@ import { Avatar, type ProfilePrefs } from './Avatar'
 import { EditProfile } from './EditProfile'
 import { AppLockSheet } from './AppLockSheet'
 import { usePref } from './prefs'
+import { Seg } from './Seg'
+import { CountUp } from './CountUp'
+import { haptic } from './motion'
 import { disableReminder, enableReminder, reminderIsOn, reminderState, sendTestReminder, syncReminder } from './reminder'
 import type { LockConfig } from './lock'
 import type { Streak } from './streak'
@@ -38,6 +41,7 @@ export function Profile({ profile, setProfile, theme, setTheme, showStreak, setS
   const [lockOpen, setLockOpen] = useState(false)
   const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone
 
+  const [haptics, setHaptics] = usePref('haptics', '1')
   const [rTime, setRTime] = usePref('reminderTime', '')
   const [rMsg, setRMsg] = useState('')
   const [busy, setBusy] = useState(false)
@@ -102,9 +106,9 @@ export function Profile({ profile, setProfile, theme, setTheme, showStreak, setS
       </div>
 
       <div className="stats3">
-        <div><b>{streak.current}</b><span>day streak</span></div>
-        <div><b>{streak.best}</b><span>best streak</span></div>
-        <div><b>{count}</b><span>log{count === 1 ? '' : 's'}</span></div>
+        <div><b><CountUp value={streak.current} /></b><span>day streak</span></div>
+        <div><b><CountUp value={streak.best} /></b><span>best streak</span></div>
+        <div><b><CountUp value={count} /></b><span>log{count === 1 ? '' : 's'}</span></div>
       </div>
 
       <h2 className="grp-title">Streak</h2>
@@ -162,12 +166,18 @@ export function Profile({ profile, setProfile, theme, setTheme, showStreak, setS
       <div className="set-card">
         <div className="ctl">
           <span>Appearance</span>
-          <div className="seg small" role="radiogroup" aria-label="Appearance">
-            {[['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => (
-              <button key={v} role="radio" aria-checked={theme === v} className={theme === v ? 'on' : ''} onClick={() => setTheme(v)}>{l}</button>
-            ))}
-          </div>
+          <Seg
+            className="small"
+            label="Appearance"
+            value={theme}
+            onChange={setTheme}
+            options={[['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]}
+          />
         </div>
+        <button className="ctl" role="switch" aria-checked={haptics === '1'} onClick={() => { setHaptics(haptics === '1' ? '0' : '1'); if (haptics !== '1') haptic() }}>
+          <span>Tap feedback<small>A small tap when you press things. Works on some iPhones.</small></span>
+          <span className="switch" aria-hidden="true" data-on={haptics === '1'} />
+        </button>
       </div>
 
       <h2 className="grp-title">Your data</h2>

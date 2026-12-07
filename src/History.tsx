@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Pebble } from './Pebbles'
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from './Icons'
 import { TopBar, type ProfilePrefs } from './Avatar'
 import { dayKey, longDay, timeStr } from './dates'
 import { COLORS, isMiddle, needsCare, typeName, type Log } from './types'
+import { SOFT, SPRING, haptic, play } from './motion'
 
 const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
@@ -22,6 +23,61 @@ export function History({ logs, checkins, profile, onProfile, onEdit, onAdd, onT
   const todayKey = dayKey(now)
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() })
   const [sel, setSel] = useState(todayKey)
+
+  // The chosen-day highlight slides from day to day, and the grid slides sideways when the month changes.
+  const cells = useRef<HTMLDivElement>(null)
+  const hl = useRef<HTMLSpanElement>(null)
+  const hlPos = useRef<{ x: number; y: number; month: string } | null>(null)
+  const slide = useRef(0)
+  const month = `${ym.y}-${ym.m}`
+  const placeHighlight = (animate: boolean) => {
+    const grid = cells.current
+    const bar = hl.current
+    if (!grid || !bar) return
+    const b = grid.querySelector<HTMLElement>('button[aria-pressed="true"]')
+    if (!b || !b.offsetWidth) {
+      bar.style.opacity = '0'
+      hlPos.current = null
+      return
+    }
+    const x = b.offsetLeft
+    const y = b.offsetTop
+    bar.style.opacity = '1'
+    bar.style.width = `${b.offsetWidth}px`
+    bar.style.height = `${b.offsetHeight}px`
+    bar.style.transform = `translate(${x}px, ${y}px)`
+    const from = hlPos.current
+    if (animate && from && from.month === month && (from.x !== x || from.y !== y)) {
+      play(
+        bar,
+        [
+          { transform: `translate(${from.x}px, ${from.y}px) scale(1)` },
+          { transform: `translate(${(from.x + x) / 2}px, ${(from.y + y) / 2}px) scale(1.18, .92)`, offset: 0.5 },
+          { transform: `translate(${x}px, ${y}px) scale(1)` },
+        ],
+        460,
+        SPRING,
+      )
+    }
+    hlPos.current = { x, y, month }
+  }
+  useLayoutEffect(() => placeHighlight(true), [sel, month])
+  // The tab keeps this screen mounted but hidden, so measure again when it is shown or resized.
+  useLayoutEffect(() => {
+    const grid = cells.current
+    if (!grid) return
+    const ro = new ResizeObserver(() => placeHighlight(false))
+    ro.observe(grid)
+    return () => ro.disconnect()
+  })
+  const firstMonth = useRef(true)
+  useLayoutEffect(() => {
+    if (firstMonth.current) {
+      firstMonth.current = false
+      return
+    }
+    if (slide.current) play(cells.current, [{ transform: `translateX(${slide.current * 44}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 420, SOFT)
+  }, [month])
 
   const byDay = useMemo(() => {
     const map = new Map<string, Log[]>()
@@ -46,10 +102,13 @@ export function History({ logs, checkins, profile, onProfile, onEdit, onAdd, onT
 
   const go = (delta: number) => {
     const d = new Date(ym.y, ym.m + delta, 1)
+    slide.current = delta
+    haptic()
     setYm({ y: d.getFullYear(), m: d.getMonth() })
     setSel(d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() ? todayKey : dayKey(d))
   }
   const jumpToday = () => {
+    slide.current = ym.y * 12 + ym.m < now.getFullYear() * 12 + now.getMonth() ? 1 : -1
     setYm({ y: now.getFullYear(), m: now.getMonth() })
     setSel(todayKey)
   }
@@ -87,7 +146,8 @@ export function History({ logs, checkins, profile, onProfile, onEdit, onAdd, onT
             <div key={d}>{d}</div>
           ))}
         </div>
-        <div className="cal-cells">
+        <div className="cal-cells" ref={cells}>
+        <span className="hl" ref={hl} aria-hidden="true" />
         {Array.from({ length: offset }, (_, i) => <div key={'e' + i} />)}
         {Array.from({ length: daysIn }, (_, i) => {
           const d = i + 1
@@ -101,7 +161,10 @@ export function History({ logs, checkins, profile, onProfile, onEdit, onAdd, onT
               key={key}
               className={cls}
               disabled={future}
-              onClick={() => setSel(key)}
+              onClick={() => {
+                if (key !== sel) haptic()
+                setSel(key)
+              }}
               aria-pressed={sel === key}
               aria-label={`${d} ${monthLabel}, ${list.length} log${list.length === 1 ? '' : 's'}${!list.length && checkins.has(key) ? ', nothing that day' : ''}`}
             >
@@ -133,7 +196,7 @@ export function History({ logs, checkins, profile, onProfile, onEdit, onAdd, onT
         )}
       </p>
 
-      <section className="daypanel" aria-label={longDay(selDate)} aria-live="polite">
+      <section className="daypanel" key={sel} aria-label={longDay(selDate)} aria-live="polite">
         <h2>{longDay(selDate)}</h2>
         <p className="hint">
           {selLogs.length === 0 ? (selChecked ? 'Marked as nothing that day.' : 'Nothing logged.') : `${selLogs.length} log${selLogs.length === 1 ? '' : 's'}`}

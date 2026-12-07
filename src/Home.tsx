@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Pebble } from './Pebbles'
 import { ChevronRightIcon } from './Icons'
 import { TopBar, type ProfilePrefs } from './Avatar'
@@ -7,6 +7,7 @@ import { TypesGuide } from './TypesGuide'
 import { TYPES, typeName, type Log } from './types'
 import { ago, daysAgoStart, dayKey, greeting, longDay, timeStr } from './dates'
 import type { Streak, WeekDay } from './streak'
+import { SPRING, haptic, play } from './motion'
 
 interface Props {
   logs: Log[]
@@ -27,6 +28,22 @@ export function Home({ logs, profile, onProfile, onEdit, onQuick, showStreak, st
   const today = dayKey(Date.now())
   const todays = logs.filter((l) => dayKey(l.at) === today).sort((a, b) => a.at - b.at)
   const last = logs[0]
+
+  // A log she has just added drops into the row and settles with a bounce.
+  const shore = useRef<HTMLDivElement>(null)
+  const seen = useRef<Set<number> | null>(null)
+  useLayoutEffect(() => {
+    const ids = new Set(todays.map((l) => l.id!))
+    if (seen.current) {
+      todays.forEach((l) => {
+        if (!seen.current!.has(l.id!)) {
+          const el = shore.current?.querySelector(`[data-id="${l.id}"]`)
+          play(el, [{ transform: 'translateY(-70px) scale(1.5)', opacity: 0 }, { transform: 'translateY(6px) scale(.96)', opacity: 1, offset: 0.6 }, { transform: 'none' }], 700, SPRING)
+        }
+      })
+    }
+    seen.current = ids
+  })
 
   // One line of pattern from the past week.
   const recent = logs.filter((l) => l.at >= daysAgoStart(6))
@@ -63,7 +80,7 @@ export function Home({ logs, profile, onProfile, onEdit, onQuick, showStreak, st
         <p className="hint">Tap a pebble to start a log.</p>
         <div className="quick-row">
           {TYPES.map((t) => (
-            <button key={t.n} onClick={() => onQuick(t.n)} aria-label={`Log type ${t.n}, ${t.name}`}>
+            <button key={t.n} onClick={() => { haptic(); onQuick(t.n) }} aria-label={`Log type ${t.n}, ${t.name}`}>
               <Pebble n={t.n} size={34} />
             </button>
           ))}
@@ -74,9 +91,9 @@ export function Home({ logs, profile, onProfile, onEdit, onQuick, showStreak, st
         <h2>Today</h2>
         {todays.length > 0 ? (
           <>
-            <div className="shore">
+            <div className="shore" ref={shore}>
               {todays.map((l) => (
-                <button key={l.id} className="p" onClick={() => onEdit(l)} aria-label={`Edit log at ${timeStr(l.at)}`}>
+                <button key={l.id} data-id={l.id} className="p" onClick={() => onEdit(l)} aria-label={`Edit log at ${timeStr(l.at)}`}>
                   <Pebble n={l.type} size={46} />
                   <span>{timeStr(l.at)}</span>
                 </button>

@@ -6,6 +6,7 @@ import { showToast } from './Toast'
 import { ChevronDownIcon, ChevronUpIcon, ClockIcon, HistoryIcon } from './Icons'
 import { COLORS, TYPES, needsCare, type ColorKey, type Log } from './types'
 import { fromInput, toInput } from './dates'
+import { haptic } from './motion'
 
 interface Props {
   initial?: Log
@@ -82,7 +83,7 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
               aria-checked={type === x.n}
               aria-label={`Type ${x.n}, ${x.name}`}
               className={type === x.n ? 'sel' : ''}
-              onClick={() => setType(x.n)}
+              onClick={() => { if (type !== x.n) haptic(); setType(x.n) }}
             >
               <Pebble n={x.n} size={36} />
             </button>
@@ -123,7 +124,7 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
 
         {more && (
           <div className="more">
-            <button className="rowline" role="switch" aria-checked={blood} onClick={() => setBlood((b) => !b)}>
+            <button className="rowline" role="switch" aria-checked={blood} onClick={() => { haptic(); setBlood((b) => !b) }}>
               <span>Blood seen</span>
               <span className="switch" aria-hidden="true" data-on={blood} />
             </button>

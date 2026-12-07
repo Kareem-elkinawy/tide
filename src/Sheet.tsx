@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { XIcon } from './Icons'
+import { SOFT, lastTapRect, play, reduced } from './motion'
 
 // Open sheets, topmost last. Escape closes only the topmost one.
 const stack: symbol[] = []
-
-const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])'
 
@@ -38,17 +37,30 @@ export function Sheet({ label, onClose, dirty = false, children }: Props) {
   const [confirming, setConfirming] = useState(false)
   const confirmingRef = useRef(false)
   confirmingRef.current = confirming
+  const curDy = useRef(0)
 
   /** Moves the sheet down by y pixels and fades the backdrop to match. */
   function place(y: number, animate: boolean) {
     const s = sheet.current
     const d = dim.current
     if (!s || !d) return
-    const t = animate && !reduceMotion()
-    s.style.transition = t ? 'transform .25s cubic-bezier(.2,.8,.2,1)' : 'none'
+    curDy.current = y
+    const t = animate && !reduced()
+    s.style.transition = t ? 'transform .26s cubic-bezier(.5,0,.8,.4)' : 'none'
     s.style.transform = y ? `translateY(${y}px)` : ''
     d.style.transition = t ? 'opacity .25s' : 'none'
     d.style.opacity = String(Math.max(0, 1 - y / s.offsetHeight))
+  }
+
+  /** Lets go of a drag: the sheet springs back with a small overshoot. */
+  function settle() {
+    const s = sheet.current
+    const d = dim.current
+    if (!s || !d) return
+    const from = curDy.current
+    place(0, false)
+    d.style.opacity = ''
+    if (from > 0) play(s, [{ transform: `translateY(${from}px)` }, { transform: 'translateY(-6px)', offset: 0.55 }, { transform: 'none' }], 520, SOFT)
   }
 
   /** Really closes the sheet. */
@@ -59,14 +71,14 @@ export function Sheet({ label, onClose, dirty = false, children }: Props) {
     const s = sheet.current
     if (!s) return close.current()
     place(s.offsetHeight + 20, true)
-    window.setTimeout(() => close.current(), reduceMotion() ? 0 : 240)
+    window.setTimeout(() => close.current(), reduced() ? 0 : 240)
   }
 
   /** Every way of closing comes here. If she has changed something, ask first. */
   function requestClose() {
     if (closing.current) return
     if (dirtyRef.current) {
-      place(0, true)
+      settle()
       setConfirming(true)
       return
     }
@@ -79,7 +91,7 @@ export function Sheet({ label, onClose, dirty = false, children }: Props) {
   function release(dy: number, ms: number) {
     const height = sheet.current?.offsetHeight ?? 400
     if (dy > height / 3 || (dy / Math.max(1, ms) > 0.6 && dy > 30)) requestClose()
-    else place(0, true)
+    else settle()
   }
 
   useEffect(() => {
@@ -94,6 +106,29 @@ export function Sheet({ label, onClose, dirty = false, children }: Props) {
     return () => {
       removeEventListener('keydown', onKey)
       stack.splice(stack.indexOf(id), 1)
+    }
+  }, [])
+
+  // Opening: the sheet grows out of whatever she tapped, or rises when it was not opened by a tap.
+  useLayoutEffect(() => {
+    const s = sheet.current
+    if (!s) return
+    const o = lastTapRect()
+    const r = s.getBoundingClientRect()
+    if (o && r.height > 0) {
+      const dx = o.left + o.width / 2 - (r.left + r.width / 2)
+      const dy = o.top + o.height / 2 - (r.top + r.height / 2)
+      play(
+        s,
+        [
+          { transform: `translate(${dx}px, ${dy}px) scale(.18)`, opacity: 0, borderRadius: '70px' },
+          { transform: 'none', opacity: 1, borderRadius: '30px 30px 0 0' },
+        ],
+        520,
+        'cubic-bezier(.2,1.12,.3,1)',
+      )
+    } else {
+      play(s, [{ transform: 'translateY(48px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 460, 'cubic-bezier(.2,1.1,.3,1)')
     }
   }, [])
 
