@@ -8,11 +8,11 @@ crons = ["* * * * *"]
 
 [vars]
 # Public half of the push key. Not secret. Filled in by the setup steps.
-VAPID_PUBLIC_KEY = "REPLACE_ME"
+VAPID_PUBLIC_KEY = "BDKhoBQzqQOeJVFdEC8a0cHxvWq11kcvpPIS97emooIijfQoqnAhR9DA2Y3dkSnDeJNjJsF4SFl_4wwpW8pwiRs"
 VAPID_SUBJECT = "https://github.com/Kareem-elkinawy/tide"
 
 # The private key is a secret, set with: npx wrangler secret put VAPID_PRIVATE_JWK
 # KV storage holds one small list of phones. Created by the setup steps.
 [[kv_namespaces]]
 binding = "REMINDERS"
-id = "REPLACE_ME"
+id = "ba21a5576e5b469b8a4e23b3cba5acf9"
