@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { db } from './db'
 import { Sheet } from './Sheet'
+import { TypesGuide } from './TypesGuide'
 import { Pebble } from './Pebbles'
 import { showToast } from './Toast'
 import { ChevronDownIcon, ChevronUpIcon, ClockIcon, HistoryIcon } from './Icons'
@@ -27,6 +28,7 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
   const [note, setNote] = useState(initial?.note ?? '')
   const [more, setMore] = useState(editing)
   const [saving, setSaving] = useState(false)
+  const [guide, setGuide] = useState(false)
   const picker = useRef<HTMLDivElement>(null)
   const firstAt = useRef(at)
 
@@ -71,6 +73,7 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
   }
 
   return (
+    <>
     <Sheet label={editing ? 'Edit log' : 'New log'} onClose={onClose} dirty={dirty && !saving}>
       <div className="sheet-body">
         <h2>{editing ? 'Edit log' : 'How did it go?'}</h2>
@@ -100,6 +103,7 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
             <div className="desc">You can change it before saving.</div>
           </>
         )}
+        <button className="link" onClick={() => setGuide(true)}>What do the 7 types mean?</button>
 
         <div className="when">
           <label>
@@ -178,5 +182,7 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
         )}
       </div>
     </Sheet>
+    {guide && <TypesGuide onClose={() => setGuide(false)} />}
+    </>
   )
 }

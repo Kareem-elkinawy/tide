@@ -25,6 +25,18 @@
   --dis-fg: #2F4B52;
   --bar: #5E8F80;
   --bar-hi: #17323A;
+  --streak-bg: radial-gradient(120% 140% at 100% 0%, rgba(242, 201, 76, .55), transparent 60%), linear-gradient(160deg, #EAF4EE, #CDE4D8);
+  --streak-fg: #17323A;
+  --streak-line: rgba(23, 50, 58, .10);
+  --streak-shadow: 0 10px 26px rgba(23, 50, 58, .10);
+  --streak-circle: rgba(23, 50, 58, .12);
+  --streak-on-bg: #17323A;
+  --streak-on-fg: #F2C94C;
+  --streak-nothing: rgba(23, 50, 58, .28);
+  --streak-dash: rgba(23, 50, 58, .5);
+  --streak-missed: rgba(23, 50, 58, .07);
+  --streak-btn: rgba(23, 50, 58, .10);
+  --streak-outline: #17323A;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --tabs-h: 64px;
@@ -37,7 +49,7 @@
     --on-ink: #10242a; --btn-bg: #F2C94C; --btn-fg: #17323A; --dot-g: #7fd1b9; --dot-y: #F2C94C;
     --berry-bg: #4a2230; --berry-ink: #f3c6d3; color-scheme: dark;
     --p-tile: #3B6B73; --p-fg: #ffffff; --p-line: #5D8E96; --sel-bg: #F2C94C; --sel-fg: #17323A; --focus: #F2C94C;
-    --danger: #F5A3B8; --dis-bg: #1f3b44; --dis-fg: #9DB5B3; --bar: #4C8577; --bar-hi: #F2C94C;
+    --danger: #F5A3B8; --dis-bg: #1f3b44; --dis-fg: #9DB5B3; --bar: #4C8577; --bar-hi: #F2C94C; --streak-bg: radial-gradient(120% 140% at 100% 0%, rgba(242, 201, 76, .30), transparent 55%), linear-gradient(160deg, #2B5C67, #173139); --streak-fg: #F6FAF8; --streak-line: rgba(255, 255, 255, .16); --streak-shadow: 0 10px 30px rgba(0, 0, 0, .25); --streak-circle: rgba(255, 255, 255, .14); --streak-on-bg: #F2C94C; --streak-on-fg: #17323A; --streak-nothing: rgba(242, 201, 76, .4); --streak-dash: rgba(255, 255, 255, .6); --streak-missed: rgba(255, 255, 255, .08); --streak-btn: rgba(255, 255, 255, .16); --streak-outline: #F6FAF8;
   }
 }
 :root[data-theme='dark'] {
@@ -45,7 +57,7 @@
   --on-ink: #10242a; --btn-bg: #F2C94C; --btn-fg: #17323A; --dot-g: #7fd1b9; --dot-y: #F2C94C;
   --berry-bg: #4a2230; --berry-ink: #f3c6d3; color-scheme: dark;
   --p-tile: #3B6B73; --p-fg: #ffffff; --p-line: #5D8E96; --sel-bg: #F2C94C; --sel-fg: #17323A; --focus: #F2C94C;
-  --danger: #F5A3B8; --dis-bg: #1f3b44; --dis-fg: #9DB5B3; --bar: #4C8577; --bar-hi: #F2C94C;
+  --danger: #F5A3B8; --dis-bg: #1f3b44; --dis-fg: #9DB5B3; --bar: #4C8577; --bar-hi: #F2C94C; --streak-bg: radial-gradient(120% 140% at 100% 0%, rgba(242, 201, 76, .30), transparent 55%), linear-gradient(160deg, #2B5C67, #173139); --streak-fg: #F6FAF8; --streak-line: rgba(255, 255, 255, .16); --streak-shadow: 0 10px 30px rgba(0, 0, 0, .25); --streak-circle: rgba(255, 255, 255, .14); --streak-on-bg: #F2C94C; --streak-on-fg: #17323A; --streak-nothing: rgba(242, 201, 76, .4); --streak-dash: rgba(255, 255, 255, .6); --streak-missed: rgba(255, 255, 255, .08); --streak-btn: rgba(255, 255, 255, .16); --streak-outline: #F6FAF8;
 }
 
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
@@ -427,3 +439,24 @@ main.no-tabs { padding-bottom: calc(var(--safe-bottom) + 32px); }
 
 /* The count-up number keeps the size of the number around it */
 .stats3 b span, .streak-big b span { font-size: inherit; color: inherit; opacity: 1; }
+
+
+/* ---- Home, simpler ---- */
+.streak { background: var(--streak-bg); color: var(--streak-fg); border-color: var(--streak-line); box-shadow: var(--streak-shadow); }
+.dayrow i { background: var(--streak-circle); }
+.dayrow i.logged { background: var(--streak-on-bg); color: var(--streak-on-fg); }
+.dayrow i.nothing { background: var(--streak-nothing); }
+.dayrow i.rest { background: transparent; border: 2px dashed var(--streak-dash); }
+.dayrow i.missed { background: var(--streak-missed); }
+.dayrow i.today { outline-color: var(--streak-outline); }
+.checkin-btn { background: var(--streak-btn); }
+
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.last-line { font-size: 14px; color: var(--ink2); text-align: right; }
+.remind { display: flex; align-items: center; margin: 0 0 12px; border-radius: 22px; background: var(--paper); }
+.remind-text { flex: 1; text-align: left; padding: 10px 6px 10px 16px; font-size: 15px; line-height: 1.35; color: var(--ink2); min-height: 48px; border-radius: 22px 0 0 22px; }
+.remind-text b { color: var(--ink); font-weight: 600; }
+.remind-x { width: 48px; height: 48px; display: grid; place-items: center; flex: none; }
+.remind-x span { width: 30px; height: 30px; border-radius: 50%; background: var(--tile); color: var(--ink2); display: grid; place-items: center; }
+.remind-x svg { width: 14px; height: 14px; }
+.sheet-body > .link { margin-top: 2px; }

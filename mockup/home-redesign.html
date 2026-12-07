@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide: Home redesign</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:ui-rounded,system-ui,-apple-system,'Segoe UI',sans-serif;background:#e9efec;color:#17323A;padding:28px 14px 60px;display:flex;flex-direction:column;align-items:center;gap:26px}
+h1{font-family:Georgia,serif;font-weight:500;font-size:28px;text-align:center}
+.sub{color:#3F5E65;max-width:640px;text-align:center;font-size:15px;line-height:1.5;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:22px;justify-content:center}
+.cell{width:353px}
+.tag{font-size:13px;font-weight:700;color:#3F5E65;margin:0 4px 6px}
+.note{font-size:13.5px;color:#3F5E65;margin:8px 4px 0;line-height:1.45}
+.phone{width:353px;height:700px;border-radius:34px;overflow:hidden;position:relative;border:1px solid rgba(0,0,0,.12);box-shadow:0 14px 40px rgba(23,50,58,.16)}
+.light{--bg:#DCE9E2;--paper:#F6FAF8;--tile:#CBDDD3;--ink:#17323A;--ink2:#3F5E65;--line:#B9CFC5;--glass:rgba(246,250,248,.8)}
+.dark{--bg:#10242a;--paper:#173139;--tile:#1f3b44;--ink:#E6F0EC;--ink2:#9DB5B3;--line:#2a4a52;--glass:rgba(23,49,57,.78)}
+.phone{background:var(--bg);color:var(--ink)}
+.scr{position:absolute;inset:0;padding:22px 18px 0;overflow:hidden}
+.scr.cut::after{content:'';position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(transparent,var(--bg))}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.greet{font-family:Georgia,serif;font-weight:500;font-size:28px;line-height:1.1}
+.date{font-size:14px;color:var(--ink2);margin-top:3px}
+.av{width:44px;height:44px;border-radius:50%;background:#17323A;display:grid;place-items:center;box-shadow:0 0 0 2px var(--line)}
+.av svg{width:30px;height:30px}
+.remind{display:flex;align-items:center;gap:8px;margin:2px 0 12px;padding:8px 10px 8px 14px;border-radius:20px;background:var(--paper);font-size:14px;color:var(--ink2)}
+.remind b{color:var(--ink);font-weight:600}
+.remind .x{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--tile);display:grid;place-items:center}
+.remind .x svg{width:14px;height:14px}
+/* streak */
+.streak{padding:16px;border-radius:26px;position:relative;overflow:hidden;border:1px solid transparent}
+.streak .big{display:flex;align-items:baseline;gap:8px}
+.streak .big b{font-family:Georgia,serif;font-weight:500;font-size:44px;line-height:1}
+.streak .big span{font-size:16px;opacity:.9}
+.streak p{font-size:15px;opacity:.9;margin-top:6px}
+.days{display:flex;justify-content:space-between;margin-top:12px}
+.days div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px}
+.days i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center}
+.days i svg{width:17px;height:17px}
+.btn{margin-top:12px;width:100%;min-height:44px;border-radius:22px;font-weight:600;font-size:16px;display:grid;place-items:center}
+.glow{background:radial-gradient(120% 140% at 100% 0%,rgba(242,201,76,.30),transparent 55%),linear-gradient(160deg,#2B5C67,#173139);color:#F6FAF8;border-color:rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.glow .days i{background:rgba(255,255,255,.14)}.glow .btn{background:rgba(255,255,255,.16)}
+.glow .days i.on{background:#F2C94C;color:#17323A}
+.flat{background:#17323A;color:#F6FAF8;border-color:rgba(255,255,255,.12)}
+.flat .days i{background:rgba(255,255,255,.14)}.flat .btn{background:rgba(255,255,255,.16)}
+.flat .days i.on{background:#F2C94C;color:#17323A}
+.mint{background:radial-gradient(120% 140% at 100% 0%,rgba(242,201,76,.55),transparent 60%),linear-gradient(160deg,#EAF4EE,#CDE4D8);color:#17323A;border-color:rgba(23,50,58,.1);box-shadow:0 10px 26px rgba(23,50,58,.1)}
+.mint .days i{background:rgba(23,50,58,.12)}.mint .btn{background:rgba(23,50,58,.1)}
+.mint .days i.on{background:#17323A;color:#F2C94C}
+.ring{outline:2px solid currentColor;outline-offset:2px}
+/* cards */
+.card{margin-top:11px;padding:13px 15px;border-radius:22px;background:var(--paper)}
+.card h2{font-family:Georgia,serif;font-weight:500;font-size:18px}
+.card .hint{font-size:14px;color:var(--ink2);margin-top:2px}
+.quick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px -8px 0}
+.quick span{aspect-ratio:1;border-radius:13px;background:var(--tile);display:grid;place-items:center}
+.quick svg{width:28px;height:28px}
+.head2{display:flex;justify-content:space-between;align-items:baseline}
+.last{font-size:13.5px;color:var(--ink2)}
+.shore{display:flex;gap:8px;padding:8px 0 6px;border-bottom:2px dashed var(--line)}
+.shore .p{width:56px;text-align:center;font-size:13px;color:var(--ink2)}
+.shore svg{width:40px;height:40px;display:block;margin:0 auto 2px}
+.row2{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.35}
+.row2 svg{width:36px;height:36px;flex:none}
+.link{display:flex;justify-content:space-between;align-items:center;font-size:15px;min-height:44px}
+.chev{width:18px;height:18px;fill:none;stroke:var(--ink2);stroke-width:2;stroke-linecap:round}
+.tabs{position:absolute;left:12px;right:12px;bottom:12px;height:60px;display:flex;padding:6px;border-radius:30px;background:var(--glass);border:1px solid var(--line);box-shadow:0 8px 24px rgba(23,50,58,.16);z-index:3}
+.tabs div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;color:var(--ink2);border-radius:24px}
+.tabs .on{background:#F2C94C;color:#17323A;font-weight:600}
+.tabs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fab{position:absolute;right:14px;bottom:84px;height:52px;padding:0 22px;border-radius:26px;background:#F2C94C;color:#17323A;font-weight:600;font-size:16px;display:flex;align-items:center;gap:6px;box-shadow:0 8px 20px rgba(23,50,58,.28);z-index:3}
+.fab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+/* log sheet */
+.dim{position:absolute;inset:0;background:rgba(16,28,32,.5);z-index:4}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:28px 28px 0 0;padding:10px 18px 18px;z-index:5}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sheet h3{font-family:Georgia,serif;font-weight:500;font-size:24px}
+.sheet .picker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:14px 0 8px}
+.sheet .picker span{aspect-ratio:1;border-radius:13px;background:var(--tile);display:grid;place-items:center;border:2px solid transparent}
+.sheet .picker span.sel{border-color:var(--ink);background:var(--paper)}
+.sheet .picker svg{width:30px;height:30px}
+.sheet .name{font-weight:600;font-size:16px}.sheet .desc{color:var(--ink2);font-size:15px;margin-top:2px}
+.sheet .guide{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;margin-top:2px}
+.sheet .fields{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-top:8px}
+.sheet .fields div{height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);display:flex;align-items:center;padding:0 12px;color:var(--ink2)}
+.sheet .save{margin-top:14px;height:52px;border-radius:26px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:600;font-size:17px}
+.dark .sheet .save{background:#F2C94C;color:#17323A}
+.gl{display:inline-block}
+.head3{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.logbtn{display:inline-flex;align-items:center;gap:5px;height:44px;margin:-6px -4px 0 0;padding:0 16px;border-radius:22px;background:#F2C94C;color:#17323A;font-weight:600;font-size:15px;flex:none}
+.logbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <symbol id="t1" viewBox="0 0 64 64"><g fill="#8A8277"><circle cx="18" cy="42" r="8"/><circle cx="34" cy="28" r="8"/><circle cx="46" cy="44" r="8"/><circle cx="31" cy="46" r="6"/></g></symbol>
+ <symbol id="t2" viewBox="0 0 64 64"><path fill="#9A9184" d="M8 38C6 28 18 24 24 28 28 21 38 21 42 28 52 26 59 34 55 43 51 51 38 51 32 47 26 53 11 51 8 38Z"/></symbol>
+ <symbol id="t3" viewBox="0 0 64 64"><rect x="7" y="22" width="50" height="22" rx="11" fill="#A89E8D"/><path d="M20 24v8M30 26v10M42 24v9M50 30v6" stroke="#7d7466" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="t4" viewBox="0 0 64 64"><path fill="#B3A894" d="M8 40C7 29 20 25 32 31 44 37 52 29 57 26 61 35 55 49 40 49 28 49 14 54 8 40Z"/><path d="M16 38c6-5 14-4 20 0" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="t5" viewBox="0 0 64 64"><g fill="#BDB29B"><ellipse cx="17" cy="38" rx="10" ry="9"/><ellipse cx="34" cy="26" rx="10" ry="9"/><ellipse cx="46" cy="42" rx="10" ry="9"/></g></symbol>
+ <symbol id="t6" viewBox="0 0 64 64"><path fill="#C6BBA2" d="M6 40C4 32 10 28 14 28 14 20 24 17 28 22 33 14 44 18 44 26 52 24 58 32 54 38 60 44 54 52 46 50 42 57 32 56 28 51 20 56 10 52 12 46 6 44 6 42 6 40Z"/></symbol>
+ <symbol id="t7" viewBox="0 0 64 64"><path fill="#CFC4AA" d="M4 46C8 40 14 44 18 40 24 34 30 42 36 38 42 34 48 42 54 40 60 38 62 46 58 50 48 54 34 52 24 54 12 56 2 52 4 46Z"/><path fill="#CFC4AA" d="M22 30c3-5 4-8 4-8s3 5 4 8c1 4-8 4-8 0ZM42 26c2-3 3-6 3-6s2 4 3 6c1 3-6 3-6 0Z"/></symbol>
+</defs></svg>
+
+<div>
+  <h1>Tide: Home, simpler</h1>
+  <p class="sub">The same Home in light and dark mode, now and proposed. The streak card in light mode is shown two ways. Names and numbers are placeholders. Nothing here is in the real app yet.</p>
+</div>
+
+<div id="app" style="display:flex;flex-direction:column;gap:30px;align-items:center;width:100%"></div>
+
+<script>
+const peb=(n,c='')=>`<svg class="${c}" viewBox="0 0 64 64"><use href="#t${n}"/></svg>`;
+const chk='<svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></svg>';
+const DAYS=['M','T','W','T','F','S','S'];
+function streak(style, opts={}){
+  const logged = opts.logged ?? true;
+  return `<div class="streak ${style}">
+    <div class="big"><b>5</b><span>day streak</span></div>
+    <p>You've checked in 5 days in a row.</p>
+    <div class="days">${DAYS.map((d,i)=>`<div><i class="${i===0&&logged?'on ring':(i===0?'ring':'')}">${i===0&&logged?chk:''}</i><span>${d}</span></div>`).join('')}</div>
+    <div class="btn">${logged?'You logged today':'Nothing today'}</div>
+  </div>`;
+}
+const tabs=`<div class="tabs"><div class="on"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5.5H9V20H5a1 1 0 0 1-1-1z"/></svg>Home</div><div><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3.5v3M15.5 3.5v3"/></svg>History</div><div><svg viewBox="0 0 24 24"><path d="M6 20v-7M12 20V5M18 20v-10"/></svg>Insights</div></div>`;
+const fab='<div class="fab"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Log</div>';
+const header=`<div class="top"><div><div class="greet">Good morning,<br>Layla</div><div class="date">Monday, December 7</div></div><div class="av">${peb(4)}</div></div>`;
+const quick=`<div class="quick">${[1,2,3,4,5,6,7].map(n=>`<span>${peb(n)}</span>`).join('')}</div>`;
+const chevR='<svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';
+
+function homeNow(style){
+  return `<div class="phone"><div class="scr cut">${header}${streak(style)}
+   <div class="card"><h2>How's your gut today?</h2><div class="hint">Tap a pebble to start a log.</div>${quick}</div>
+   <div class="card"><h2>Today</h2><div class="shore"><div class="p">${peb(4)}6:00 AM</div></div><div class="hint">1 log so far.</div></div>
+   <div class="card row2">${peb(4)}<span><b>Last log: 42 minutes ago</b><br>Type 4, smooth and soft</span></div>
+   <div class="card row2">${peb(4)}<span><b>Mostly type 4 this week</b><br><span style="color:var(--ink2)">1.3 logs a day on average.</span></span></div>
+   <div class="card link"><span><b>What do the 7 types mean?</b><br><span style="color:var(--ink2)">A quick guide, with pictures.</span></span>${chevR}</div>
+   <div class="card link"><span><b>Remind me every day</b><br><span style="color:var(--ink2)">The reminder is off.</span></span>${chevR}</div>
+  </div>${fab}${tabs}</div>`;
+}
+function homeNew(style, remind){
+  return `<div class="phone"><div class="scr">${header}
+   ${remind?`<div class="remind"><span><b>Want a daily reminder?</b> Set it up in your profile.</span><span class="x"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round"><path d="M18 6 6 18M6 6l12 12"/></svg></span></div>`:''}
+   ${streak(style)}
+   <div class="card"><div class="head3"><div><h2>How's your gut today?</h2><div class="hint">Tap a pebble to start a log.</div></div><span class="logbtn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Log</span></div>${quick}</div>
+   <div class="card"><div class="head2"><h2>Today</h2><span class="last">Last: 42 min ago</span></div><div class="shore"><div class="p">${peb(4)}6:00 AM</div></div><div class="hint">1 log so far.</div></div>
+  </div>${tabs}</div>`;
+}
+function sheet(){
+  return `<div class="phone"><div class="scr cut">${header}${streak('flat')}</div><div class="dim"></div>
+   <div class="sheet"><div class="grab"></div><h3>How did it go?</h3>
+    <div class="picker">${[1,2,3,4,5,6,7].map(n=>`<span class="${n===4?'sel':''}">${peb(n)}</span>`).join('')}</div>
+    <div class="name">Type 4: smooth and soft</div><div class="desc">Like a smooth snake. Often the easiest kind.</div>
+    <div class="guide">What do the 7 types mean?</div>
+    <div class="fields"><div>12/07/2026</div><div>06:42 AM</div></div>
+    <div class="save">Save</div></div></div>`;
+}
+const cell=(mode,tag,html,note='')=>`<div class="cell"><div class="tag">${tag}</div><div class="${mode}">${html}</div>${note?`<div class="note">${note}</div>`:''}</div>`;
+const sec=(t,cells)=>`<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px"><h2 style="font-family:Georgia,serif;font-weight:500;font-size:22px">${t}</h2><div class="row">${cells}</div></div>`;
+document.getElementById('app').innerHTML =
+ sec('Light mode',
+   cell('light','Now',homeNow('flat'),'Seven blocks. It scrolls, and the floating Log button sits on top of the content.')+
+   cell('light','Proposed, streak option A',homeNew('glow',true),'The same Glow card as dark mode. Three blocks and no floating button, so nothing covers the content. The Log button moves into the pebble card. The reminder line shows only until she acts on it or closes it. With it showing, the page scrolls a little.')+
+   cell('light','Proposed, streak option B',homeNew('mint',false),'A pale mint card with a warm glow and dark text. Softer, but the streak stands out less.'))+
+ sec('Dark mode',
+   cell('dark','Now',homeNow('glow'),'Same seven blocks.')+
+   cell('dark','Proposed',homeNew('glow',false),'The Glow card, the same three blocks, and the whole page fits one screen.')+
+   cell('dark','Log sheet',sheet(),'The types guide now lives where she is choosing a pebble: a "What do the 7 types mean?" link under the description.'));
+</script>
+</body>
+</html>

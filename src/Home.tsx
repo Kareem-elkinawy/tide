@@ -1,13 +1,13 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { Pebble } from './Pebbles'
-import { ChevronRightIcon } from './Icons'
+import { XIcon } from './Icons'
 import { TopBar, type ProfilePrefs } from './Avatar'
 import { StreakCard } from './StreakCard'
-import { TypesGuide } from './TypesGuide'
-import { TYPES, typeName, type Log } from './types'
-import { ago, daysAgoStart, dayKey, greeting, longDay, timeStr } from './dates'
+import { TYPES, type Log } from './types'
+import { ago, dayKey, greeting, longDay, timeStr } from './dates'
 import type { Streak, WeekDay } from './streak'
 import { SPRING, haptic, play } from './motion'
+import { usePref } from './prefs'
 
 interface Props {
   logs: Log[]
@@ -24,10 +24,10 @@ interface Props {
 }
 
 export function Home({ logs, profile, onProfile, onEdit, onQuick, showStreak, streak, week, checkedToday, onToggleCheckin, reminderNudge }: Props) {
-  const [guide, setGuide] = useState(false)
   const today = dayKey(Date.now())
   const todays = logs.filter((l) => dayKey(l.at) === today).sort((a, b) => a.at - b.at)
   const last = logs[0]
+  const [nudgeOff, setNudgeOff] = usePref('reminderNudgeOff', '')
 
   // A log she has just added drops into the row and settles with a bounce.
   const shore = useRef<HTMLDivElement>(null)
@@ -45,14 +45,6 @@ export function Home({ logs, profile, onProfile, onEdit, onQuick, showStreak, st
     seen.current = ids
   })
 
-  // One line of pattern from the past week.
-  const recent = logs.filter((l) => l.at >= daysAgoStart(6))
-  const counts = new Array(8).fill(0)
-  recent.forEach((l) => counts[l.type]++)
-  const common = counts.indexOf(Math.max(...counts))
-  const firstLog = logs.length ? Math.min(...logs.map((l) => l.at)) : Date.now()
-  const spanDays = Math.max(1, Math.min(7, Math.floor((daysAgoStart(0) - new Date(firstLog).setHours(0, 0, 0, 0)) / 864e5) + 1))
-
   return (
     <div className="screen">
       <TopBar profile={profile} onProfile={onProfile}>
@@ -63,6 +55,17 @@ export function Home({ logs, profile, onProfile, onEdit, onQuick, showStreak, st
         </h1>
         <p className="hint">{longDay(Date.now())}</p>
       </TopBar>
+
+      {reminderNudge && !nudgeOff && (
+        <div className="remind">
+          <button className="remind-text" onClick={onProfile}>
+            <b>Want a daily reminder?</b> Set it up in your profile.
+          </button>
+          <button className="remind-x" onClick={() => setNudgeOff('1')} aria-label="Dismiss reminder suggestion">
+            <span aria-hidden="true"><XIcon /></span>
+          </button>
+        </div>
+      )}
 
       {showStreak && (
         <StreakCard
@@ -88,7 +91,10 @@ export function Home({ logs, profile, onProfile, onEdit, onQuick, showStreak, st
       </section>
 
       <section className="card">
-        <h2>Today</h2>
+        <div className="card-head">
+          <h2>Today</h2>
+          {last && <span className="last-line">Last log {ago(last.at)}</span>}
+        </div>
         {todays.length > 0 ? (
           <>
             <div className="shore" ref={shore}>
@@ -105,50 +111,6 @@ export function Home({ logs, profile, onProfile, onEdit, onQuick, showStreak, st
           <p className="hint">Nothing logged today.</p>
         )}
       </section>
-
-      {last && (
-        <section className="card row-card">
-          <Pebble n={last.type} size={40} />
-          <span>
-            <b>Last log: {ago(last.at)}</b>
-            <br />
-            Type {last.type}, {typeName(last.type).toLowerCase()}
-          </span>
-        </section>
-      )}
-
-      {recent.length > 0 && (
-        <section className="card row-card">
-          <Pebble n={common} size={40} />
-          <span>
-            <b>Mostly type {common} this week</b>
-            <br />
-            <span className="hint">{(recent.length / spanDays).toFixed(1)} logs a day on average.</span>
-          </span>
-        </section>
-      )}
-
-      <button className="card link-card" onClick={() => setGuide(true)}>
-        <span>
-          <b>What do the 7 types mean?</b>
-          <br />
-          <span className="hint">A quick guide, with pictures.</span>
-        </span>
-        <span className="chev" aria-hidden="true"><ChevronRightIcon /></span>
-      </button>
-
-      {reminderNudge && (
-        <button className="card link-card" onClick={onProfile}>
-          <span>
-            <b>Remind me every day</b>
-            <br />
-            <span className="hint">The reminder is off. Open your profile to set it up.</span>
-          </span>
-          <span className="chev" aria-hidden="true"><ChevronRightIcon /></span>
-        </button>
-      )}
-
-      {guide && <TypesGuide onClose={() => setGuide(false)} />}
     </div>
   )
 }
