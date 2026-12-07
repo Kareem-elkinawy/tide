@@ -79,7 +79,7 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
               className={type === x.n ? 'sel' : ''}
               onClick={() => setType(x.n)}
             >
-              <Pebble n={x.n} size={50} />
+              <Pebble n={x.n} size={36} />
             </button>
           ))}
         </div>
@@ -91,7 +91,7 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
         ) : (
           <>
             <div className="name">Pick the closest pebble</div>
-            <div className="desc">Swipe to see all seven. You can change it before saving.</div>
+            <div className="desc">You can change it before saving.</div>
           </>
         )}
 

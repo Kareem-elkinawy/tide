@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { db, useCheckins, useLogs } from './db'
 import { usePref } from './prefs'
 import { PebbleDefs } from './Pebbles'
@@ -7,7 +7,6 @@ import { History } from './History'
 import { Insights } from './Insights'
 import { Profile } from './Profile'
 import { LogSheet } from './LogSheet'
-import { DayDetail } from './DayDetail'
 import { Welcome } from './Welcome'
 import { Toaster } from './Toast'
 import { LockScreen } from './LockScreen'
@@ -34,7 +33,6 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('home')
   const [profileOpen, setProfileOpen] = useState(false)
   const [editor, setEditor] = useState<Editor>(null)
-  const [day, setDay] = useState<{ key: string; date: Date } | null>(null)
 
   const [name, setName] = usePref('name', '')
   const [avatarType, setAvatarType] = usePref('avatarType', '4')
@@ -86,7 +84,84 @@ export default function App() {
   const streak = useMemo(() => computeStreak(new Set([...loggedDays, ...checkinDays]), todayKey), [loggedDays, checkinDays, todayKey])
   const week = useMemo(() => weekDays(todayKey, loggedDays, checkinDays, streak), [todayKey, loggedDays, checkinDays, streak])
 
-  const toggleCheckin = () => (checkinDays.has(todayKey) ? db.checkins.delete(todayKey) : db.checkins.put({ day: todayKey }))
+  const mainRef = useRef<HTMLElement>(null)
+  const nav = useRef({ profileOpen, tab })
+  nav.current = { profileOpen, tab }
+
+  // Swipe in from the left edge to go back: close the profile, or leave a tab for Home.
+  useEffect(() => {
+    let startX = 0
+    let startY = 0
+    let t0 = 0
+    let dx = 0
+    let armed = false
+    let moving = false
+    const canGoBack = () => nav.current.profileOpen || nav.current.tab !== 'home'
+    const goBack = () => (nav.current.profileOpen ? setProfileOpen(false) : setTab('home'))
+    const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    const onStart = (e: TouchEvent) => {
+      const t = e.touches[0]
+      armed = t.clientX <= 24 && canGoBack() && !document.querySelector('.dim, .pin')
+      moving = false
+      dx = 0
+      startX = t.clientX
+      startY = t.clientY
+      t0 = e.timeStamp
+    }
+    const onMove = (e: TouchEvent) => {
+      if (!armed) return
+      const t = e.touches[0]
+      dx = t.clientX - startX
+      const dy = t.clientY - startY
+      if (!moving) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
+        if (dx <= 0 || Math.abs(dy) > dx) return void (armed = false)
+        moving = true
+      }
+      e.preventDefault()
+      const el = mainRef.current
+      if (el) {
+        el.style.transition = 'none'
+        el.style.transform = `translateX(${dx}px)`
+        el.style.opacity = String(1 - Math.min(0.5, dx / 600))
+      }
+    }
+    const onEnd = (e: TouchEvent) => {
+      if (!armed || !moving) return void (armed = false)
+      armed = false
+      const el = mainRef.current
+      const go = dx > 90 || (dx / Math.max(1, e.timeStamp - t0) > 0.5 && dx > 40)
+      if (!el) return go ? goBack() : undefined
+      const quick = reduce() ? 0 : 180
+      el.style.transition = quick ? `transform ${quick}ms ease-out, opacity ${quick}ms` : 'none'
+      if (go) {
+        el.style.transform = 'translateX(100%)'
+        el.style.opacity = '0'
+        window.setTimeout(() => {
+          goBack()
+          el.style.transition = 'none'
+          el.style.transform = ''
+          el.style.opacity = ''
+        }, quick)
+      } else {
+        el.style.transform = ''
+        el.style.opacity = ''
+      }
+    }
+    document.addEventListener('touchstart', onStart, { passive: true })
+    document.addEventListener('touchmove', onMove, { passive: false })
+    document.addEventListener('touchend', onEnd)
+    document.addEventListener('touchcancel', onEnd)
+    return () => {
+      document.removeEventListener('touchstart', onStart)
+      document.removeEventListener('touchmove', onMove)
+      document.removeEventListener('touchend', onEnd)
+      document.removeEventListener('touchcancel', onEnd)
+    }
+  }, [])
+
+  const toggleCheckinFor = (key: string) => (checkinDays.has(key) ? db.checkins.delete(key) : db.checkins.put({ day: key }))
 
   // Adding to a past day: keep the current time of day, but on that date.
   const defaultForDay = (date: Date) => {
@@ -98,10 +173,9 @@ export default function App() {
   }
 
   const ready = logs !== null && checkins !== null
-  const dayLogs = day && logs ? logs.filter((l) => dayKey(l.at) === day.key) : []
   const since = logs && logs.length ? Math.min(...logs.map((l) => l.at)) : null
   const reminderNudge = reminderState() === 'ready' && !localStorage.getItem('tide.reminderTime')
-  const showFab = !profileOpen && tab !== 'insights'
+  const showFab = !profileOpen && tab === 'home'
 
   return (
     <>
@@ -109,7 +183,7 @@ export default function App() {
         <PebbleDefs />
         {ready && (
           <>
-            <main className={profileOpen ? 'no-tabs' : ''}>
+            <main ref={mainRef} className={profileOpen ? 'no-tabs' : ''}>
               {profileOpen ? (
                 <Profile
                   profile={profile}
@@ -138,12 +212,20 @@ export default function App() {
                       streak={streak}
                       week={week}
                       checkedToday={checkinDays.has(todayKey)}
-                      onToggleCheckin={toggleCheckin}
+                      onToggleCheckin={() => toggleCheckinFor(todayKey)}
                       reminderNudge={reminderNudge}
                     />
                   )}
                   {tab === 'history' && (
-                    <History logs={logs} openDay={day?.key ?? null} onDay={(key, date) => setDay({ key, date })} profile={profile} onProfile={() => setProfileOpen(true)} />
+                    <History
+                      logs={logs}
+                      checkins={checkinDays}
+                      profile={profile}
+                      onProfile={() => setProfileOpen(true)}
+                      onEdit={(l) => setEditor({ initial: l })}
+                      onAdd={(date) => setEditor({ defaultAt: defaultForDay(date) })}
+                      onToggleCheckin={toggleCheckinFor}
+                    />
                   )}
                   {tab === 'insights' && <Insights logs={logs} profile={profile} onProfile={() => setProfileOpen(true)} />}
                 </>
@@ -163,15 +245,6 @@ export default function App() {
               </nav>
             )}
 
-            {day && (
-              <DayDetail
-                date={day.date}
-                logs={dayLogs}
-                onClose={() => setDay(null)}
-                onEdit={(l) => setEditor({ initial: l })}
-                onAdd={() => setEditor({ defaultAt: defaultForDay(day.date) })}
-              />
-            )}
             {editor && (
               <LogSheet
                 key={editor.initial?.id ?? `new-${editor.presetType ?? ''}`}

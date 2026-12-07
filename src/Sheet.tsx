@@ -5,11 +5,21 @@ const stack: symbol[] = []
 
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
+/** The nearest scrollable parent between the touched element and the sheet, if any. */
+function scrollParent(target: EventTarget | null, stop: HTMLElement) {
+  let n = target as HTMLElement | null
+  while (n && n !== stop) {
+    if (n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) return n
+    n = n.parentElement
+  }
+  return null
+}
+
 export function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
   const sheet = useRef<HTMLDivElement>(null)
   const dim = useRef<HTMLDivElement>(null)
   const closing = useRef(false)
-  const drag = useRef({ active: false, startY: 0, dy: 0, t0: 0 })
+  const mouse = useRef({ active: false, startY: 0, dy: 0, t0: 0 })
   const close = useRef(onClose)
   close.current = onClose
 
@@ -36,6 +46,13 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
   const dismissRef = useRef(dismiss)
   dismissRef.current = dismiss
 
+  /** Far enough, or a quick flick: close. Otherwise spring back. */
+  function release(dy: number, ms: number) {
+    const height = sheet.current?.offsetHeight ?? 400
+    if (dy > height / 3 || (dy / Math.max(1, ms) > 0.6 && dy > 30)) dismiss()
+    else place(0, true)
+  }
+
   useEffect(() => {
     const id = Symbol()
     stack.push(id)
@@ -49,9 +66,70 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
     }
   }, [])
 
+  // Finger: drag the sheet down from anywhere on it. A drag only moves the sheet when the touched content is
+  // already scrolled to its top and the finger is going down, so scrolling inside the sheet still works.
+  useEffect(() => {
+    const el = sheet.current
+    if (!el) return
+    let startX = 0
+    let startY = 0
+    let t0 = 0
+    let scroller: HTMLElement | null = null
+    let skip = false
+    let decided = false
+    let dragging = false
+    let dy = 0
+
+    const onStart = (e: TouchEvent) => {
+      const t = e.touches[0]
+      startX = t.clientX
+      startY = t.clientY
+      t0 = e.timeStamp
+      decided = false
+      dragging = false
+      dy = 0
+      scroller = scrollParent(e.target, el)
+      skip = !!(e.target as HTMLElement).closest('input[type="range"]')
+    }
+    const onMove = (e: TouchEvent) => {
+      if (skip || closing.current) return
+      const t = e.touches[0]
+      const moveY = t.clientY - startY
+      const moveX = t.clientX - startX
+      if (!decided) {
+        if (Math.abs(moveY) < 6 && Math.abs(moveX) < 6) return
+        decided = true
+        dragging = moveY > 0 && Math.abs(moveY) > Math.abs(moveX) && (!scroller || scroller.scrollTop <= 0)
+      }
+      if (!dragging) return
+      e.preventDefault()
+      dy = Math.max(0, moveY)
+      place(dy, false)
+    }
+    const onEnd = (e: TouchEvent) => {
+      if (!dragging) return
+      dragging = false
+      release(dy, e.timeStamp - t0)
+    }
+
+    el.addEventListener('touchstart', onStart, { passive: true })
+    el.addEventListener('touchmove', onMove, { passive: false })
+    el.addEventListener('touchend', onEnd)
+    el.addEventListener('touchcancel', onEnd)
+    return () => {
+      el.removeEventListener('touchstart', onStart)
+      el.removeEventListener('touchmove', onMove)
+      el.removeEventListener('touchend', onEnd)
+      el.removeEventListener('touchcancel', onEnd)
+    }
+    // place, release and dismiss only use refs, so the first versions stay valid.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Mouse (desktop): drag the grey bar.
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('.close')) return
-    drag.current = { active: true, startY: e.clientY, dy: 0, t0: e.timeStamp }
+    if (e.pointerType !== 'mouse' || (e.target as HTMLElement).closest('.close')) return
+    mouse.current = { active: true, startY: e.clientY, dy: 0, t0: e.timeStamp }
     try {
       e.currentTarget.setPointerCapture(e.pointerId)
     } catch {
@@ -59,19 +137,15 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
     }
   }
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (!drag.current.active) return
-    drag.current.dy = Math.max(0, e.clientY - drag.current.startY)
-    place(drag.current.dy, false)
+    if (!mouse.current.active) return
+    mouse.current.dy = Math.max(0, e.clientY - mouse.current.startY)
+    place(mouse.current.dy, false)
   }
   const onUp = (e: PointerEvent<HTMLDivElement>) => {
-    const d = drag.current
-    if (!d.active) return
-    d.active = false
-    const height = sheet.current?.offsetHeight ?? 400
-    const speed = d.dy / Math.max(1, e.timeStamp - d.t0)
-    // Far enough, or a quick flick: close. Otherwise spring back.
-    if (d.dy > height / 3 || (speed > 0.6 && d.dy > 30)) dismiss()
-    else place(0, true)
+    const m = mouse.current
+    if (!m.active) return
+    m.active = false
+    release(m.dy, e.timeStamp - m.t0)
   }
 
   return (

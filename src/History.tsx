@@ -1,21 +1,26 @@
 import { useMemo, useState } from 'react'
+import { Pebble } from './Pebbles'
 import { TopBar, type ProfilePrefs } from './Avatar'
-import { dayKey, monthName } from './dates'
-import { isMiddle, typeName, type Log } from './types'
+import { dayKey, longDay, timeStr } from './dates'
+import { COLORS, isMiddle, needsCare, typeName, type Log } from './types'
 
 const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
 interface Props {
   logs: Log[]
-  openDay: string | null
-  onDay: (key: string, date: Date) => void
+  checkins: Set<string>
   profile: ProfilePrefs
   onProfile: () => void
+  onEdit: (l: Log) => void
+  onAdd: (date: Date) => void
+  onToggleCheckin: (key: string) => void
 }
 
-export function History({ logs, openDay, onDay, profile, onProfile }: Props) {
+export function History({ logs, checkins, profile, onProfile, onEdit, onAdd, onToggleCheckin }: Props) {
   const now = new Date()
+  const todayKey = dayKey(now)
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() })
+  const [sel, setSel] = useState(todayKey)
 
   const byDay = useMemo(() => {
     const map = new Map<string, Log[]>()
@@ -26,11 +31,10 @@ export function History({ logs, openDay, onDay, profile, onProfile }: Props) {
     return map
   }, [logs])
 
-  const first = new Date(ym.y, ym.m, 1)
-  const offset = (first.getDay() + 6) % 7 // weeks start on Monday
+  const offset = (new Date(ym.y, ym.m, 1).getDay() + 6) % 7 // weeks start on Monday
   const daysIn = new Date(ym.y, ym.m + 1, 0).getDate()
-  const todayKey = dayKey(now)
   const atCurrentMonth = ym.y === now.getFullYear() && ym.m === now.getMonth()
+  const monthLabel = new Date(ym.y, ym.m, 1).toLocaleDateString(undefined, { month: 'long' })
 
   const prefix = `${ym.y}-${String(ym.m + 1).padStart(2, '0')}-`
   const monthLogs = logs.filter((l) => dayKey(l.at).startsWith(prefix))
@@ -42,7 +46,18 @@ export function History({ logs, openDay, onDay, profile, onProfile }: Props) {
   const go = (delta: number) => {
     const d = new Date(ym.y, ym.m + delta, 1)
     setYm({ y: d.getFullYear(), m: d.getMonth() })
+    setSel(d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() ? todayKey : dayKey(d))
   }
+  const jumpToday = () => {
+    setYm({ y: now.getFullYear(), m: now.getMonth() })
+    setSel(todayKey)
+  }
+
+  const [sy, sm, sd] = sel.split('-').map(Number)
+  const selDate = new Date(sy, sm - 1, sd)
+  const selLogs = (byDay.get(sel) ?? []).slice().sort((a, b) => a.at - b.at)
+  const selFuture = sel > todayKey
+  const selChecked = checkins.has(sel)
 
   return (
     <div className="screen">
@@ -51,9 +66,18 @@ export function History({ logs, openDay, onDay, profile, onProfile }: Props) {
       </TopBar>
 
       <div className="mhead">
-        <button onClick={() => go(-1)} aria-label="Previous month">‹</button>
-        <b>{monthName(ym.y, ym.m)}</b>
-        <button onClick={() => go(1)} disabled={atCurrentMonth} aria-label="Next month">›</button>
+        <h2>
+          {monthLabel} <small>{ym.y}</small>
+        </h2>
+        {!atCurrentMonth && (
+          <button className="today-chip" onClick={jumpToday}>
+            Today
+          </button>
+        )}
+        <div className="mnav">
+          <button onClick={() => go(-1)} aria-label="Previous month">‹</button>
+          <button onClick={() => go(1)} disabled={atCurrentMonth} aria-label="Next month">›</button>
+        </div>
       </div>
 
       <div className="cal">
@@ -67,17 +91,18 @@ export function History({ logs, openDay, onDay, profile, onProfile }: Props) {
           const key = dayKey(date)
           const list = byDay.get(key) ?? []
           const future = key > todayKey
-          const cls = ['d', key === todayKey ? 'today' : '', openDay === key ? 'sel' : '', future ? 'future' : ''].join(' ')
+          const cls = ['cell', list.length ? 'has' : '', !list.length && checkins.has(key) ? 'nothing' : '', key === todayKey ? 'today' : '', sel === key ? 'sel' : '', future ? 'future' : ''].join(' ')
           return (
             <button
               key={key}
               className={cls}
               disabled={future}
-              onClick={() => onDay(key, date)}
-              aria-label={`${d} ${monthName(ym.y, ym.m)}, ${list.length} log${list.length === 1 ? '' : 's'}`}
+              onClick={() => setSel(key)}
+              aria-pressed={sel === key}
+              aria-label={`${d} ${monthLabel}, ${list.length} log${list.length === 1 ? '' : 's'}${!list.length && checkins.has(key) ? ', nothing that day' : ''}`}
             >
-              {d}
-              <span className="dots">
+              <span className="num">{d}</span>
+              <span className="dots" aria-hidden="true">
                 {list.slice(0, 3).map((l, j) => (
                   <i key={j} className={isMiddle(l.type) ? 'g' : 'y'} />
                 ))}
@@ -90,9 +115,10 @@ export function History({ logs, openDay, onDay, profile, onProfile }: Props) {
       <div className="legend">
         <span><i className="g" />Types 3 to 5</span>
         <span><i className="y" />Other types</span>
+        <span><i className="dash" />Nothing that day</span>
       </div>
 
-      <div className="sumcard">
+      <p className="monthline">
         {monthLogs.length === 0 ? (
           'Nothing logged this month.'
         ) : (
@@ -100,7 +126,44 @@ export function History({ logs, openDay, onDay, profile, onProfile }: Props) {
             <b>{monthLogs.length} log{monthLogs.length === 1 ? '' : 's'}</b> on {monthDays} day{monthDays === 1 ? '' : 's'}. Most common: type {common}, {typeName(common).toLowerCase()}.
           </>
         )}
-      </div>
+      </p>
+
+      <section className="daypanel" aria-label={longDay(selDate)} aria-live="polite">
+        <h2>{longDay(selDate)}</h2>
+        <p className="hint">
+          {selLogs.length === 0 ? (selChecked ? 'Marked as nothing that day.' : 'Nothing logged.') : `${selLogs.length} log${selLogs.length === 1 ? '' : 's'}`}
+        </p>
+
+        {selLogs.map((l) => (
+          <button key={l.id} className="entry" onClick={() => onEdit(l)} aria-label={`Edit log at ${timeStr(l.at)}`}>
+            <div className="top">
+              <Pebble n={l.type} size={44} />
+              <div className="t">Type {l.type}, {typeName(l.type).toLowerCase()}</div>
+              <div className="tm">{timeStr(l.at)}</div>
+            </div>
+            {(l.color || l.pain || l.blood) && (
+              <div className="chips">
+                {l.color && <span className="chip small">{COLORS[l.color].label}</span>}
+                {!!l.pain && <span className="chip small">Pain {l.pain}/10</span>}
+                {l.blood && <span className="chip small on-berry">Blood</span>}
+              </div>
+            )}
+            {l.note && <div className="entry-note">“{l.note}”</div>}
+            {needsCare(l) && <div className="entry-care">Worth mentioning to a doctor.</div>}
+          </button>
+        ))}
+
+        {!selFuture && (
+          <div className="day-actions">
+            <button className="save yellow" onClick={() => onAdd(selDate)}>＋ Add a log for this day</button>
+            {selLogs.length === 0 && (
+              <button className="ghost" onClick={() => onToggleCheckin(sel)}>
+                {selChecked ? 'Undo "nothing that day"' : 'Mark as nothing that day'}
+              </button>
+            )}
+          </div>
+        )}
+      </section>
     </div>
   )
 }
