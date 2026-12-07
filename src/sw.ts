@@ -10,7 +10,8 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()))
 
 precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
-registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')))
+// The motion demo page is a separate page, so the app's shell must not answer for it.
+registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/motion-demo.html/] }))
 
 // The reminder server sends an empty push at the chosen time. iPhone requires every push to show a notification.
 self.addEventListener('push', (e) => {
