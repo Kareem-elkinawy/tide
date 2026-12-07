@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { exportBackup, importBackup } from './backup'
-import { BellIcon, DownloadIcon, UploadIcon } from './Icons'
+import { BellIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, PencilIcon, UploadIcon } from './Icons'
 import { Avatar, type ProfilePrefs } from './Avatar'
 import { EditProfile } from './EditProfile'
 import { AppLockSheet } from './AppLockSheet'
@@ -90,12 +90,12 @@ export function Profile({ profile, setProfile, theme, setTheme, showStreak, setS
 
   return (
     <div className="screen">
-      <button className="back" onClick={onBack}>‹ Home</button>
+      <button className="back" onClick={onBack}><ChevronLeftIcon /> Home</button>
 
       <div className="head">
         <button className="avatar-big" onClick={() => setEditing(true)} aria-label="Edit your profile">
           <Avatar type={profile.type} color={profile.color} size={92} />
-          <span className="edit" aria-hidden="true">✎</span>
+          <span className="edit" aria-hidden="true"><PencilIcon /></span>
         </button>
         <h1>{profile.name || 'Your profile'}</h1>
         {since && <p className="hint">Logging since {new Date(since).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}</p>}
@@ -132,7 +132,7 @@ export function Profile({ profile, setProfile, theme, setTheme, showStreak, setS
                 <button className="act" onClick={() => run(async () => (await sendTestReminder(), 'Test sent. It should arrive in a few seconds.'))} disabled={busy}>
                   <span className="ic"><BellIcon /></span>
                   <span>Send a test reminder<small>Checks that notifications reach this phone</small></span>
-                  <span className="chev" aria-hidden="true">›</span>
+                  <span className="chev" aria-hidden="true"><ChevronRightIcon /></span>
                 </button>
               )}
             </div>
@@ -154,7 +154,7 @@ export function Profile({ profile, setProfile, theme, setTheme, showStreak, setS
       <div className="set-card">
         <button className="ctl" onClick={() => setLockOpen(true)}>
           <span>App lock<small>{lock ? (lock.cred ? 'On, with PIN and Face ID' : 'On, with a PIN') : 'Off'}</small></span>
-          <span className="chev" aria-hidden="true">›</span>
+          <span className="chev" aria-hidden="true"><ChevronRightIcon /></span>
         </button>
       </div>
 
@@ -175,12 +175,12 @@ export function Profile({ profile, setProfile, theme, setTheme, showStreak, setS
         <button className="act" onClick={exportBackup}>
           <span className="ic"><UploadIcon /></span>
           <span>Back up my data<small>{count} log{count === 1 ? '' : 's'} saved as a file</small></span>
-          <span className="chev" aria-hidden="true">›</span>
+          <span className="chev" aria-hidden="true"><ChevronRightIcon /></span>
         </button>
         <button className="act" onClick={() => file.current?.click()}>
           <span className="ic"><DownloadIcon /></span>
           <span>Restore from backup<small>Adds logs from a file. Nothing is deleted.</small></span>
-          <span className="chev" aria-hidden="true">›</span>
+          <span className="chev" aria-hidden="true"><ChevronRightIcon /></span>
         </button>
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
       </div>

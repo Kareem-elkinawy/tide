@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { db, useCheckins, useLogs } from './db'
 import { usePref } from './prefs'
 import { PebbleDefs } from './Pebbles'
@@ -10,7 +10,7 @@ import { LogSheet } from './LogSheet'
 import { Welcome } from './Welcome'
 import { Toaster } from './Toast'
 import { LockScreen } from './LockScreen'
-import { HistoryIcon, InsightsIcon, TodayIcon } from './Icons'
+import { HistoryIcon, InsightsIcon, PlusIcon, TodayIcon } from './Icons'
 import { getLock, type LockConfig } from './lock'
 import { reminderState } from './reminder'
 import { computeStreak, weekDays } from './streak'
@@ -88,7 +88,46 @@ export default function App() {
   const nav = useRef({ profileOpen, tab })
   nav.current = { profileOpen, tab }
 
-  // Swipe in from the left edge to go back: close the profile, or leave a tab for Home.
+  // Each screen remembers its scroll position, so coming back puts her where she was.
+  const scrollMemo = useRef<Record<string, number>>({})
+  const viewKey = profileOpen ? 'profile' : tab
+  const rememberScroll = () => {
+    if (mainRef.current) scrollMemo.current[nav.current.profileOpen ? 'profile' : nav.current.tab] = mainRef.current.scrollTop
+  }
+  const changeTab = (t: Tab) => {
+    if (t === nav.current.tab && !nav.current.profileOpen) return
+    rememberScroll()
+    setTab(t)
+  }
+  const openProfile = () => {
+    rememberScroll()
+    setProfileOpen(true)
+  }
+  const closeProfile = () => {
+    rememberScroll()
+    setProfileOpen(false)
+  }
+  const actions = useRef({ closeProfile })
+  actions.current = { closeProfile }
+
+  const firstView = useRef(true)
+  useLayoutEffect(() => {
+    const el = mainRef.current
+    if (!el) return
+    el.scrollTop = viewKey === 'profile' ? 0 : scrollMemo.current[viewKey] ?? 0
+    if (firstView.current) {
+      firstView.current = false
+      return
+    }
+    // After the screen changes, screen readers and keyboards start at its heading.
+    const h = el.querySelector<HTMLElement>('.view:not([hidden]) h1')
+    if (h) {
+      h.tabIndex = -1
+      h.focus({ preventScroll: true })
+    }
+  }, [viewKey])
+
+  // Swipe in from the left edge closes the Profile. The tabs have no swipe, so they never fight the system gesture.
   useEffect(() => {
     let startX = 0
     let startY = 0
@@ -96,8 +135,8 @@ export default function App() {
     let dx = 0
     let armed = false
     let moving = false
-    const canGoBack = () => nav.current.profileOpen || nav.current.tab !== 'home'
-    const goBack = () => (nav.current.profileOpen ? setProfileOpen(false) : setTab('home'))
+    const canGoBack = () => nav.current.profileOpen
+    const goBack = () => actions.current.closeProfile()
     const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const onStart = (e: TouchEvent) => {
@@ -184,60 +223,61 @@ export default function App() {
         {ready && (
           <>
             <main ref={mainRef} className={profileOpen ? 'no-tabs' : ''}>
-              {profileOpen ? (
-                <Profile
-                  profile={profile}
-                  setProfile={setProfile}
-                  theme={theme}
-                  setTheme={setTheme}
-                  showStreak={showStreak === '1'}
-                  setShowStreak={(v) => setShowStreak(v ? '1' : '0')}
-                  count={logs.length}
-                  since={since}
-                  streak={streak}
-                  lock={lock}
-                  onLockChange={setLock}
-                  onBack={() => setProfileOpen(false)}
-                />
-              ) : (
-                <>
-                  {tab === 'home' && (
-                    <Home
-                      logs={logs}
-                      profile={profile}
-                      onProfile={() => setProfileOpen(true)}
-                      onEdit={(l) => setEditor({ initial: l })}
-                      onQuick={(type) => setEditor({ presetType: type })}
-                      showStreak={showStreak === '1'}
-                      streak={streak}
-                      week={week}
-                      checkedToday={checkinDays.has(todayKey)}
-                      onToggleCheckin={() => toggleCheckinFor(todayKey)}
-                      reminderNudge={reminderNudge}
-                    />
-                  )}
-                  {tab === 'history' && (
-                    <History
-                      logs={logs}
-                      checkins={checkinDays}
-                      profile={profile}
-                      onProfile={() => setProfileOpen(true)}
-                      onEdit={(l) => setEditor({ initial: l })}
-                      onAdd={(date) => setEditor({ defaultAt: defaultForDay(date) })}
-                      onToggleCheckin={toggleCheckinFor}
-                    />
-                  )}
-                  {tab === 'insights' && <Insights logs={logs} profile={profile} onProfile={() => setProfileOpen(true)} />}
-                </>
+              {profileOpen && (
+                <div className="view">
+                  <Profile
+                    profile={profile}
+                    setProfile={setProfile}
+                    theme={theme}
+                    setTheme={setTheme}
+                    showStreak={showStreak === '1'}
+                    setShowStreak={(v) => setShowStreak(v ? '1' : '0')}
+                    count={logs.length}
+                    since={since}
+                    streak={streak}
+                    lock={lock}
+                    onLockChange={setLock}
+                    onBack={closeProfile}
+                  />
+                </div>
               )}
+              <div className="view" hidden={profileOpen || tab !== 'home'}>
+                <Home
+                  logs={logs}
+                  profile={profile}
+                  onProfile={openProfile}
+                  onEdit={(l) => setEditor({ initial: l })}
+                  onQuick={(type) => setEditor({ presetType: type })}
+                  showStreak={showStreak === '1'}
+                  streak={streak}
+                  week={week}
+                  checkedToday={checkinDays.has(todayKey)}
+                  onToggleCheckin={() => toggleCheckinFor(todayKey)}
+                  reminderNudge={reminderNudge}
+                />
+              </div>
+              <div className="view" hidden={profileOpen || tab !== 'history'}>
+                <History
+                  logs={logs}
+                  checkins={checkinDays}
+                  profile={profile}
+                  onProfile={openProfile}
+                  onEdit={(l) => setEditor({ initial: l })}
+                  onAdd={(date) => setEditor({ defaultAt: defaultForDay(date) })}
+                  onToggleCheckin={toggleCheckinFor}
+                />
+              </div>
+              <div className="view" hidden={profileOpen || tab !== 'insights'}>
+                <Insights logs={logs} profile={profile} onProfile={openProfile} />
+              </div>
             </main>
 
-            {showFab && <button className="fab" onClick={() => setEditor({})}>＋ Log</button>}
+            {showFab && <button className="fab" onClick={() => setEditor({})}><PlusIcon /> Log</button>}
 
             {!profileOpen && (
               <nav className="tabs" aria-label="Main">
                 {TABS.map(([id, label, Icon]) => (
-                  <button key={id} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+                  <button key={id} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => changeTab(id)}>
                     <Icon />
                     <span>{label}</span>
                   </button>

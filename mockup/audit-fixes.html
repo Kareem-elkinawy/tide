@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide: proposed fixes from the audit</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,system-ui,sans-serif;background:#e9efec;color:#17323A;padding:32px 16px 60px;display:flex;flex-direction:column;align-items:center;gap:34px}
+h1{font-family:Fraunces,serif;font-weight:600;font-size:28px;text-align:center}
+h2.sec{font-family:Fraunces,serif;font-weight:500;font-size:23px;text-align:center}
+.sub{color:#3F5E65;max-width:640px;text-align:center;font-size:15px;line-height:1.5;margin-top:6px}
+.sect{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.note{color:#3F5E65;max-width:700px;text-align:center;font-size:14px;line-height:1.5}
+.pair{display:flex;flex-wrap:wrap;gap:24px;justify-content:center}
+.col{width:353px}
+.tag{font-size:13px;font-weight:600;color:#3F5E65;margin:0 4px 6px}
+.pane{border-radius:26px;padding:16px;margin-bottom:14px}
+.light{--bg:#DCE9E2;--paper:#F6FAF8;--tile:#CBDDD3;--ink:#17323A;--ink2:#3F5E65;--line:#B9CFC5;--on-ink:#fff;--dot-g:#17323A;--dot-y:#E0A526;--p-tile:#9CC4B1;--p-fg:#17323A;--p-line:#7FAE99;--sel-bg:#17323A;--sel-fg:#fff;--btn:#17323A;--btn-fg:#F6FAF8;--bar:#5E8F80;--bar-hi:#17323A;--focus:#17323A;--danger:#B5385A;--berry-bg:#f6e3e8;--berry-ink:#6d1f38;--dis-bg:#CBDDD3;--dis-fg:#2F4B52}
+.dark{--bg:#10242a;--paper:#173139;--tile:#1f3b44;--ink:#E6F0EC;--ink2:#9DB5B3;--line:#2a4a52;--on-ink:#10242a;--dot-g:#7fd1b9;--dot-y:#F2C94C;--p-tile:#3B6B73;--p-fg:#fff;--p-line:#5D8E96;--sel-bg:#F2C94C;--sel-fg:#17323A;--btn:#F2C94C;--btn-fg:#17323A;--bar:#4C8577;--bar-hi:#F2C94C;--focus:#F2C94C;--danger:#F5A3B8;--berry-bg:#4a2230;--berry-ink:#f3c6d3;--dis-bg:#1f3b44;--dis-fg:#9DB5B3}
+.pane{background:var(--bg);color:var(--ink)}
+.card{background:var(--paper);border-radius:20px;padding:14px 16px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+button{font:inherit;color:inherit;background:none;border:0}
+/* calendar */
+.cal{background:var(--paper);border-radius:24px;padding:10px 8px}
+.head{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 0 6px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.head div{font-size:12px;font-weight:600;color:var(--ink2);text-align:center;padding:2px 0}
+.cells{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cell{height:52px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:17px;color:var(--ink);font-weight:600;line-height:1}
+.cell.has{background:var(--p-tile);color:var(--p-fg)}
+.cell.nothing{border:1.5px dashed var(--p-line)}
+.cell.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.cell.sel{background:var(--sel-bg);color:var(--sel-fg);box-shadow:none}
+.cell.future{color:var(--ink2);font-weight:400}
+.dots{display:flex;gap:3px;height:6px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--p-fg);display:block}.dots i.y{background:#F2C94C;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.cell.sel .dots i.g{background:var(--sel-fg)}
+/* icons */
+.irow{display:grid;grid-template-columns:90px 1fr 1fr;gap:10px 8px;align-items:center;font-size:13px}
+.irow .h{font-weight:600;color:var(--ink2)}
+.glyph{font-size:22px;line-height:1;width:44px;height:44px;border-radius:50%;background:var(--tile);display:grid;place-items:center;color:var(--ink)}
+.ibtn{width:44px;height:44px;border-radius:50%;background:var(--tile);display:grid;place-items:center;color:var(--ink)}
+.fabx{height:52px;padding:0 20px;border-radius:26px;background:#F2C94C;color:#17323A;font-weight:600;font-size:16px;display:inline-flex;align-items:center;gap:6px}
+/* chart */
+.bars{display:flex;gap:8px;align-items:flex-end;height:110px;margin-top:6px}
+.bars div{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
+.bars i{width:100%;border-radius:8px 8px 4px 4px;background:var(--bar);display:block}
+.bars .hi i{background:var(--bar-hi)}
+.oldchart .bars i{background:var(--line)}
+.oldchart .bars .hi i{background:var(--ink)}
+.bars b{font-size:14px;font-weight:700}
+.bars span{font-size:11px;color:var(--ink2)}
+.new .bars span{font-size:12px}
+.card h3{font-family:Fraunces,serif;font-weight:500;font-size:18px}
+.card h2.h{font-family:Fraunces,serif;font-weight:500;font-size:18px}
+.hint{color:var(--ink2);font-size:14px;line-height:1.4;margin-top:4px}
+.link{color:var(--ink);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+.list{list-style:none;padding:0;display:grid;gap:6px;margin-top:8px}
+.list li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;background:var(--tile);border-radius:14px;padding:6px 12px;font-size:15px;min-height:44px}
+.list li.top{background:var(--p-tile);color:var(--p-fg)}
+.list em{font-style:normal;font-weight:700}
+/* text sizes */
+.t-old .name{font-size:13px;font-weight:600;color:var(--ink2)}
+.t-old p{font-size:14px;color:var(--ink2);margin-top:2px}
+.t-old .row{display:flex;justify-content:space-between;gap:6px;margin-top:10px;font-size:12px;color:var(--ink2)}
+.t-new .name{font-size:14px;font-weight:600;color:var(--ink2)}
+.t-new p{font-size:16px;line-height:1.5;margin-top:2px}
+.t-new .row{display:flex;justify-content:space-between;gap:6px;margin-top:10px;font-size:13px;font-weight:500;color:var(--ink2)}
+.sizes{font-size:13px;color:var(--ink2);line-height:1.5;margin-top:8px}
+/* focus */
+.f{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:6px}
+.b{height:48px;padding:0 20px;border-radius:24px;background:var(--btn);color:var(--btn-fg);font-weight:600;font-size:16px;display:inline-flex;align-items:center}
+.b.gh{background:var(--tile);color:var(--ink)}
+.b.yel{background:#F2C94C;color:#17323A}
+.ring-old{outline:3px solid #F2C94C;outline-offset:2px}
+.ring-new{outline:3px solid var(--focus);outline-offset:3px}
+.b.yel.ring-new{outline-color:#17323A}
+.dark .b.yel.ring-new{outline-color:#fff}
+/* dialog + fixes */
+.sheetmini{background:var(--paper);border-radius:26px 26px 0 0;padding:16px 18px 18px}
+.sheetmini h4{font-family:Fraunces,serif;font-weight:500;font-size:22px}
+.dlg{background:var(--paper);border-radius:22px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.3);max-width:300px;margin:0 auto}
+.dlg h4{font-family:Fraunces,serif;font-weight:500;font-size:21px}
+.dlg p{font-size:15px;line-height:1.45;color:var(--ink2);margin-top:6px}
+.dlg .acts{display:grid;gap:8px;margin-top:14px}
+.dlg .a1{height:48px;border-radius:24px;background:var(--btn);color:var(--btn-fg);font-weight:600;font-size:16px}
+.dlg .a2{height:48px;border-radius:24px;color:var(--danger);font-weight:600;font-size:16px}
+.scrim{background:rgba(16,28,32,.5);border-radius:20px;padding:26px 14px}
+.rowx{display:grid;grid-template-columns:120px 1fr 1fr;gap:10px;align-items:center;font-size:13px;margin-top:10px}
+.save{height:52px;border-radius:26px;background:var(--btn);color:var(--btn-fg);font-weight:600;font-size:17px;width:100%}
+.save.dis{background:var(--dis-bg);color:var(--dis-fg)}
+.save.old{opacity:.6}
+.del{font-weight:500;font-size:14px;min-height:44px;color:#B5385A}
+.del.new{color:var(--danger);font-weight:600}
+.soon{border:1.5px dashed var(--line);border-radius:18px}
+.soonrow{display:flex;align-items:center;gap:10px;padding:12px 14px;font-size:15px;border-bottom:1px dashed var(--line)}
+.soonrow:last-child{border:0}
+.soonrow .bd{margin-left:auto;font-size:12px;font-weight:600;padding:3px 10px;border-radius:10px;background:var(--tile)}
+.soon.old .soonrow{opacity:.65}
+ul.todo{max-width:640px;font-size:14px;line-height:1.55;color:#17323A;padding-left:20px;display:grid;gap:6px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="cl" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+ <symbol id="cr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+ <symbol id="bk" viewBox="0 0 24 24"><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2ZM18 9l-6 6M12 9l6 6"/></symbol>
+ <symbol id="ck" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+ <symbol id="pen" viewBox="0 0 24 24"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+ <symbol id="mn" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+</defs></svg>
+
+<div>
+  <h1>Tide: proposed fixes</h1>
+  <p class="sub">One page for every finding from the audit, in light and dark mode. Left is light, right is dark. Colours and sizes are the measured ones. Nothing is in the real app yet.</p>
+</div>
+
+<!-- 1. Calendar -->
+<div class="sect">
+  <h2 class="sec">1. Calendar</h2>
+  <p class="note">Weekday names under a line, bigger bold dates, stronger tiles (1.8 to 1 light, 2.3 to 1 dark), and future days readable but plain instead of faded (5.6 to 1 light, 6.3 to 1 dark).</p>
+  <div class="pair" id="cal"></div>
+</div>
+
+<!-- 2. Icons -->
+<div class="sect">
+  <h2 class="sec">2. Icons</h2>
+  <p class="note">Text characters become one drawn icon set with the same stroke as the tab bar. Same size, same tap area.</p>
+  <div class="pair">
+    <div class="col"><div class="tag">Light</div><div class="pane light" id="ic-l"></div></div>
+    <div class="col"><div class="tag">Dark</div><div class="pane dark" id="ic-d"></div></div>
+  </div>
+</div>
+
+<!-- 3. Insights chart -->
+<div class="sect">
+  <h2 class="sec">3. Insights chart</h2>
+  <p class="note">Counts written above every bar, 12px labels, bars at least 3 to 1 against the card, and a "Show as list" option with the same numbers in words. The headings fix is invisible: small card titles move under a proper section heading.</p>
+  <div class="pair" id="chart"></div>
+</div>
+
+<!-- 4. Text sizes -->
+<div class="sect">
+  <h2 class="sec">4. Text sizes</h2>
+  <p class="note">Body text moves from 14 and 15 to 16. Small labels move from 12 to 13. Nothing below 12 remains, and the 11px chart labels become 12.</p>
+  <div class="pair" id="text"></div>
+</div>
+
+<!-- 5. Focus ring -->
+<div class="sect">
+  <h2 class="sec">5. Keyboard focus ring</h2>
+  <p class="note">The yellow ring is nearly invisible on light backgrounds (1.1 to 1.5) and gone on the yellow Log button. The new ring is dark ink in light mode (10.8 to 1) and yellow in dark mode (8.6 to 1), with ink on the yellow button.</p>
+  <div class="pair" id="focus"></div>
+</div>
+
+<!-- 6. Behaviour + contrast -->
+<div class="sect">
+  <h2 class="sec">6. Closing a half-filled sheet</h2>
+  <p class="note">If she has picked a pebble, typed a note or changed details, dragging down, tapping outside or pressing close asks first. A fresh sheet with nothing changed still closes straight away.</p>
+  <div class="pair">
+    <div class="col"><div class="tag">Light</div><div class="pane light"><div class="scrim"><div class="dlg"><h4>Discard this log?</h4><p>You picked a pebble and added a note. If you close now, they are lost.</p><div class="acts"><button class="a1">Keep editing</button><button class="a2">Discard</button></div></div></div></div></div>
+    <div class="col"><div class="tag">Dark</div><div class="pane dark"><div class="scrim"><div class="dlg"><h4>Discard this log?</h4><p>You picked a pebble and added a note. If you close now, they are lost.</p><div class="acts"><button class="a1">Keep editing</button><button class="a2">Discard</button></div></div></div></div></div>
+  </div>
+</div>
+
+<div class="sect">
+  <h2 class="sec">7. Contrast fixes</h2>
+  <p class="note">Each pair shows now and proposed. The disabled Save button gets its own calm look instead of being faded, so it still reads.</p>
+  <div class="pair" id="fixes"></div>
+</div>
+
+<div class="sect">
+  <h2 class="sec">8. Fixes you can't see</h2>
+  <ul class="todo">
+    <li><b>Focus moves into a sheet</b> when it opens, stays inside it, and returns to the button that opened it when it closes. Opening the Profile moves focus to its first heading.</li>
+    <li><b>Screens remember where she was.</b> History keeps its month and chosen day, and Home keeps its scroll position, when she comes back from another tab or the Profile.</li>
+    <li><b>The "Saved" message stays 4 seconds</b> instead of 2.5.</li>
+    <li><b>Insights headings</b> step down in order: page title, then section, then card titles.</li>
+    <li><b>The chart has a spoken summary</b> such as "Type 4 is the most common, 7 logs out of 18."</li>
+  </ul>
+</div>
+
+<script>
+const ic=n=>`<svg class="i"><use href="#${n}"/></svg>`;
+const mk=(mode,title,html)=>`<div class="col"><div class="tag">${title}</div><div class="pane ${mode}">${html}</div></div>`;
+
+// 1 calendar
+const logs={1:['y'],2:[],3:['y','g'],4:['g'],5:['g','y','g'],6:['g','g']};
+function cal(mode){
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  let cells='<div></div>';
+  for(let d=1;d<=31;d++){const l=logs[d]||[];const cls=['cell',l.length?'has':'',d===2?'nothing':'',d===7?'today':'',d===5?'sel':'',d>7?'future':''].join(' ');
+    cells+=`<div class="${cls}"><span>${d}</span><span class="dots">${l.map(t=>`<i class="${t}"></i>`).join('')}</span></div>`}
+  return `<div class="cal"><div class="head">${days.map(x=>`<div>${x}</div>`).join('')}</div><div class="cells">${cells}</div></div>`;
+}
+document.getElementById('cal').innerHTML=mk('light','Light',cal('light'))+mk('dark','Dark',cal('dark'));
+
+// 2 icons
+function icons(){
+  const rows=[['Close sheet','✕','x'],['Add a log','＋','plus'],['Previous month','‹','cl'],['Next month','›','cr'],['Delete digit','⌫','bk'],['Done','✓','ck'],['Edit profile','✎','pen'],['Nothing that day','–','mn']];
+  return `<div class="irow"><div class="h"></div><div class="h">Now</div><div class="h">Proposed</div>${rows.map(r=>`<div>${r[0]}</div><div><span class="glyph">${r[1]}</span></div><div><span class="ibtn">${ic(r[2])}</span></div>`).join('')}
+  <div>Log button</div><div><span class="fabx">＋ Log</span></div><div><span class="fabx">${ic('plus')} Log</span></div></div>`;
+}
+document.getElementById('ic-l').innerHTML=icons();document.getElementById('ic-d').innerHTML=icons();
+
+// 3 chart
+const counts=[0,1,2,7,3,2,1];const mx=7;
+function bars(newer){return `<div class="bars">${counts.map((c,i)=>`<div class="${i===3?'hi':''}">${newer?`<b>${c}</b>`:''}<i style="height:${Math.max(c?8:3,(c/mx)*(newer?78:100))}%"></i><span>${i+1}</span></div>`).join('')}</div>`}
+function chartOld(){return `<div class="card oldchart"><h3>Which types</h3>${bars(false)}<p class="hint" style="font-size:14px">Most common: type 4, smooth and soft</p></div>`}
+function chartNew(){return `<div class="new"><div class="card"><h3>Which types</h3>${bars(true)}<p class="hint">Type 4 is the most common: 7 of 18 logs.</p><button class="link">Show as list</button></div>
+ <ul class="list" style="margin-top:10px">${counts.map((c,i)=>`<li class="${i===3?'top':''}"><span>${i+1}</span><span>${['Hard lumps','Lumpy','A bit cracked','Smooth and soft','Soft blobs','Mushy','Liquid'][i]}</span><em>${c}</em></li>`).join('')}</ul></div>`}
+function chartCol(mode){return `<div class="col"><div class="tag">${mode==='light'?'Light':'Dark'}: now</div><div class="pane ${mode}">${chartOld()}</div><div class="tag">${mode==='light'?'Light':'Dark'}: proposed</div><div class="pane ${mode}">${chartNew()}</div></div>`}
+document.getElementById('chart').innerHTML=chartCol('light')+chartCol('dark');
+
+// 4 text
+function textCard(cls){return `<div class="card ${cls}"><div class="name">Last log: yesterday</div><p>Type 5, soft blobs. You logged this at 8:10 in the evening, with no pain.</p><div class="row"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div></div>`}
+function textCol(mode){return `<div class="col"><div class="tag">${mode==='light'?'Light':'Dark'}: now</div><div class="pane ${mode}">${textCard('t-old')}<div class="sizes">14 and 15 body, 13 labels, 12 small</div></div><div class="tag">${mode==='light'?'Light':'Dark'}: proposed</div><div class="pane ${mode}">${textCard('t-new')}<div class="sizes">16 body, 14 labels, 13 small, 12 smallest</div></div></div>`}
+document.getElementById('text').innerHTML=textCol('light')+textCol('dark');
+
+// 5 focus
+function focusRow(mode,newer){const r=newer?'ring-new':'ring-old';return `<div class="f"><button class="b ${r}">Save</button><button class="b gh ${r}">Cancel</button><button class="b yel ${r}">${ic('plus')}&nbsp;Log</button></div>`}
+function focusCol(mode){return `<div class="col"><div class="tag">${mode==='light'?'Light':'Dark'}: now</div><div class="pane ${mode}">${focusRow(mode,false)}</div><div class="tag">${mode==='light'?'Light':'Dark'}: proposed</div><div class="pane ${mode}">${focusRow(mode,true)}</div></div>`}
+document.getElementById('focus').innerHTML=focusCol('light')+focusCol('dark');
+
+// 7 fixes
+function fixes(mode){
+  const L=mode==='light'?'Light':'Dark';
+  return `<div class="col"><div class="tag">${L}</div><div class="pane ${mode}">
+   <div class="sheetmini">
+    <div class="tag" style="margin:0 0 6px">Save button, nothing picked yet</div>
+    <button class="save old" style="margin-bottom:8px">Pick a pebble to save</button><div class="hint" style="margin:0 0 10px">Now: faded</div>
+    <button class="save dis">Pick a pebble to save</button><div class="hint" style="margin:0 0 14px">Proposed: calm grey-green with clear text</div>
+    <div class="tag" style="margin:0 0 2px">Delete link</div>
+    <button class="del">Delete this log</button> <span class="hint">now</span><br>
+    <button class="del new">Delete this log</button> <span class="hint">proposed (${mode==='dark'?'7.1':'5.4'} to 1)</span>
+   </div>
+   <div class="tag" style="margin:14px 0 6px">Coming later rows</div>
+   <div class="soon old"><div class="soonrow"><span>Report for my doctor</span><span class="bd">Soon</span></div><div class="soonrow"><span>Food and symptom diary</span><span class="bd">Soon</span></div></div>
+   <div class="hint">Now: faded to 4.1 to 1</div>
+   <div class="soon" style="margin-top:8px"><div class="soonrow"><span>Report for my doctor</span><span class="bd">Soon</span></div><div class="soonrow"><span>Food and symptom diary</span><span class="bd">Soon</span></div></div>
+   <div class="hint">Proposed: full-strength text, the dashed border says "not yet" (${mode==='light'?'5.6':'6.3'} to 1)</div>
+  </div></div>`;
+}
+document.getElementById('fixes').innerHTML=fixes('light')+fixes('dark');
+</script>
+</body>
+</html>

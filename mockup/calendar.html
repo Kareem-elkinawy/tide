@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide: calendar, now and proposed</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,system-ui,sans-serif;background:#e9efec;color:#17323A;padding:32px 16px;display:flex;flex-direction:column;align-items:center;gap:26px}
+h1{font-family:Fraunces,serif;font-weight:600;font-size:28px;text-align:center}
+.sub{color:#3F5E65;max-width:620px;text-align:center;font-size:15px;line-height:1.5;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(2,353px);gap:28px 32px;justify-content:center}
+@media(max-width:780px){.grid{grid-template-columns:353px}}
+.cap{font-size:14px;color:#3F5E65;margin:0 0 10px;line-height:1.4}
+.cap b{color:#17323A}
+.pane{border-radius:28px;padding:16px}
+/* light */
+.light{--bg:#DCE9E2;--paper:#F6FAF8;--tile:#CBDDD3;--ink:#17323A;--ink2:#3F5E65;--line:#B9CFC5;--on-ink:#fff;--dot-g:#17323A;--dot-y:#E0A526;--sel-bg:#17323A;--sel-fg:#fff;--p-tile:#9CC4B1;--p-fg:#17323A;--p-line:#7FAE99}
+.dark{--bg:#10242a;--paper:#173139;--tile:#1f3b44;--ink:#E6F0EC;--ink2:#9DB5B3;--line:#2a4a52;--on-ink:#10242a;--dot-g:#7fd1b9;--dot-y:#F2C94C;--sel-bg:#F2C94C;--sel-fg:#17323A;--p-tile:#3B6B73;--p-fg:#fff;--p-line:#5D8E96}
+.pane{background:var(--bg);color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:var(--paper);border-radius:24px;padding:12px 8px 10px}
+.dw{font-size:12px;font-weight:600;color:var(--ink2);text-align:center;padding:2px 0 6px}
+.cell{height:52px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:15px;color:var(--ink);font-family:inherit}
+.cell.has{background:var(--tile)}
+.cell.nothing{border:1.5px dashed var(--line)}
+.cell.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.cell.today .num{font-weight:700}
+.cell.sel{background:var(--ink);color:var(--on-ink);box-shadow:none}
+.cell.future{color:var(--ink2);opacity:.4}
+.dots{display:flex;gap:3px;height:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--dot-g);display:block}
+.dots i.y{background:var(--dot-y)}
+.sel .dots i.g{background:#7fd1b9}.sel .dots i.y{background:#F2C94C}
+/* proposed */
+.new .head{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 0 6px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.new .dw{font-size:12px;font-weight:600;color:var(--ink2);padding:2px 0}
+.new .cal{padding:10px 8px 10px}
+.new .cells{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.new .cell{font-size:17px}
+.new .cell .num{font-weight:600;line-height:1}
+.new .cell.has{background:var(--p-tile);color:var(--p-fg)}
+.new .cell.nothing{border:1.5px dashed var(--p-line)}
+.new .cell.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.new .cell.sel{background:var(--sel-bg);color:var(--sel-fg)}
+.new .cell.future{opacity:1;color:var(--ink2);font-weight:400}
+.new .cell.future .num{font-weight:400;opacity:.65}
+.new .cell.has .dots i.g{background:var(--p-fg)}
+.new .cell.has .dots i.y{background:#F2C94C;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.new .cell.sel .dots i.g{background:var(--sel-fg)}
+</style>
+</head>
+<body>
+<div>
+  <h1>Tide: the calendar</h1>
+  <p class="sub">Left: how it looks now. Right: the proposal. Both shown in light and dark mode. The colours and ratios are measured, not guessed. Nothing here is in the real app yet.</p>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const logs={1:['y'],2:[],3:['y','g'],4:['g'],5:['g','y','g'],6:['g','g'],7:[]};
+const days=[1,2,3,4,5,6,7].concat(Array.from({length:24},(_,i)=>i+8));
+function calendar(proposed,mode){
+  const pane=document.createElement('div'); pane.className='pane '+mode+(proposed?' new':'');
+  let html='';
+  const names=proposed?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['M','T','W','T','F','S','S'];
+  const cells=[ '<div></div>' ];
+  for(let d=1;d<=31;d++){
+    const l=logs[d]||[]; const future=d>7; const nothing=(d===2); const has=l.length>0;
+    const cls=['cell',has?'has':'',nothing?'nothing':'',d===7?'today':'',d===5?'sel':'',future?'future':''].join(' ');
+    cells.push(`<button class="${cls}" style="border:none;background-clip:padding-box"><span class="num">${d}</span><span class="dots">${l.map(t=>`<i class="${t}"></i>`).join('')}</span></button>`);
+  }
+  // reset inline border so the dashed rule from the class still works
+  const body=cells.join('').replace(/ style="border:none;background-clip:padding-box"/g,'');
+  if(proposed){
+    html=`<div class="cal"><div class="head">${names.map(n=>`<div class="dw" style="text-align:center">${n}</div>`).join('')}</div><div class="cells">${body}</div></div>`;
+  } else {
+    html=`<div class="cal">${names.map(n=>`<div class="dw">${n}</div>`).join('')}${body}</div>`;
+  }
+  pane.innerHTML=html; return pane;
+}
+const g=document.getElementById('grid');
+[['light','Light mode'],['dark','Dark mode']].forEach(([mode,label])=>{
+  [false,true].forEach(p=>{
+    const wrap=document.createElement('div');
+    wrap.innerHTML=`<p class="cap"><b>${label}, ${p?'proposed':'now'}.</b> ${p
+      ?(mode==='light'?'Mon Tue Wed names under a thin line. Numbers bigger and bolder. Days with logs get a stronger tile (1.8:1 against the card).':'Same layout. The tile is lighter than the card (2.3:1) and the chosen day turns yellow, so it is easy to find.')
+      :(mode==='light'?'Letters and numbers look alike, and the tiles are only 1.35:1 against the card.':'The tiles are only 1.15:1 against the card, so days with logs barely stand out.')}</p>`;
+    wrap.appendChild(calendar(p,mode)); g.appendChild(wrap);
+  });
+});
+</script>
+</body>
+</html>

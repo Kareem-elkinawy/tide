@@ -16,7 +16,7 @@ export function showToast(msg: string, action?: ToastData['action']) {
   current = { id: Date.now(), msg, action }
   emit()
   clearTimeout(timer)
-  timer = window.setTimeout(hide, action ? 6000 : 2500)
+  timer = window.setTimeout(hide, action ? 6000 : 4000)
 }
 
 function hide() {

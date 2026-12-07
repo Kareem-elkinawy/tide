@@ -24,3 +24,16 @@ export const DownloadIcon = () => (
 export const SettingsIcon = () => (
   <svg {...base}><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>
 )
+
+// Small control icons (close, add, back, and so on). One stroke style with the tab icons.
+const ctl = { ...base, strokeWidth: 2 } as const
+export const XIcon = () => <svg {...ctl}><path d="M18 6 6 18M6 6l12 12" /></svg>
+export const PlusIcon = () => <svg {...ctl}><path d="M12 5v14M5 12h14" /></svg>
+export const MinusIcon = () => <svg {...ctl}><path d="M5 12h14" /></svg>
+export const CheckIcon = () => <svg {...ctl}><path d="M20 6 9 17l-5-5" /></svg>
+export const PencilIcon = () => <svg {...ctl}><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /></svg>
+export const ChevronLeftIcon = () => <svg {...ctl}><path d="m15 18-6-6 6-6" /></svg>
+export const ChevronRightIcon = () => <svg {...ctl}><path d="m9 18 6-6-6-6" /></svg>
+export const ChevronDownIcon = () => <svg {...ctl}><path d="m6 9 6 6 6-6" /></svg>
+export const ChevronUpIcon = () => <svg {...ctl}><path d="m18 15-6-6-6 6" /></svg>
+export const BackspaceIcon = () => <svg {...ctl}><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2ZM18 9l-6 6M12 9l6 6" /></svg>

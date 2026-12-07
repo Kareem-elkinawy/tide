@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Pebble } from './Pebbles'
+import { ChevronRightIcon } from './Icons'
 import { TopBar, type ProfilePrefs } from './Avatar'
 import { StreakCard } from './StreakCard'
 import { TypesGuide } from './TypesGuide'
@@ -116,7 +117,7 @@ export function Home({ logs, profile, onProfile, onEdit, onQuick, showStreak, st
           <br />
           <span className="hint">A quick guide, with pictures.</span>
         </span>
-        <span className="chev" aria-hidden="true">›</span>
+        <span className="chev" aria-hidden="true"><ChevronRightIcon /></span>
       </button>
 
       {reminderNudge && (
@@ -126,7 +127,7 @@ export function Home({ logs, profile, onProfile, onEdit, onQuick, showStreak, st
             <br />
             <span className="hint">The reminder is off. Open your profile to set it up.</span>
           </span>
-          <span className="chev" aria-hidden="true">›</span>
+          <span className="chev" aria-hidden="true"><ChevronRightIcon /></span>
         </button>
       )}
 

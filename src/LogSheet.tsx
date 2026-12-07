@@ -3,7 +3,7 @@ import { db } from './db'
 import { Sheet } from './Sheet'
 import { Pebble } from './Pebbles'
 import { showToast } from './Toast'
-import { ClockIcon, HistoryIcon } from './Icons'
+import { ChevronDownIcon, ChevronUpIcon, ClockIcon, HistoryIcon } from './Icons'
 import { COLORS, TYPES, needsCare, type ColorKey, type Log } from './types'
 import { fromInput, toInput } from './dates'
 
@@ -27,6 +27,7 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
   const [more, setMore] = useState(editing)
   const [saving, setSaving] = useState(false)
   const picker = useRef<HTMLDivElement>(null)
+  const firstAt = useRef(at)
 
   useEffect(() => {
     const el = picker.current?.querySelector<HTMLElement>('[aria-checked="true"]')
@@ -34,6 +35,10 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
   }, [])
 
   const t = type ? TYPES[type - 1] : null
+  // Something she would lose by closing: a pebble she chose, details, a note, or a changed time.
+  const dirty = editing
+    ? type !== initial?.type || color !== initial?.color || pain !== (initial?.pain ?? 0) || blood !== !!initial?.blood || note !== (initial?.note ?? '') || at !== initial?.at
+    : type !== (presetType ?? null) || !!color || pain > 0 || blood || note.trim() !== '' || at !== firstAt.current
   const showCare = needsCare({ blood, color })
   const dateVal = toInput(at).slice(0, 10)
   const timeVal = toInput(at).slice(11)
@@ -65,7 +70,7 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
   }
 
   return (
-    <Sheet label={editing ? 'Edit log' : 'New log'} onClose={onClose}>
+    <Sheet label={editing ? 'Edit log' : 'New log'} onClose={onClose} dirty={dirty && !saving}>
       <div className="sheet-body">
         <h2>{editing ? 'Edit log' : 'How did it go?'}</h2>
 
@@ -113,7 +118,7 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
         </div>
 
         <button className="linkbtn" onClick={() => setMore((m) => !m)} aria-expanded={more}>
-          {more ? 'Fewer details ▴' : 'More details ▾'}
+          {more ? <>Fewer details <ChevronUpIcon /></> : <>More details <ChevronDownIcon /></>}
         </button>
 
         {more && (

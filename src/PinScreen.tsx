@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { BackspaceIcon } from './Icons'
 
 interface Props {
   title: string
@@ -77,7 +78,7 @@ export function PinScreen({ title, hint, error, wait = 0, onComplete, onCancel, 
           0
         </button>
         <button className="small" onClick={back} aria-label="Delete last digit">
-          ⌫
+          <BackspaceIcon />
         </button>
       </div>
       {onForgot && (

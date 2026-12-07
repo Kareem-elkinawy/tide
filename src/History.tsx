@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Pebble } from './Pebbles'
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from './Icons'
 import { TopBar, type ProfilePrefs } from './Avatar'
 import { dayKey, longDay, timeStr } from './dates'
 import { COLORS, isMiddle, needsCare, typeName, type Log } from './types'
 
-const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 interface Props {
   logs: Log[]
@@ -75,15 +76,18 @@ export function History({ logs, checkins, profile, onProfile, onEdit, onAdd, onT
           </button>
         )}
         <div className="mnav">
-          <button onClick={() => go(-1)} aria-label="Previous month">‹</button>
-          <button onClick={() => go(1)} disabled={atCurrentMonth} aria-label="Next month">›</button>
+          <button onClick={() => go(-1)} aria-label="Previous month"><ChevronLeftIcon /></button>
+          <button onClick={() => go(1)} disabled={atCurrentMonth} aria-label="Next month"><ChevronRightIcon /></button>
         </div>
       </div>
 
       <div className="cal">
-        {WEEK.map((d, i) => (
-          <div key={i} className="dw" aria-hidden="true">{d}</div>
-        ))}
+        <div className="cal-head" aria-hidden="true">
+          {WEEK.map((d) => (
+            <div key={d}>{d}</div>
+          ))}
+        </div>
+        <div className="cal-cells">
         {Array.from({ length: offset }, (_, i) => <div key={'e' + i} />)}
         {Array.from({ length: daysIn }, (_, i) => {
           const d = i + 1
@@ -110,6 +114,7 @@ export function History({ logs, checkins, profile, onProfile, onEdit, onAdd, onT
             </button>
           )
         })}
+        </div>
       </div>
 
       <div className="legend">
@@ -155,7 +160,7 @@ export function History({ logs, checkins, profile, onProfile, onEdit, onAdd, onT
 
         {!selFuture && (
           <div className="day-actions">
-            <button className="save yellow" onClick={() => onAdd(selDate)}>＋ Add a log for this day</button>
+            <button className="save yellow" onClick={() => onAdd(selDate)}><PlusIcon /> Add a log for this day</button>
             {selLogs.length === 0 && (
               <button className="ghost" onClick={() => onToggleCheckin(sel)}>
                 {selChecked ? 'Undo "nothing that day"' : 'Mark as nothing that day'}

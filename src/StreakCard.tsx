@@ -1,4 +1,5 @@
 import { keyOfDay, type Streak, type WeekDay } from './streak'
+import { CheckIcon, MinusIcon } from './Icons'
 
 interface Props {
   streak: Streak
@@ -14,7 +15,7 @@ const WEEKDAY = (key: string) => {
   return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'long' })
 }
 
-const MARK: Record<string, string> = { logged: '✓', nothing: '–' }
+const MARK: Record<string, () => React.JSX.Element> = { logged: CheckIcon, nothing: MinusIcon }
 const NAME: Record<string, string> = {
   logged: 'logged',
   nothing: 'nothing that day',
@@ -45,16 +46,16 @@ export function StreakCard({ streak, week, todayKey, loggedToday, checkedToday, 
       <div className="dayrow">
         {week.map((w) => (
           <div key={w.key} aria-label={`${WEEKDAY(w.key)}: ${NAME[w.state]}`}>
-            <i className={`${w.state} ${w.today ? 'today' : ''}`}>{MARK[w.state] ?? ''}</i>
+            <i className={`${w.state} ${w.today ? 'today' : ''}`}>{MARK[w.state] ? (() => { const M = MARK[w.state]; return <M /> })() : null}</i>
             <span aria-hidden="true">{w.label}</span>
           </div>
         ))}
       </div>
       {loggedToday ? (
-        <p className="streak-done">You logged today ✓</p>
+        <p className="streak-done">You logged today <CheckIcon /></p>
       ) : (
         <button className="checkin-btn" onClick={onToggleCheckin} aria-pressed={checkedToday}>
-          {checkedToday ? 'Checked in: nothing today ✓  Undo' : 'Nothing today'}
+          {checkedToday ? <>Checked in: nothing today <CheckIcon /> Undo</> : 'Nothing today'}
         </button>
       )}
     </section>

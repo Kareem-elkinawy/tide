@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Sheet } from './Sheet'
+import { ChevronRightIcon } from './Icons'
 import { PinScreen } from './PinScreen'
 import { showToast } from './Toast'
 import { biometricAvailable, checkPin, clearLock, makeLock, registerBiometric, saveLock, type LockConfig } from './lock'
@@ -117,7 +118,7 @@ export function AppLockSheet({ cfg, onChange, onClose }: Props) {
             </div>
             <button className="ctl" onClick={() => go('verify-change')}>
               <span>Change PIN</span>
-              <span className="chev" aria-hidden="true">›</span>
+              <span className="chev" aria-hidden="true"><ChevronRightIcon /></span>
             </button>
           </div>
         )}

@@ -16,7 +16,7 @@ export function EditProfile({ profile, onSave, onClose }: Props) {
   const [color, setColor] = useState(profile.color)
 
   return (
-    <Sheet label="Edit profile" onClose={onClose}>
+    <Sheet label="Edit profile" onClose={onClose} dirty={name.trim() !== profile.name || type !== profile.type || color !== profile.color}>
       <div className="sheet-body">
         <h2>Edit profile</h2>
 
