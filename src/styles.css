@@ -129,8 +129,8 @@ textarea { resize: none; margin-top: 0; }
 .more { padding-bottom: 6px; }
 .field { margin-top: 14px; }
 .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
-.swatches { display: flex; gap: 10px; }
-.swatch { width: 42px; height: 42px; border-radius: 50%; border: 2px solid transparent; }
+.swatches { display: flex; gap: 8px; }
+.swatch { width: 44px; height: 44px; border-radius: 50%; border: 2px solid transparent; }
 .swatch.on { border-color: var(--ink); box-shadow: 0 0 0 3px var(--paper) inset; }
 input[type='range'] { width: 100%; accent-color: var(--ink); height: 28px; }
 .seg { display: flex; background: var(--tile); border-radius: 14px; padding: 3px; }
@@ -208,3 +208,13 @@ input[type='range'] { width: 100%; accent-color: var(--ink); height: 28px; }
 .when svg { width: 20px; height: 20px; flex: none; }
 .when input::-webkit-calendar-picker-indicator { display: none; }
 .when input { flex: 1; min-width: 0; width: 100%; border: 0; background: transparent; padding: 0; margin: 0; font: inherit; font-size: 16px; color: var(--ink); text-align: left; }
+
+/* Switch row (Blood seen) */
+.rowline { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; font-size: 15px; border-bottom: 1px solid var(--tile); }
+.switch { width: 52px; height: 32px; border-radius: 16px; background: var(--line); position: relative; flex: none; transition: background .2s; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.switch[data-on='true'] { background: var(--btn-bg); }
+.switch[data-on='true']::after { transform: translateX(20px); }
+button.ctl { width: 100%; text-align: left; }
+button.ctl:disabled, .act:disabled { opacity: .6; }
+.ctl small { display: block; font-size: 13px; color: var(--ink2); margin-top: 2px; line-height: 1.3; }

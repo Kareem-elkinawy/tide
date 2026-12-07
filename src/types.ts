@@ -6,7 +6,7 @@ export interface Log {
   type: number // Bristol type, 1 to 7
   color?: ColorKey
   pain?: number // 0 to 10
-  urgency?: 0 | 1 | 2
+  urgency?: 0 | 1 | 2 // no longer asked for; kept so older logs and backups stay intact
   blood?: boolean
   note?: string
 }
@@ -29,8 +29,6 @@ export const TYPES = [
   { n: 6, name: 'Mushy', desc: 'Fluffy, ragged pieces.' },
   { n: 7, name: 'Liquid', desc: 'No solid pieces. Entirely liquid.' },
 ]
-
-export const URGENCY = ['None', 'Some', 'Urgent']
 
 export const typeName = (n: number) => TYPES[n - 1]?.name ?? ''
 

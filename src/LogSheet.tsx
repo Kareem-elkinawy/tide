@@ -4,8 +4,8 @@ import { Sheet } from './Sheet'
 import { Pebble } from './Pebbles'
 import { showToast } from './Toast'
 import { ClockIcon, HistoryIcon } from './Icons'
-import { COLORS, TYPES, URGENCY, needsCare, type ColorKey, type Log } from './types'
-import { fromInput, shortDay, timeStr, toInput } from './dates'
+import { COLORS, TYPES, needsCare, type ColorKey, type Log } from './types'
+import { fromInput, toInput } from './dates'
 
 interface Props {
   initial?: Log
@@ -16,16 +16,13 @@ interface Props {
 export function LogSheet({ initial, defaultAt, onClose }: Props) {
   const editing = initial?.id !== undefined
   const [at, setAt] = useState(() => initial?.at ?? defaultAt ?? Date.now())
-  const [touchedWhen, setTouchedWhen] = useState(false)
   // Nothing is pre-selected for a new log, so an accidental Save can't record a wrong type.
   const [type, setType] = useState<number | null>(initial?.type ?? null)
   const [color, setColor] = useState<ColorKey | undefined>(initial?.color)
   const [pain, setPain] = useState(initial?.pain ?? 0)
-  const [urgency, setUrgency] = useState<0 | 1 | 2>(initial?.urgency ?? 0)
   const [blood, setBlood] = useState(!!initial?.blood)
   const [note, setNote] = useState(initial?.note ?? '')
   const [more, setMore] = useState(editing)
-  const [whenOpen, setWhenOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const picker = useRef<HTMLDivElement>(null)
 
@@ -35,9 +32,9 @@ export function LogSheet({ initial, defaultAt, onClose }: Props) {
   }, [])
 
   const t = type ? TYPES[type - 1] : null
-  const isNow = !editing && !defaultAt && !touchedWhen
-  const whenLabel = isNow ? 'Now' : `${shortDay(at)}, ${timeStr(at)}`
   const showCare = needsCare({ blood, color })
+  const dateVal = toInput(at).slice(0, 10)
+  const timeVal = toInput(at).slice(11)
 
   // Date and time are separate fields so each stays narrow on a phone. Never allow a future time.
   function changeWhen(date: string, time: string) {
@@ -45,13 +42,13 @@ export function LogSheet({ initial, defaultAt, onClose }: Props) {
     const v = fromInput(`${date}T${time}`)
     if (Number.isNaN(v)) return
     setAt(Math.min(v, Date.now()))
-    setTouchedWhen(true)
   }
 
   async function save() {
     if (!type) return
     setSaving(true)
-    const data: Log = { at, type, color, pain, urgency, blood, note: note.trim() || undefined }
+    // urgency is no longer asked for, but logs saved earlier keep theirs.
+    const data: Log = { at, type, color, pain, urgency: initial?.urgency, blood, note: note.trim() || undefined }
     if (editing) await db.logs.put({ ...data, id: initial!.id })
     else await db.logs.add(data)
     showToast(editing ? 'Changes saved' : 'Saved')
@@ -96,45 +93,22 @@ export function LogSheet({ initial, defaultAt, onClose }: Props) {
           </>
         )}
 
-        <div className="chips">
-          <button className="chip" onClick={() => setWhenOpen((o) => !o)} aria-expanded={whenOpen}>
-            {whenLabel} ▾
-          </button>
-          <button className={'chip' + (blood ? ' on-berry' : '')} aria-pressed={blood} onClick={() => setBlood((b) => !b)}>
-            Blood: {blood ? 'yes' : 'no'}
-          </button>
+        <div className="when">
+          <label>
+            <HistoryIcon />
+            <input
+              type="date"
+              aria-label="Date"
+              value={dateVal}
+              max={toInput(Date.now()).slice(0, 10)}
+              onChange={(e) => changeWhen(e.target.value, timeVal)}
+            />
+          </label>
+          <label>
+            <ClockIcon />
+            <input type="time" aria-label="Time" value={timeVal} onChange={(e) => changeWhen(dateVal, e.target.value)} />
+          </label>
         </div>
-
-        {whenOpen && (
-          <div className="when">
-            <label>
-              <HistoryIcon />
-              <input
-                type="date"
-                aria-label="Date"
-                value={toInput(at).slice(0, 10)}
-                max={toInput(Date.now()).slice(0, 10)}
-                onChange={(e) => changeWhen(e.target.value, toInput(at).slice(11))}
-              />
-            </label>
-            <label>
-              <ClockIcon />
-              <input
-                type="time"
-                aria-label="Time"
-                value={toInput(at).slice(11)}
-                onChange={(e) => changeWhen(toInput(at).slice(0, 10), e.target.value)}
-              />
-            </label>
-          </div>
-        )}
-
-        {showCare && (
-          <div className="care" role="note">
-            A small amount can be minor, but mention it to a doctor, especially if it happens again. If it is heavy, black
-            and tarry, or comes with dizziness or strong pain, get medical care now.
-          </div>
-        )}
 
         <button className="linkbtn" onClick={() => setMore((m) => !m)} aria-expanded={more}>
           {more ? 'Fewer details ▴' : 'More details ▾'}
@@ -142,6 +116,18 @@ export function LogSheet({ initial, defaultAt, onClose }: Props) {
 
         {more && (
           <div className="more">
+            <button className="rowline" role="switch" aria-checked={blood} onClick={() => setBlood((b) => !b)}>
+              <span>Blood seen</span>
+              <span className="switch" aria-hidden="true" data-on={blood} />
+            </button>
+
+            {showCare && (
+              <div className="care" role="note">
+                A small amount can be minor, but mention it to a doctor, especially if it happens again. If it is heavy,
+                black and tarry, or comes with dizziness or strong pain, get medical care now.
+              </div>
+            )}
+
             <div className="field">
               <label>Colour</label>
               <div className="swatches">
@@ -163,17 +149,6 @@ export function LogSheet({ initial, defaultAt, onClose }: Props) {
               <label htmlFor="pain">Pain</label>
               <input id="pain" type="range" min={0} max={10} value={pain} onChange={(e) => setPain(+e.target.value)} />
               <div className="hint">{pain === 0 ? 'None' : `${pain} out of 10`}</div>
-            </div>
-
-            <div className="field">
-              <label>Urgency</label>
-              <div className="seg" role="radiogroup">
-                {URGENCY.map((u, i) => (
-                  <button key={u} role="radio" aria-checked={urgency === i} className={urgency === i ? 'on' : ''} onClick={() => setUrgency(i as 0 | 1 | 2)}>
-                    {u}
-                  </button>
-                ))}
-              </div>
             </div>
 
             <div className="field">

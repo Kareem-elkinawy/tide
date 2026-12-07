@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { exportBackup, importBackup } from './backup'
-import { DownloadIcon, UploadIcon } from './Icons'
+import { BellIcon, DownloadIcon, UploadIcon } from './Icons'
+import { usePref } from './prefs'
+import { disableReminder, enableReminder, reminderIsOn, reminderState, sendTestReminder, syncReminder } from './reminder'
 
 interface Props {
   name: string
@@ -10,10 +12,23 @@ interface Props {
   count: number
 }
 
+const DEFAULT_TIME = '21:00'
+
+const clock = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number)
+  return new Date(2000, 0, 1, h, m).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+}
+
 export function Settings({ name, setName, theme, setTheme, count }: Props) {
   const file = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
   const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone
+
+  const [rTime, setRTime] = usePref('reminderTime', '')
+  const [rMsg, setRMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+  const rState = reminderState()
+  const rOn = rTime !== '' && reminderIsOn()
 
   async function onImport(f?: File) {
     if (!f) return
@@ -24,6 +39,39 @@ export function Settings({ name, setName, theme, setTheme, count }: Props) {
       setMsg((e as Error).message)
     }
     if (file.current) file.current.value = ''
+  }
+
+  async function run(action: () => Promise<string | void>) {
+    if (busy) return
+    setBusy(true)
+    setRMsg('')
+    try {
+      const done = await action()
+      if (done) setRMsg(done)
+    } catch (e) {
+      setRMsg((e as Error).message)
+    }
+    setBusy(false)
+  }
+
+  // Called straight from the tap, so iPhone allows the notification permission question.
+  const toggleReminder = () =>
+    run(async () => {
+      if (rOn) {
+        await disableReminder()
+        setRTime('')
+        return 'Reminder is off.'
+      }
+      const t = rTime || DEFAULT_TIME
+      await enableReminder(t)
+      setRTime(t)
+      return `Reminder is on for ${clock(t)}.`
+    })
+
+  const changeTime = (t: string) => {
+    if (!t) return
+    setRTime(t)
+    if (rOn) run(async () => (await syncReminder(t), `Reminder set for ${clock(t)}.`))
   }
 
   return (
@@ -46,6 +94,41 @@ export function Settings({ name, setName, theme, setTheme, count }: Props) {
         </div>
       </div>
 
+      {rState !== 'unconfigured' && (
+        <>
+          <h2 className="grp-title">Reminder</h2>
+          {rState === 'ready' ? (
+            <div className="set-card">
+              <button className="ctl" role="switch" aria-checked={rOn} onClick={toggleReminder} disabled={busy}>
+                <span>Daily reminder<small>A notification from Tide</small></span>
+                <span className="switch" aria-hidden="true" data-on={rOn} />
+              </button>
+              <label className="ctl">
+                <span>Time</span>
+                <input className="box" type="time" value={rTime || DEFAULT_TIME} onChange={(e) => changeTime(e.target.value)} />
+              </label>
+              {rOn && (
+                <button className="act" onClick={() => run(async () => (await sendTestReminder(), 'Test sent. It should arrive in a few seconds.'))} disabled={busy}>
+                  <span className="ic"><BellIcon /></span>
+                  <span>Send a test reminder<small>Checks that notifications reach this phone</small></span>
+                  <span className="chev" aria-hidden="true">›</span>
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="info">
+              <span className="i" aria-hidden="true">i</span>
+              <span>
+                {rState === 'needs-install' && <><b>Reminders need the home screen app.</b> In Safari, tap Share, then Add to Home Screen, and open Tide from there.</>}
+                {rState === 'blocked' && <><b>Notifications are blocked.</b> Turn them on in iPhone Settings, under Notifications, then Tide.</>}
+                {rState === 'unsupported' && <><b>Reminders are not available here.</b> This browser can't receive notifications from Tide.</>}
+              </span>
+            </div>
+          )}
+          {rMsg && <p className="msg" role="status">{rMsg}</p>}
+        </>
+      )}
+
       <h2 className="grp-title">Your data</h2>
       <div className="set-card">
         <button className="act" onClick={exportBackup}>
@@ -64,7 +147,7 @@ export function Settings({ name, setName, theme, setTheme, count }: Props) {
 
       <h2 className="grp-title">Coming later</h2>
       <div className="soon-card">
-        {['Daily reminder', 'Report for my doctor', 'App lock'].map((t) => (
+        {['Report for my doctor', 'App lock'].map((t) => (
           <div key={t} className="soon-row" aria-disabled="true">
             <span>{t}</span>
             <span className="badge">Soon</span>

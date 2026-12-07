@@ -26,11 +26,10 @@ export function DayDetail({ date, logs, onEdit, onAdd, onClose }: Props) {
               <div className="t">Type {l.type}, {TYPES[l.type - 1].name.toLowerCase()}</div>
               <div className="tm">{timeStr(l.at)}</div>
             </div>
-            {(l.color || l.pain || l.urgency || l.blood) && (
+            {(l.color || l.pain || l.blood) && (
               <div className="chips">
                 {l.color && <span className="chip small">{COLORS[l.color].label}</span>}
                 {!!l.pain && <span className="chip small">Pain {l.pain}/10</span>}
-                {!!l.urgency && <span className="chip small">{l.urgency === 2 ? 'Urgent' : 'Some urgency'}</span>}
                 {l.blood && <span className="chip small on-berry">Blood</span>}
               </div>
             )}
