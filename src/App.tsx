@@ -8,13 +8,21 @@ import { Insights } from './Insights'
 import { Settings } from './Settings'
 import { LogSheet } from './LogSheet'
 import { DayDetail } from './DayDetail'
+import { Welcome } from './Welcome'
+import { Toaster } from './Toast'
+import { HistoryIcon, InsightsIcon, SettingsIcon, TodayIcon } from './Icons'
 import { dayKey } from './dates'
 import type { Log } from './types'
 
 type Tab = 'today' | 'history' | 'insights' | 'settings'
 type Editor = { initial?: Log; defaultAt?: number } | null
 
-const TABS: [Tab, string][] = [['today', 'Today'], ['history', 'History'], ['insights', 'Insights'], ['settings', 'Settings']]
+const TABS: [Tab, string, () => React.JSX.Element][] = [
+  ['today', 'Today', TodayIcon],
+  ['history', 'History', HistoryIcon],
+  ['insights', 'Insights', InsightsIcon],
+  ['settings', 'Settings', SettingsIcon],
+]
 
 export default function App() {
   const logs = useLogs()
@@ -23,6 +31,7 @@ export default function App() {
   const [day, setDay] = useState<{ key: string; date: Date } | null>(null)
   const [name, setName] = usePref('name', '')
   const [theme, setTheme] = usePref('theme', 'system')
+  const [welcomed, setWelcomed] = usePref('welcomed', '')
 
   useEffect(() => {
     const root = document.documentElement
@@ -63,10 +72,10 @@ export default function App() {
       )}
 
       <nav className="tabs" aria-label="Main">
-        {TABS.map(([id, label]) => (
+        {TABS.map(([id, label, Icon]) => (
           <button key={id} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
-            <i />
-            {label}
+            <Icon />
+            <span>{label}</span>
           </button>
         ))}
       </nav>
@@ -81,6 +90,8 @@ export default function App() {
         />
       )}
       {editor && <LogSheet key={editor.initial?.id ?? 'new'} initial={editor.initial} defaultAt={editor.defaultAt} onClose={() => setEditor(null)} />}
+      {!welcomed && <Welcome onClose={() => setWelcomed('1')} />}
+      <Toaster />
     </div>
   )
 }

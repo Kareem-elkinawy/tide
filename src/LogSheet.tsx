@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { db } from './db'
 import { Sheet } from './Sheet'
 import { Pebble } from './Pebbles'
+import { showToast } from './Toast'
 import { COLORS, TYPES, URGENCY, needsCare, type ColorKey, type Log } from './types'
 import { fromInput, shortDay, timeStr, toInput } from './dates'
 
@@ -15,7 +16,8 @@ export function LogSheet({ initial, defaultAt, onClose }: Props) {
   const editing = initial?.id !== undefined
   const [at, setAt] = useState(() => initial?.at ?? defaultAt ?? Date.now())
   const [touchedWhen, setTouchedWhen] = useState(false)
-  const [type, setType] = useState(initial?.type ?? 4)
+  // Nothing is pre-selected for a new log, so an accidental Save can't record a wrong type.
+  const [type, setType] = useState<number | null>(initial?.type ?? null)
   const [color, setColor] = useState<ColorKey | undefined>(initial?.color)
   const [pain, setPain] = useState(initial?.pain ?? 0)
   const [urgency, setUrgency] = useState<0 | 1 | 2>(initial?.urgency ?? 0)
@@ -23,7 +25,6 @@ export function LogSheet({ initial, defaultAt, onClose }: Props) {
   const [note, setNote] = useState(initial?.note ?? '')
   const [more, setMore] = useState(editing)
   const [whenOpen, setWhenOpen] = useState(false)
-  const [confirmDelete, setConfirmDelete] = useState(false)
   const [saving, setSaving] = useState(false)
   const picker = useRef<HTMLDivElement>(null)
 
@@ -32,32 +33,25 @@ export function LogSheet({ initial, defaultAt, onClose }: Props) {
     if (el && picker.current) picker.current.scrollLeft = el.offsetLeft - picker.current.clientWidth / 2 + el.clientWidth / 2
   }, [])
 
-  const t = TYPES[type - 1]
+  const t = type ? TYPES[type - 1] : null
   const isNow = !editing && !defaultAt && !touchedWhen
   const whenLabel = isNow ? 'Now' : `${shortDay(at)}, ${timeStr(at)}`
-
-  const draft: Partial<Log> = { blood, color }
-  const showCare = needsCare(draft)
+  const showCare = needsCare({ blood, color })
 
   async function save() {
+    if (!type) return
     setSaving(true)
-    const data: Log = {
-      at,
-      type,
-      color,
-      pain,
-      urgency,
-      blood,
-      note: note.trim() || undefined,
-    }
+    const data: Log = { at, type, color, pain, urgency, blood, note: note.trim() || undefined }
     if (editing) await db.logs.put({ ...data, id: initial!.id })
     else await db.logs.add(data)
+    showToast(editing ? 'Changes saved' : 'Saved')
     onClose()
   }
 
   async function remove() {
-    if (!confirmDelete) return setConfirmDelete(true)
-    await db.logs.delete(initial!.id!)
+    const copy = initial!
+    await db.logs.delete(copy.id!)
+    showToast('Log deleted', { label: 'Undo', run: () => void db.logs.put(copy) })
     onClose()
   }
 
@@ -80,8 +74,17 @@ export function LogSheet({ initial, defaultAt, onClose }: Props) {
             </button>
           ))}
         </div>
-        <div className="name">Type {t.n}: {t.name.toLowerCase()}</div>
-        <div className="desc">{t.desc}</div>
+        {t ? (
+          <>
+            <div className="name">Type {t.n}: {t.name.toLowerCase()}</div>
+            <div className="desc">{t.desc}</div>
+          </>
+        ) : (
+          <>
+            <div className="name">Pick the closest pebble</div>
+            <div className="desc">Swipe to see all seven. You can change it before saving.</div>
+          </>
+        )}
 
         <div className="chips">
           <button className="chip" onClick={() => setWhenOpen((o) => !o)} aria-expanded={whenOpen}>
@@ -165,12 +168,12 @@ export function LogSheet({ initial, defaultAt, onClose }: Props) {
       </div>
 
       <div className="savebar">
-        <button className="save" onClick={save} disabled={saving}>
-          {editing ? 'Save changes' : 'Save'}
+        <button className="save" onClick={save} disabled={saving || !type}>
+          {!type ? 'Pick a pebble to save' : editing ? 'Save changes' : 'Save'}
         </button>
         {editing && (
           <button className="del" onClick={remove}>
-            {confirmDelete ? 'Tap again to delete' : 'Delete this log'}
+            Delete this log
           </button>
         )}
       </div>
