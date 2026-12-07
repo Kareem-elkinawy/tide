@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { daysAgoStart, dayKey } from './dates'
 import { Pebble } from './Pebbles'
+import { TopBar, type ProfilePrefs } from './Avatar'
 import { typeName, type Log } from './types'
 
 const RANGES = { week: { days: 7, label: 'Week' }, month: { days: 30, label: 'Month' }, quarter: { days: 90, label: '3 months' } } as const
 type Range = keyof typeof RANGES
 
-export function Insights({ logs }: { logs: Log[] }) {
+export function Insights({ logs, profile, onProfile }: { logs: Log[]; profile: ProfilePrefs; onProfile: () => void }) {
   const [range, setRange] = useState<Range>('month')
   // Don't dilute the average with days from before she started logging.
   const firstLog = logs.length ? Math.min(...logs.map((l) => l.at)) : Date.now()
@@ -25,7 +26,9 @@ export function Insights({ logs }: { logs: Log[] }) {
 
   return (
     <div className="screen">
-      <h1 className="title">Insights</h1>
+      <TopBar profile={profile} onProfile={onProfile}>
+        <h1 className="title">Insights</h1>
+      </TopBar>
 
       <div className="seg wide" role="radiogroup" aria-label="Time range">
         {(Object.keys(RANGES) as Range[]).map((r) => (

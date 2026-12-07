@@ -4,7 +4,8 @@ import { COLORS, type ColorKey, type Log } from './types'
 
 export async function exportBackup() {
   const logs = await db.logs.toArray()
-  const body = JSON.stringify({ app: 'tide', version: 1, exportedAt: new Date().toISOString(), logs }, null, 2)
+  const checkins = await db.checkins.toArray()
+  const body = JSON.stringify({ app: 'tide', version: 2, exportedAt: new Date().toISOString(), logs, checkins }, null, 2)
   const name = `tide-backup-${dayKey(Date.now())}.json`
   const file = new File([body], name, { type: 'application/json' })
 
@@ -39,7 +40,7 @@ function clean(raw: unknown): Log | null {
 
 /** Adds logs from a backup file. Logs already on the phone are kept, and duplicates are skipped. */
 export async function importBackup(file: File): Promise<number> {
-  let data: { app?: string; logs?: unknown[] }
+  let data: { app?: string; logs?: unknown[]; checkins?: unknown[] }
   try {
     data = JSON.parse(await file.text())
   } catch {
@@ -56,5 +57,10 @@ export async function importBackup(file: File): Promise<number> {
     }
   }
   await db.logs.bulkAdd(fresh)
+  // Older backups have no check-ins. Keep only well-formed dates.
+  const days = (Array.isArray(data.checkins) ? data.checkins : [])
+    .map((c) => (c as { day?: unknown })?.day)
+    .filter((d): d is string => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d))
+  await db.checkins.bulkPut(days.map((day) => ({ day })))
   return fresh.length
 }

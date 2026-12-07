@@ -1,10 +1,19 @@
 import { useMemo, useState } from 'react'
+import { TopBar, type ProfilePrefs } from './Avatar'
 import { dayKey, monthName } from './dates'
 import { isMiddle, typeName, type Log } from './types'
 
 const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
-export function History({ logs, openDay, onDay }: { logs: Log[]; openDay: string | null; onDay: (key: string, date: Date) => void }) {
+interface Props {
+  logs: Log[]
+  openDay: string | null
+  onDay: (key: string, date: Date) => void
+  profile: ProfilePrefs
+  onProfile: () => void
+}
+
+export function History({ logs, openDay, onDay, profile, onProfile }: Props) {
   const now = new Date()
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() })
 
@@ -37,7 +46,9 @@ export function History({ logs, openDay, onDay }: { logs: Log[]; openDay: string
 
   return (
     <div className="screen">
-      <h1 className="title">History</h1>
+      <TopBar profile={profile} onProfile={onProfile}>
+        <h1 className="title">History</h1>
+      </TopBar>
 
       <div className="mhead">
         <button onClick={() => go(-1)} aria-label="Previous month">‹</button>

@@ -9,7 +9,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
         <ul className="welcome">
           <li><b>Log in a few taps.</b> Pick the pebble that looks closest to what you saw.</li>
           <li><b>Everything stays on this phone.</b> Nothing is sent anywhere.</li>
-          <li><b>Back up now and then.</b> You can do it in Settings, so a lost phone doesn't mean lost logs.</li>
+          <li><b>Back up now and then.</b> Tap your picture at the top right, then Back up my data, so a lost phone doesn't mean lost logs.</li>
         </ul>
       </div>
       <div className="savebar">

@@ -1,0 +1,62 @@
+import { keyOfDay, type Streak, type WeekDay } from './streak'
+
+interface Props {
+  streak: Streak
+  week: WeekDay[]
+  todayKey: string
+  loggedToday: boolean
+  checkedToday: boolean
+  onToggleCheckin: () => void
+}
+
+const WEEKDAY = (key: string) => {
+  const [y, m, d] = key.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'long' })
+}
+
+const MARK: Record<string, string> = { logged: '✓', nothing: '–' }
+const NAME: Record<string, string> = {
+  logged: 'logged',
+  nothing: 'nothing that day',
+  rest: 'rest day',
+  missed: 'missed',
+  empty: 'not yet',
+  future: 'later',
+}
+
+export function StreakCard({ streak, week, todayKey, loggedToday, checkedToday, onToggleCheckin }: Props) {
+  const { current, best, rest } = streak
+  const [y, m, d] = todayKey.split('-').map(Number)
+  const yesterday = keyOfDay(Math.round(Date.UTC(y, m - 1, d) / 864e5) - 1)
+
+  let message: string
+  if (current > 0 && rest.has(yesterday)) message = `You skipped ${WEEKDAY(yesterday)} and your streak kept going.`
+  else if (current > 0) message = `You've checked in ${current} day${current === 1 ? '' : 's'} in a row.`
+  else if (best > 0) message = `A new streak starts today. Your best is still ${best} day${best === 1 ? '' : 's'}.`
+  else message = 'Start your streak today. Log, or tap Nothing today.'
+
+  return (
+    <section className="streak" aria-label="Streak">
+      <div className="streak-big">
+        <b>{current}</b>
+        <span>day streak</span>
+      </div>
+      <p>{message}</p>
+      <div className="dayrow">
+        {week.map((w) => (
+          <div key={w.key} aria-label={`${WEEKDAY(w.key)}: ${NAME[w.state]}`}>
+            <i className={`${w.state} ${w.today ? 'today' : ''}`}>{MARK[w.state] ?? ''}</i>
+            <span aria-hidden="true">{w.label}</span>
+          </div>
+        ))}
+      </div>
+      {loggedToday ? (
+        <p className="streak-done">You logged today ✓</p>
+      ) : (
+        <button className="checkin-btn" onClick={onToggleCheckin} aria-pressed={checkedToday}>
+          {checkedToday ? 'Checked in: nothing today ✓  Undo' : 'Nothing today'}
+        </button>
+      )}
+    </section>
+  )
+}

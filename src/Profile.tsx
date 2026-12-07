@@ -1,15 +1,27 @@
 import { useRef, useState } from 'react'
 import { exportBackup, importBackup } from './backup'
 import { BellIcon, DownloadIcon, UploadIcon } from './Icons'
+import { Avatar, type ProfilePrefs } from './Avatar'
+import { EditProfile } from './EditProfile'
+import { AppLockSheet } from './AppLockSheet'
 import { usePref } from './prefs'
 import { disableReminder, enableReminder, reminderIsOn, reminderState, sendTestReminder, syncReminder } from './reminder'
+import type { LockConfig } from './lock'
+import type { Streak } from './streak'
 
 interface Props {
-  name: string
-  setName: (v: string) => void
+  profile: ProfilePrefs
+  setProfile: (p: ProfilePrefs) => void
   theme: string
   setTheme: (v: string) => void
+  showStreak: boolean
+  setShowStreak: (v: boolean) => void
   count: number
+  since: number | null
+  streak: Streak
+  lock: LockConfig | null
+  onLockChange: (cfg: LockConfig | null) => void
+  onBack: () => void
 }
 
 const DEFAULT_TIME = '21:00'
@@ -19,9 +31,11 @@ const clock = (hhmm: string) => {
   return new Date(2000, 0, 1, h, m).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 }
 
-export function Settings({ name, setName, theme, setTheme, count }: Props) {
+export function Profile({ profile, setProfile, theme, setTheme, showStreak, setShowStreak, count, since, streak, lock, onLockChange, onBack }: Props) {
   const file = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
+  const [editing, setEditing] = useState(false)
+  const [lockOpen, setLockOpen] = useState(false)
   const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone
 
   const [rTime, setRTime] = usePref('reminderTime', '')
@@ -76,22 +90,29 @@ export function Settings({ name, setName, theme, setTheme, count }: Props) {
 
   return (
     <div className="screen">
-      <h1 className="title">Settings</h1>
+      <button className="back" onClick={onBack}>‹ Home</button>
 
-      <h2 className="grp-title">Your details</h2>
+      <div className="head">
+        <button className="avatar-big" onClick={() => setEditing(true)} aria-label="Edit your profile">
+          <Avatar type={profile.type} color={profile.color} size={92} />
+          <span className="edit" aria-hidden="true">✎</span>
+        </button>
+        <h1>{profile.name || 'Your profile'}</h1>
+        {since && <p className="hint">Logging since {new Date(since).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}</p>}
+      </div>
+
+      <div className="stats3">
+        <div><b>{streak.current}</b><span>day streak</span></div>
+        <div><b>{streak.best}</b><span>best streak</span></div>
+        <div><b>{count}</b><span>log{count === 1 ? '' : 's'}</span></div>
+      </div>
+
+      <h2 className="grp-title">Streak</h2>
       <div className="set-card">
-        <label className="ctl">
-          <span>Your name</span>
-          <input className="box" value={name} maxLength={30} placeholder="Optional" onChange={(e) => setName(e.target.value)} />
-        </label>
-        <div className="ctl">
-          <span>Appearance</span>
-          <div className="seg small" role="radiogroup" aria-label="Appearance">
-            {[['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => (
-              <button key={v} role="radio" aria-checked={theme === v} className={theme === v ? 'on' : ''} onClick={() => setTheme(v)}>{l}</button>
-            ))}
-          </div>
-        </div>
+        <button className="ctl" role="switch" aria-checked={showStreak} onClick={() => setShowStreak(!showStreak)}>
+          <span>Show my streak<small>Turn off if it feels like pressure</small></span>
+          <span className="switch" aria-hidden="true" data-on={showStreak} />
+        </button>
       </div>
 
       {rState !== 'unconfigured' && (
@@ -129,6 +150,26 @@ export function Settings({ name, setName, theme, setTheme, count }: Props) {
         </>
       )}
 
+      <h2 className="grp-title">Privacy</h2>
+      <div className="set-card">
+        <button className="ctl" onClick={() => setLockOpen(true)}>
+          <span>App lock<small>{lock ? (lock.cred ? 'On, with PIN and Face ID' : 'On, with a PIN') : 'Off'}</small></span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
+      </div>
+
+      <h2 className="grp-title">Looks</h2>
+      <div className="set-card">
+        <div className="ctl">
+          <span>Appearance</span>
+          <div className="seg small" role="radiogroup" aria-label="Appearance">
+            {[['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => (
+              <button key={v} role="radio" aria-checked={theme === v} className={theme === v ? 'on' : ''} onClick={() => setTheme(v)}>{l}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+
       <h2 className="grp-title">Your data</h2>
       <div className="set-card">
         <button className="act" onClick={exportBackup}>
@@ -147,7 +188,7 @@ export function Settings({ name, setName, theme, setTheme, count }: Props) {
 
       <h2 className="grp-title">Coming later</h2>
       <div className="soon-card">
-        {['Report for my doctor', 'App lock'].map((t) => (
+        {['Report for my doctor', 'Food and symptom diary'].map((t) => (
           <div key={t} className="soon-row" aria-disabled="true">
             <span>{t}</span>
             <span className="badge">Soon</span>
@@ -167,6 +208,9 @@ export function Settings({ name, setName, theme, setTheme, count }: Props) {
         </div>
       )}
       <p className="version">Tide 1.0</p>
+
+      {editing && <EditProfile profile={profile} onSave={setProfile} onClose={() => setEditing(false)} />}
+      {lockOpen && <AppLockSheet cfg={lock} onChange={onLockChange} onClose={() => setLockOpen(false)} />}
     </div>
   )
 }

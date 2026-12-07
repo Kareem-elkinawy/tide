@@ -10,14 +10,16 @@ import { fromInput, toInput } from './dates'
 interface Props {
   initial?: Log
   defaultAt?: number
+  /** A pebble already chosen, when she started from the home page. */
+  presetType?: number
   onClose: () => void
 }
 
-export function LogSheet({ initial, defaultAt, onClose }: Props) {
+export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
   const editing = initial?.id !== undefined
   const [at, setAt] = useState(() => initial?.at ?? defaultAt ?? Date.now())
   // Nothing is pre-selected for a new log, so an accidental Save can't record a wrong type.
-  const [type, setType] = useState<number | null>(initial?.type ?? null)
+  const [type, setType] = useState<number | null>(initial?.type ?? presetType ?? null)
   const [color, setColor] = useState<ColorKey | undefined>(initial?.color)
   const [pain, setPain] = useState(initial?.pain ?? 0)
   const [blood, setBlood] = useState(!!initial?.blood)

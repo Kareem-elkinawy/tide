@@ -11,6 +11,11 @@ export interface Log {
   note?: string
 }
 
+/** A day she checked in without a bowel movement ("Nothing today"). */
+export interface Checkin {
+  day: string // YYYY-MM-DD
+}
+
 export const COLORS: Record<ColorKey, { label: string; hex: string }> = {
   brown: { label: 'Brown', hex: '#8a6a45' },
   dark: { label: 'Dark brown', hex: '#5e3f24' },

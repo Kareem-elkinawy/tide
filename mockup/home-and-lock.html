@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide: home page and app lock</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#DCE9E2;--tile:#CBDDD3;--paper:#F6FAF8;--ink:#17323A;--ink2:#3F5E65;--line:#B9CFC5;--butter:#F2C94C}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,system-ui,sans-serif;background:#e9efec;color:var(--ink);padding:32px 16px;display:flex;flex-direction:column;align-items:center;gap:28px}
+h1{font-family:Fraunces,serif;font-weight:600;font-size:28px;text-align:center}
+h2.sec{font-family:Fraunces,serif;font-weight:500;font-size:22px;text-align:center}
+.sub{color:var(--ink2);max-width:620px;text-align:center;font-size:15px;line-height:1.5;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:32px;justify-content:center}
+.cap{text-align:center;font-size:14px;color:var(--ink2);margin-top:12px;max-width:320px;line-height:1.45}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+.phone{width:320px;height:660px;border-radius:44px;background:var(--bg);border:8px solid #101c20;position:relative;overflow:hidden;box-shadow:0 20px 50px rgba(23,50,58,.25)}
+.status{display:flex;justify-content:space-between;padding:14px 26px 0;font-size:13px;font-weight:600;position:relative;z-index:2}
+.scroll{position:absolute;left:0;right:0;top:0;padding:40px 18px 120px}
+.hint{color:var(--ink2);font-size:13px;line-height:1.4}
+.greet{font-family:Fraunces,serif;font-weight:500;font-size:30px;line-height:1.1;margin-top:8px}
+.hero{margin-top:16px;padding:18px;border-radius:28px;background:var(--ink);color:#F6FAF8}
+.hero h3{font-family:Fraunces,serif;font-weight:500;font-size:22px}
+.hero p{font-size:13px;opacity:.8;margin-top:3px}
+.quick{display:flex;gap:6px;margin-top:14px}
+.quick span{flex:1;aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.12);display:grid;place-items:center}
+.quick span.go{background:var(--butter)}
+.quick svg{width:30px;height:30px}
+.card{margin-top:12px;padding:14px 16px;border-radius:22px;background:var(--paper)}
+.card h4{font-family:Fraunces,serif;font-weight:500;font-size:17px;display:flex;justify-content:space-between;align-items:baseline}
+.card h4 small{font-family:Figtree;font-size:12px;color:var(--ink2);font-weight:500}
+.week{display:flex;justify-content:space-between;margin-top:10px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--ink2)}
+.week i{width:30px;height:30px;border-radius:50%;background:var(--tile);display:grid;place-items:center}
+.week i.on{background:var(--ink)}
+.week i.on::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--butter)}
+.week i.today{outline:2px solid var(--ink);outline-offset:2px}
+.shore{display:flex;gap:10px;margin-top:8px;padding-bottom:8px;border-bottom:2px dashed var(--line)}
+.shore div{width:58px;text-align:center;font-size:12px;color:var(--ink2)}
+.shore svg{width:46px;height:46px;display:block;margin:0 auto 2px}
+.last{display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.4}
+.last svg{width:38px;height:38px;flex:none}
+.insight{display:flex;gap:12px;align-items:center}
+.insight svg{width:44px;height:44px;flex:none}
+.insight b{font-size:15px}
+.learn{display:flex;align-items:center;gap:12px;justify-content:space-between;font-size:14px}
+.chev{color:var(--ink2);font-size:22px}
+.fab{position:absolute;right:16px;bottom:92px;height:52px;padding:0 22px;border-radius:26px;background:var(--butter);color:var(--ink);font-weight:600;font-size:16px;display:flex;align-items:center;box-shadow:0 8px 20px rgba(23,50,58,.28);z-index:3}
+.pill{position:absolute;left:14px;right:14px;bottom:12px;height:64px;display:flex;gap:4px;padding:6px;border-radius:32px;background:rgba(246,250,248,.9);border:1px solid var(--line);z-index:3;font-size:11px;color:var(--ink2)}
+.pill div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:26px}
+.pill .on{background:var(--butter);color:var(--ink);font-weight:600}
+.pill i{width:20px;height:20px;border-radius:50%;border:2px solid currentColor;display:block}
+/* lock */
+.lock{background:var(--ink);color:#F6FAF8;display:flex;flex-direction:column;align-items:center;padding-top:80px}
+.lock .logo{width:72px;height:72px;border-radius:20px;background:#0f2228;display:grid;place-items:center}
+.lock .logo svg{width:50px;height:50px}
+.lock h3{font-family:Fraunces,serif;font-weight:500;font-size:24px;margin-top:20px}
+.dots{display:flex;gap:16px;margin:22px 0 28px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #F6FAF8;display:block}
+.dots i.f{background:var(--butter);border-color:var(--butter)}
+.pad{display:grid;grid-template-columns:repeat(3,68px);gap:14px}
+.pad span{height:68px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:26px;font-weight:500}
+.pad span.blank{background:none}
+.pad span small{font-size:12px;opacity:.9}
+.forgot{margin-top:22px;font-size:14px;opacity:.85}
+/* settings */
+.grp-title{font-size:13px;font-weight:600;color:var(--ink2);margin:20px 4px 8px}
+.set-card{background:var(--paper);border-radius:20px;overflow:hidden}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;font-size:15px;border-bottom:1px solid var(--tile);min-height:56px}
+.ctl:last-child{border:0}
+.ctl small{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px}
+.sw{width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff}
+.sw.on{background:var(--ink)}.sw.on::after{left:23px}
+.seg{display:flex;background:var(--tile);border-radius:12px;padding:3px;margin:10px 16px 14px}
+.seg span{flex:1;text-align:center;padding:8px 0;border-radius:9px;font-size:13px}
+.seg .on{background:var(--ink);color:#fff}
+.info{display:flex;gap:10px;padding:0 4px;margin-top:12px;font-size:13px;line-height:1.5;color:var(--ink2)}
+.i{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ink2);display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:2px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <symbol id="t1" viewBox="0 0 64 64"><g fill="#8A8277"><circle cx="18" cy="42" r="8"/><circle cx="34" cy="28" r="8"/><circle cx="46" cy="44" r="8"/><circle cx="31" cy="46" r="6"/></g></symbol>
+ <symbol id="t2" viewBox="0 0 64 64"><path fill="#9A9184" d="M8 38C6 28 18 24 24 28 28 21 38 21 42 28 52 26 59 34 55 43 51 51 38 51 32 47 26 53 11 51 8 38Z"/></symbol>
+ <symbol id="t3" viewBox="0 0 64 64"><rect x="7" y="22" width="50" height="22" rx="11" fill="#A89E8D"/><path d="M20 24v8M30 26v10M42 24v9M50 30v6" stroke="#7d7466" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="t4" viewBox="0 0 64 64"><path fill="#B3A894" d="M8 40C7 29 20 25 32 31 44 37 52 29 57 26 61 35 55 49 40 49 28 49 14 54 8 40Z"/><path d="M16 38c6-5 14-4 20 0" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="t5" viewBox="0 0 64 64"><g fill="#BDB29B"><ellipse cx="17" cy="38" rx="10" ry="9"/><ellipse cx="34" cy="26" rx="10" ry="9"/><ellipse cx="46" cy="42" rx="10" ry="9"/></g></symbol>
+ <symbol id="t6" viewBox="0 0 64 64"><path fill="#C6BBA2" d="M6 40C4 32 10 28 14 28 14 20 24 17 28 22 33 14 44 18 44 26 52 24 58 32 54 38 60 44 54 52 46 50 42 57 32 56 28 51 20 56 10 52 12 46 6 44 6 42 6 40Z"/></symbol>
+ <symbol id="t7" viewBox="0 0 64 64"><path fill="#CFC4AA" d="M4 46C8 40 14 44 18 40 24 34 30 42 36 38 42 34 48 42 54 40 60 38 62 46 58 50 48 54 34 52 24 54 12 56 2 52 4 46Z"/><path fill="#CFC4AA" d="M22 30c3-5 4-8 4-8s3 5 4 8c1 4-8 4-8 0ZM42 26c2-3 3-6 3-6s2 4 3 6c1 3-6 3-6 0Z"/></symbol>
+ <symbol id="logo" viewBox="0 0 64 64"><path fill="#F2C94C" d="M10 40C9 29 22 25 33 31 44 37 51 29 55 26 59 35 53 49 40 49 28 49 16 54 10 40Z"/></symbol>
+</defs></svg>
+
+<div>
+  <h1>Tide: home page and app lock</h1>
+  <p class="sub">A proposed Today page (shown at the top and scrolled down), plus the lock screen and its settings. Names and numbers are placeholders. Nothing here is in the real app yet.</p>
+</div>
+
+<h2 class="sec">1. New home page</h2>
+<div class="row">
+  <div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scroll">
+        <div class="greet">Good evening,<br>Layla</div>
+        <div class="hint" style="margin-top:4px">Monday, 7 December</div>
+        <div class="hero">
+          <h3>How's your gut today?</h3>
+          <p>Tap a pebble to start a log.</p>
+          <div class="quick">
+            <span><svg><use href="#t1"/></svg></span><span><svg><use href="#t2"/></svg></span><span><svg><use href="#t3"/></svg></span><span class="go"><svg><use href="#t4"/></svg></span><span><svg><use href="#t5"/></svg></span><span><svg><use href="#t6"/></svg></span><span><svg><use href="#t7"/></svg></span>
+          </div>
+        </div>
+        <div class="card">
+          <h4>This week <small>5 of 7 days</small></h4>
+          <div class="week">
+            <div><i class="on"></i>M</div><div><i class="on"></i>T</div><div><i></i>W</div><div><i class="on"></i>T</div><div><i class="on"></i>F</div><div><i class="on"></i>S</div><div><i class="today"></i>S</div>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Today</h4>
+          <div class="shore"><div><svg><use href="#t4"/></svg>8:10</div><div><svg><use href="#t5"/></svg>11:35</div></div>
+          <div class="hint" style="margin-top:8px">2 logs so far.</div>
+        </div>
+      </div>
+      <div class="fab">＋ Log</div>
+      <div class="pill"><div class="on"><i></i>Today</div><div><i></i>History</div><div><i></i>Insights</div><div><i></i>Settings</div></div>
+    </div>
+    <div class="cap"><b>Top of the page.</b> A dark welcome card with the seven pebbles. Tapping one opens the log sheet with that pebble already chosen, so logging is two taps. Under it: this week at a glance, then today's logs.</div>
+  </div>
+
+  <div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scroll" style="top:-250px">
+        <div class="card">
+          <h4>Today</h4>
+          <div class="shore"><div><svg><use href="#t4"/></svg>8:10</div><div><svg><use href="#t5"/></svg>11:35</div></div>
+          <div class="hint" style="margin-top:8px">2 logs so far.</div>
+        </div>
+        <div class="card last"><svg><use href="#t5"/></svg><span><b>Last log: 3 hours ago</b><br>Type 5, soft blobs</span></div>
+        <div class="card insight"><svg><use href="#t4"/></svg><span><b>Mostly type 4 this week</b><br><span class="hint">1.4 logs a day on average.</span></span></div>
+        <div class="card learn"><span><b>What do the 7 types mean?</b><br><span class="hint">A quick guide, with pictures.</span></span><span class="chev">›</span></div>
+        <div class="card learn"><span><b>Remind me every day</b><br><span class="hint">Reminder is off. Tap to set it up.</span></span><span class="chev">›</span></div>
+      </div>
+      <div class="pill"><div class="on"><i></i>Today</div><div><i></i>History</div><div><i></i>Insights</div><div><i></i>Settings</div></div>
+    </div>
+    <div class="cap"><b>Scrolled down.</b> The last log, a one-line pattern from Insights, a short "what the types mean" guide, and a nudge to turn on the reminder (hidden once it's on).</div>
+  </div>
+</div>
+
+<h2 class="sec">2. App lock</h2>
+<div class="row">
+  <div>
+    <div class="phone lock">
+      <div class="logo"><svg><use href="#logo"/></svg></div>
+      <h3>Enter your PIN</h3>
+      <div class="dots"><i class="f"></i><i class="f"></i><i></i><i></i></div>
+      <div class="pad"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span class="blank"><small>Face ID</small></span><span>0</span><span>⌫</span></div>
+      <div class="forgot">Forgot your PIN?</div>
+    </div>
+    <div class="cap"><b>Lock screen.</b> Shown when Tide opens, and again after a delay you choose. Face ID is tried first if she turns it on.</div>
+  </div>
+  <div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scroll">
+        <div class="greet" style="margin-top:0;font-size:26px">Settings</div>
+        <div class="grp-title">Privacy</div>
+        <div class="set-card">
+          <div class="ctl"><span>App lock<small>Ask for a PIN to open Tide</small></span><span class="sw on"></span></div>
+          <div class="ctl"><span>Use Face ID<small>Unlock without typing the PIN</small></span><span class="sw on"></span></div>
+          <div class="ctl" style="display:block;padding-top:12px;padding-bottom:0"><span>Lock after</span><div class="seg"><span class="on">At once</span><span>1 min</span><span>5 min</span></div></div>
+          <div class="ctl"><span>Change PIN</span><span class="chev">›</span></div>
+        </div>
+        <div class="info"><span class="i">i</span><span><b>A PIN keeps casual snoopers out.</b> Your logs are not encrypted on the phone, so keep your backup file somewhere safe. If you forget the PIN, the only way back in is to erase Tide and restore your backup.</span></div>
+      </div>
+      <div class="pill"><div><i></i>Today</div><div><i></i>History</div><div><i></i>Insights</div><div class="on"><i></i>Settings</div></div>
+    </div>
+    <div class="cap"><b>Settings.</b> Turn the lock on, choose when it locks, change the PIN.</div>
+  </div>
+</div>
+</body>
+</html>
