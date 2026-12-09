@@ -36,4 +36,5 @@ export const ChevronLeftIcon = () => <svg {...ctl}><path d="m15 18-6-6 6-6" /></
 export const ChevronRightIcon = () => <svg {...ctl}><path d="m9 18 6-6-6-6" /></svg>
 export const ChevronDownIcon = () => <svg {...ctl}><path d="m6 9 6 6 6-6" /></svg>
 export const ChevronUpIcon = () => <svg {...ctl}><path d="m18 15-6-6-6 6" /></svg>
+export const WarnIcon = () => <svg {...ctl}><path d="M12 3 2 20h20L12 3Z" /><path d="M12 10v4M12 17.5v.01" /></svg>
 export const BackspaceIcon = () => <svg {...ctl}><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2ZM18 9l-6 6M12 9l6 6" /></svg>

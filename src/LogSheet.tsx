@@ -1,11 +1,12 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { db } from './db'
 import { Sheet } from './Sheet'
+import { TypesGuide } from './TypesGuide'
 import { Pebble } from './Pebbles'
 import { showToast } from './Toast'
 import { Seg } from './Seg'
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon, HistoryIcon, XIcon } from './Icons'
-import { COLORS, SYMPTOMS, TYPES, VOLUMES, type ColorKey, type Log, type Symptom, type Volume } from './types'
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon, HistoryIcon, MinusIcon, PlusIcon, WarnIcon } from './Icons'
+import { COLORS, MAX_MINUTES, SYMPTOMS, TYPES, VOLUMES, type ColorKey, type Log, type Symptom, type Volume } from './types'
 import { fromInput, toInput } from './dates'
 import { haptic } from './motion'
 
@@ -24,6 +25,7 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
   const [type, setType] = useState<number | null>(initial?.type ?? presetType ?? null)
   const [color, setColor] = useState<ColorKey | undefined>(initial?.color)
   const [volume, setVolume] = useState<Volume | undefined>(initial?.volume)
+  const [minutes, setMinutes] = useState<number | undefined>(initial?.minutes)
   const [pain, setPain] = useState(initial?.pain ?? 0)
   const [symptoms, setSymptoms] = useState<Symptom[]>(initial?.symptoms ?? [])
   const [blood, setBlood] = useState(!!initial?.blood)
@@ -32,8 +34,10 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
   const [note, setNote] = useState(initial?.note ?? '')
   const [more, setMore] = useState(editing)
   const [saving, setSaving] = useState(false)
-  // The pebble whose explanation is open, if any.
-  const [tip, setTip] = useState<number | null>(null)
+  const [guide, setGuide] = useState(false)
+  // Shown when she taps Save without a pebble, and when a time in the future was set back to now.
+  const [typeErr, setTypeErr] = useState(false)
+  const [futureMsg, setFutureMsg] = useState(false)
   const picker = useRef<HTMLDivElement>(null)
   const firstAt = useRef(at)
 
@@ -46,8 +50,8 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
   // Something she would lose by closing: a pebble she chose, details, a note, or a changed time.
   const sameSymptoms = (a: Symptom[], b: Symptom[]) => a.length === b.length && a.every((x) => b.includes(x))
   const dirty = editing
-    ? type !== initial?.type || color !== initial?.color || volume !== initial?.volume || pain !== (initial?.pain ?? 0) || !sameSymptoms(symptoms, initial?.symptoms ?? []) || blood !== !!initial?.blood || floating !== !!initial?.floating || smelly !== !!initial?.smelly || note !== (initial?.note ?? '') || at !== initial?.at
-    : type !== (presetType ?? null) || !!color || !!volume || pain > 0 || symptoms.length > 0 || blood || floating || smelly || note.trim() !== '' || at !== firstAt.current
+    ? type !== initial?.type || color !== initial?.color || volume !== initial?.volume || minutes !== initial?.minutes || pain !== (initial?.pain ?? 0) || !sameSymptoms(symptoms, initial?.symptoms ?? []) || blood !== !!initial?.blood || floating !== !!initial?.floating || smelly !== !!initial?.smelly || note !== (initial?.note ?? '') || at !== initial?.at
+    : type !== (presetType ?? null) || !!color || !!volume || minutes !== undefined || pain > 0 || symptoms.length > 0 || blood || floating || smelly || note.trim() !== '' || at !== firstAt.current
   const dateVal = toInput(at).slice(0, 10)
   const timeVal = toInput(at).slice(11)
 
@@ -56,11 +60,19 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
     if (!date || !time) return
     const v = fromInput(`${date}T${time}`)
     if (Number.isNaN(v)) return
-    setAt(Math.min(v, Date.now()))
+    const now = Date.now()
+    setFutureMsg(v > now)
+    setAt(Math.min(v, now))
   }
 
   async function save() {
-    if (!type) return
+    if (!type) {
+      // Say what is missing and take her to it, instead of leaving Save greyed out.
+      setTypeErr(true)
+      picker.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      picker.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })
+      return
+    }
     setSaving(true)
     // urgency is no longer asked for, but logs saved earlier keep theirs.
     const data: Log = {
@@ -68,6 +80,7 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
       type,
       color,
       volume,
+      minutes,
       pain,
       symptoms: symptoms.length ? symptoms : undefined,
       urgency: initial?.urgency,
@@ -102,40 +115,40 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
       <div className="sheet-body">
         <h2>{editing ? 'Edit log' : 'How did it go?'}</h2>
 
-        <div className="picker" ref={picker} role="radiogroup" aria-label="Stool type">
+        <div
+          className={'picker' + (typeErr ? ' bad' : '')}
+          ref={picker}
+          role="radiogroup"
+          aria-label="Stool type"
+          aria-invalid={typeErr || undefined}
+          aria-describedby={typeErr ? 'type-err' : undefined}
+        >
           {TYPES.map((x) => (
-            <div className="pb" key={x.n}>
-              <button
-                role="radio"
-                aria-checked={type === x.n}
-                aria-label={`Type ${x.n}, ${x.name}`}
-                className={type === x.n ? 'sel' : ''}
-                onClick={() => { if (type !== x.n) haptic(); setType(x.n) }}
-              >
-                <Pebble n={x.n} size={36} />
-              </button>
-              <button
-                className="info"
-                aria-label={`About type ${x.n}`}
-                aria-expanded={tip === x.n}
-                onClick={() => setTip(tip === x.n ? null : x.n)}
-              >
-                <span aria-hidden="true">i</span>
-              </button>
-            </div>
+            <button
+              key={x.n}
+              role="radio"
+              aria-checked={type === x.n}
+              aria-label={`Type ${x.n}, ${x.name}`}
+              className={type === x.n ? 'sel' : ''}
+              onClick={() => { if (type !== x.n) haptic(); setType(x.n); setTypeErr(false) }}
+            >
+              <Pebble n={x.n} size={36} />
+            </button>
           ))}
         </div>
-        {tip ? (
-          <div className="pop" role="note" style={{ ['--arrow' as string]: `${((tip - 0.5) / 7) * 100}%` }}>
-            <b>Type {tip}: {TYPES[tip - 1].name.toLowerCase()}</b>
-            {TYPES[tip - 1].desc}
-            <button className="pop-x" onClick={() => setTip(null)} aria-label="Close explanation"><XIcon /></button>
-          </div>
-        ) : t ? (
-          <div className="name">Type {t.n}: {t.name.toLowerCase()}</div>
+        {typeErr && !type && <div className="err" id="type-err" role="alert"><WarnIcon />Pick a type to save this log.</div>}
+        {t ? (
+          <>
+            <div className="name">Type {t.n}: {t.name.toLowerCase()}</div>
+            <div className="desc">{t.desc}</div>
+          </>
         ) : (
-          <div className="name">Pick the closest pebble</div>
+          <>
+            <div className="name">Pick the closest pebble</div>
+            <div className="desc">You can change it before saving.</div>
+          </>
         )}
+        <button className="link" onClick={() => setGuide(true)}>What do the 7 types mean?</button>
 
         <div className="field">
           <div className="lab">Colour <small>{color ? COLORS[color].label : 'Not set'}</small></div>
@@ -157,7 +170,7 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
         </div>
 
         <div className="field">
-          <div className="lab" id="vol-l">Volume</div>
+          <div className="lab" id="vol-l">Volume <small>Optional</small></div>
           <div className="chips" role="group" aria-labelledby="vol-l">
             {VOLUMES.map((v) => (
               <button key={v.key} role="checkbox" aria-checked={volume === v.key} className={'chip' + (volume === v.key ? ' on' : '')} onClick={() => { haptic(); setVolume(volume === v.key ? undefined : v.key) }}>
@@ -171,6 +184,27 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
         <div className="field">
           <div className="lab">Pain <small>{pain === 0 ? 'None' : `${pain} out of 5`}</small></div>
           <Seg label="Pain, out of 5" value={pain} onChange={(v) => { haptic(); setPain(v) }} options={[[0, 'None'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']]} />
+        </div>
+
+        <div className="field">
+          <div className="lab" id="min-l">Time taken <small>{minutes ? `${minutes} min` : 'Optional'}</small></div>
+          <div className="stepper" role="group" aria-labelledby="min-l">
+            <button
+              aria-label="One minute less"
+              disabled={minutes === undefined}
+              onClick={() => { haptic(); setMinutes(minutes && minutes > 1 ? minutes - 1 : undefined) }}
+            >
+              <MinusIcon />
+            </button>
+            <div className="val" aria-live="polite">{minutes ? `${minutes} min` : 'Not set'}</div>
+            <button
+              aria-label="One minute more"
+              disabled={minutes === MAX_MINUTES}
+              onClick={() => { haptic(); setMinutes(minutes === undefined ? 5 : Math.min(MAX_MINUTES, minutes + 1)) }}
+            >
+              <PlusIcon />
+            </button>
+          </div>
         </div>
 
         <div className="field">
@@ -191,6 +225,7 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
               <input type="time" aria-label="Time" value={timeVal} onChange={(e) => changeWhen(dateVal, e.target.value)} />
             </label>
           </div>
+          {futureMsg && <div className="err" role="alert"><WarnIcon />That time hasn't happened yet. It was set to now.</div>}
         </div>
 
         <button className="linkbtn" onClick={() => setMore((m) => !m)} aria-expanded={more}>
@@ -236,8 +271,8 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
       </div>
 
       <div className="savebar">
-        <button className="save" onClick={save} disabled={saving || !type}>
-          {!type ? 'Pick a pebble to save' : editing ? 'Save changes' : 'Save'}
+        <button className="save" onClick={save} disabled={saving}>
+          {editing ? 'Save changes' : 'Save'}
         </button>
         {editing && (
           <button className="del" onClick={remove}>
@@ -246,6 +281,7 @@ export function LogSheet({ initial, defaultAt, presetType, onClose }: Props) {
         )}
       </div>
     </Sheet>
+    {guide && <TypesGuide onClose={() => setGuide(false)} />}
     </>
   )
 }

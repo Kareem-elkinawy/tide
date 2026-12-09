@@ -8,6 +8,7 @@ export interface Log {
   type: number // Bristol type, 1 to 7
   color?: ColorKey
   volume?: Volume
+  minutes?: number // time taken, 1 to 180
   pain?: number // 0 (none) to 5. Logs saved before the 5-point scale were converted once.
   symptoms?: Symptom[]
   floating?: boolean
@@ -43,6 +44,8 @@ export const SYMPTOMS: { key: Symptom; label: string }[] = [
   { key: 'cramping', label: 'Cramping' },
   { key: 'burning', label: 'Burning' },
 ]
+
+export const MAX_MINUTES = 180
 
 export const TYPES = [
   { n: 1, name: 'Hard lumps', desc: 'Separate hard lumps. Often a sign of constipation.' },

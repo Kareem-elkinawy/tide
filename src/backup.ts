@@ -1,6 +1,6 @@
 import { db } from './db'
 import { dayKey } from './dates'
-import { COLORS, SYMPTOMS, type ColorKey, type Log, type Symptom, type Volume } from './types'
+import { COLORS, MAX_MINUTES, SYMPTOMS, type ColorKey, type Log, type Symptom, type Volume } from './types'
 
 export async function exportBackup() {
   const logs = await db.logs.toArray()
@@ -42,6 +42,7 @@ function clean(raw: unknown, oldPain: boolean): Log | null {
     const list = r.symptoms.filter((x): x is Symptom => keys.includes(x as Symptom))
     if (list.length) log.symptoms = [...new Set(list)]
   }
+  if (typeof r.minutes === 'number' && Number.isFinite(r.minutes) && r.minutes >= 1) log.minutes = Math.min(MAX_MINUTES, Math.round(r.minutes))
   if (r.floating === true) log.floating = true
   if (r.smelly === true) log.smelly = true
   if (r.urgency === 0 || r.urgency === 1 || r.urgency === 2) log.urgency = r.urgency

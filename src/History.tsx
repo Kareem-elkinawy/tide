@@ -209,10 +209,11 @@ export function History({ logs, checkins, profile, onProfile, onEdit, onAdd, onT
               <div className="t">Type {l.type}, {typeName(l.type).toLowerCase()}</div>
               <div className="tm">{timeStr(l.at)}</div>
             </div>
-            {(l.color || l.volume || l.pain || l.symptoms?.length || l.blood || l.floating || l.smelly) && (
+            {(l.color || l.volume || l.minutes || l.pain || l.symptoms?.length || l.blood || l.floating || l.smelly) && (
               <div className="chips">
                 {l.color && <span className="chip small">{COLORS[l.color].label}</span>}
                 {l.volume && <span className="chip small">{VOLUMES.find((v) => v.key === l.volume)?.label} volume</span>}
+                {l.minutes && <span className="chip small">{l.minutes} min</span>}
                 {!!l.pain && <span className="chip small">Pain {l.pain}/5</span>}
                 {l.symptoms?.map((k) => <span key={k} className="chip small">{SYMPTOMS.find((x) => x.key === k)?.label}</span>)}
                 {l.blood && <span className="chip small on-berry">Blood</span>}
