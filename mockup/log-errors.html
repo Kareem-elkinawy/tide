@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide: Log sheet, error checks</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:ui-rounded,system-ui,-apple-system,'Segoe UI',sans-serif;background:#e9efec;color:#17323A;padding:28px 14px 60px;display:flex;flex-direction:column;align-items:center;gap:26px}
+h1{font-family:Georgia,serif;font-weight:500;font-size:28px;text-align:center}
+.sub{color:#3F5E65;max-width:640px;text-align:center;font-size:15px;line-height:1.5;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:22px;justify-content:center}
+.cell{width:353px}
+.tag{font-size:13px;font-weight:700;color:#3F5E65;margin:0 4px 6px}
+.note{font-size:13.5px;color:#3F5E65;margin:8px 4px 0;line-height:1.45}
+.phone{width:353px;height:800px;border-radius:34px;overflow:hidden;position:relative;border:1px solid rgba(0,0,0,.12);box-shadow:0 14px 40px rgba(23,50,58,.16)}
+.light{--bg:#DCE9E2;--paper:#F6FAF8;--tile:#CBDDD3;--ink:#17323A;--ink2:#3F5E65;--line:#B9CFC5;--on:#17323A;--onfg:#F6FAF8}
+.dark{--bg:#10242a;--paper:#173139;--tile:#1f3b44;--ink:#E6F0EC;--ink2:#9DB5B3;--line:#2a4a52;--on:#F2C94C;--onfg:#17323A}
+.phone{background:var(--bg);color:var(--ink)}
+.under{position:absolute;inset:0;padding:22px 18px;font-family:Georgia,serif;font-size:28px}
+.dim{position:absolute;inset:0;background:rgba(16,28,32,.5);z-index:4}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:46px;background:var(--paper);border-radius:28px 28px 0 0;z-index:5;display:flex;flex-direction:column}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:10px auto 6px;flex:none}
+.body{padding:0 18px;overflow:hidden;flex:1}
+.body.scroll{overflow:hidden}
+h3{font-family:Georgia,serif;font-weight:500;font-size:24px;margin-bottom:6px}
+.lbl{font-weight:600;font-size:15px;margin:14px 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+.lbl small{font-weight:400;font-size:14px;color:var(--ink2)}
+.picker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.picker .pb{position:relative}
+.picker span.t{aspect-ratio:1;border-radius:13px;background:var(--tile);display:grid;place-items:center;border:2px solid transparent}
+.picker span.t.sel{border-color:var(--ink);background:var(--paper)}
+.picker svg.p{width:30px;height:30px}
+.info{position:absolute;right:-3px;top:-7px;width:22px;height:22px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink2);color:var(--ink2);font:700 12px/1 Georgia,serif;display:grid;place-items:center}
+.pop{margin-top:8px;padding:10px 12px;border-radius:16px;background:var(--bg);border:1px solid var(--line);font-size:14.5px;line-height:1.4;position:relative}
+.pop b{display:block;font-size:15px}
+.pop .x{position:absolute;right:8px;top:8px;width:22px;height:22px;display:grid;place-items:center;color:var(--ink2)}
+.pop::before{content:'';position:absolute;top:-6px;left:var(--arrow,50%);width:10px;height:10px;background:var(--bg);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
+.name{font-weight:600;font-size:15.5px;margin-top:8px}
+.sw{display:flex;gap:10px;align-items:center}
+.sw i{width:38px;height:38px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.sw i.on{outline:3px solid var(--ink);outline-offset:2px}
+.sw .gap{width:1.5px;height:26px;background:var(--line);margin:0 2px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;background:var(--tile);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15.5px;font-weight:500}
+.chip.on{background:var(--on);color:var(--onfg);font-weight:600}
+.chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.seg5{display:grid;grid-template-columns:1.7fr repeat(5,1fr);gap:6px}
+.seg5 .chip{padding:0;border-radius:14px}
+.when{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.when div{min-height:44px;border-radius:22px;background:var(--tile);display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;font-size:15.5px;font-weight:500}
+.step{display:grid;grid-template-columns:56px 1fr 56px;gap:8px}
+.step b{min-height:44px;border-radius:22px;background:var(--tile);display:grid;place-items:center;font-weight:500;font-size:22px}
+.step .val{border-radius:22px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:600;font-size:16px;display:grid;place-items:center;min-height:44px}
+.link{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.desc{color:var(--ink2);font-size:15px;margin-top:2px}
+.when svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.more{display:flex;align-items:center;gap:4px;min-height:44px;margin-top:6px;font-weight:600;font-size:15.5px;text-decoration:underline;text-underline-offset:3px}
+.more svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.note-in{min-height:64px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);padding:10px 12px;color:var(--ink2);font-size:15px}
+.savebar{flex:none;padding:10px 18px 18px;border-top:1px solid var(--line)}
+.save{height:52px;border-radius:26px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:600;font-size:17px}
+.dark .save{background:#F2C94C;color:#17323A}
+.care{margin-top:8px;padding:10px 12px;border-radius:14px;background:rgba(178,58,58,.14);font-size:14px;line-height:1.4}
+.err{display:flex;align-items:flex-start;gap:6px;margin-top:8px;font-size:14.5px;line-height:1.35;color:var(--errc);font-weight:500}
+.err svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.light{--errc:#9A2B2B;--errbg:rgba(178,58,58,.10)}
+.dark{--errc:#F4A8A8;--errbg:rgba(244,168,168,.12)}
+.picker.bad{outline:2px solid var(--errc);outline-offset:4px;border-radius:16px}
+.step.bad .val,.when.bad div.badf{box-shadow:inset 0 0 0 2px var(--errc);background:var(--errbg)}
+.opt{font-weight:400;font-size:14px;color:var(--ink2)}
+.fade::after{content:'';position:absolute;left:0;right:0;bottom:84px;height:40px;background:linear-gradient(transparent,var(--paper));z-index:6}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <symbol id="t1" viewBox="0 0 64 64"><g fill="#8A8277"><circle cx="18" cy="42" r="8"/><circle cx="34" cy="28" r="8"/><circle cx="46" cy="44" r="8"/><circle cx="31" cy="46" r="6"/></g></symbol>
+ <symbol id="t2" viewBox="0 0 64 64"><path fill="#9A9184" d="M8 38C6 28 18 24 24 28 28 21 38 21 42 28 52 26 59 34 55 43 51 51 38 51 32 47 26 53 11 51 8 38Z"/></symbol>
+ <symbol id="t3" viewBox="0 0 64 64"><rect x="7" y="22" width="50" height="22" rx="11" fill="#A89E8D"/><path d="M20 24v8M30 26v10M42 24v9M50 30v6" stroke="#7d7466" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="t4" viewBox="0 0 64 64"><path fill="#B3A894" d="M8 40C7 29 20 25 32 31 44 37 52 29 57 26 61 35 55 49 40 49 28 49 14 54 8 40Z"/><path d="M16 38c6-5 14-4 20 0" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="t5" viewBox="0 0 64 64"><g fill="#BDB29B"><ellipse cx="17" cy="38" rx="10" ry="9"/><ellipse cx="34" cy="26" rx="10" ry="9"/><ellipse cx="46" cy="42" rx="10" ry="9"/></g></symbol>
+ <symbol id="t6" viewBox="0 0 64 64"><path fill="#C6BBA2" d="M6 40C4 32 10 28 14 28 14 20 24 17 28 22 33 14 44 18 44 26 52 24 58 32 54 38 60 44 54 52 46 50 42 57 32 56 28 51 20 56 10 52 12 46 6 44 6 42 6 40Z"/></symbol>
+ <symbol id="t7" viewBox="0 0 64 64"><path fill="#CFC4AA" d="M4 46C8 40 14 44 18 40 24 34 30 42 36 38 42 34 48 42 54 40 60 38 62 46 58 50 48 54 34 52 24 54 12 56 2 52 4 46Z"/><path fill="#CFC4AA" d="M22 30c3-5 4-8 4-8s3 5 4 8c1 4-8 4-8 0ZM42 26c2-3 3-6 3-6s2 4 3 6c1 3-6 3-6 0Z"/></symbol>
+</defs></svg>
+
+<div>
+  <h1>Tide: Log sheet, error checks</h1>
+  <p class="sub">What happens when a required field is missing or a value is out of range. Only the type is required. Nothing here is in the real app yet.</p>
+</div>
+<div id="app" style="display:flex;flex-direction:column;gap:30px;align-items:center;width:100%"></div>
+
+<script>
+const peb=(n)=>`<svg class="p" viewBox="0 0 64 64"><use href="#t${n}"/></svg>`;
+const chk='<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+const COL=[['#c9a96a','Light'],['#8a6a45','Brown'],['#5e3f24','Dark brown'],null,['#6e7f4a','Green'],['#b23a3a','Red'],['#2b2b2b','Black']];
+const chip=(t,on)=>`<span class="chip${on?' on':''}">${on?chk:''}${t}</span>`;
+const tip='<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+const tipUp='<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>';
+function picker(sel, bad){
+  return `<div class="picker${bad?' bad':''}">${[1,2,3,4,5,6,7].map(n=>`<div class="pb"><span class="t${n===sel?' sel':''}">${peb(n)}</span></div>`).join('')}</div>`;
+}
+const warn='<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.01"/></svg>';
+function sheet({noType=false,minsErr='',whenErr=false,mode,mins=5,sel=4,color=0,vol='Medium',pain=0,open=false,popup=false,scroll=false,blood=false,fade=false}){
+  const swatches=COL.map((c,i)=>c?`<i class="${i===color?'on':''}" style="background:${c[0]}"></i>`:'<span class="gap"></span>').join('');
+  const cname=COL[color]?COL[color][1]:'Not set';
+  const popHtml=popup?`<div class="pop" style="--arrow:${(3+0.5)/7*100}%"><span class="x">✕</span><b>Type 4: smooth and soft</b>Like a smooth snake or sausage. Often the easiest kind.</div>`:'';
+  return `<div class="phone ${fade?'fade':''}"><div class="under">Good morning</div><div class="dim"></div>
+  <div class="sheet"><div class="grab"></div>
+   <div class="body"><div style="${scroll?'margin-top:-215px':''}">
+    <h3>How did it go?</h3>
+    ${picker(noType?0:sel,noType)}${noType?`<div class="err" role="alert">${warn}Pick a type to save this log.</div>`:''}
+    ${noType?'':`<div class="name">Type ${sel}: ${sel===3?'lumpy sausage':'smooth and soft'}</div>
+    <div class="desc">${sel===3?'Sausage-shaped but lumpy.':'Like a smooth snake. Often the easiest kind.'}</div>`}
+    <div class="link">What do the 7 types mean?</div>
+    <div class="lbl">Colour <small class="opt">${cname}</small></div>
+    <div class="sw">${swatches}</div>
+    ${blood?'<div class="care">A small amount can be minor, but mention it to a doctor, especially if it happens again. If it is heavy, black and tarry, or comes with dizziness or strong pain, get medical care now.</div>':''}
+    <div class="lbl">Volume <small>Optional</small></div>
+    <div class="chips">${['Small','Medium','Large'].map(v=>chip(v,v===vol)).join('')}</div>
+    <div class="lbl">Pain <small>${pain?pain+' out of 5':'None'}</small></div>
+    <div class="seg5">${['None',1,2,3,4,5].map((v,i)=>chip(v,i===pain)).join('')}</div>
+    <div class="lbl">Time taken <small>${minsErr?'':'Optional'}</small></div>
+    <div class="step ${minsErr?'bad':''}"><b>−</b><div class="val">${minsErr?minsErr.split('|')[0]:mins+' min'}</div><b>+</b></div>
+    ${minsErr?`<div class="err" role="alert">${warn}${minsErr.split('|')[1]}</div>`:''}
+    <div class="lbl">When</div>
+    <div class="when ${whenErr?'bad':''}"><div><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16"/></svg>12/09/2026</div><div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>06:42 AM</div></div>
+    ${whenErr?`<div class="err" role="alert">${warn}That time hasn't happened yet. It was set to now.</div>`:''}<div class="more">${open?'Fewer details':'More details'} ${open?tipUp:tip}</div>
+    ${open?`
+    <div class="lbl" style="margin-top:6px">Symptoms</div>
+    <div class="chips">${chip('Bloating',true)}${chip('Cramping',false)}${chip('Burning',false)}</div>
+    <div class="lbl">Conditions</div>
+    <div class="chips">${chip('Blood',blood)}${chip('Floating',false)}${chip('Smelly',true)}</div>
+    <div class="lbl">Note</div>
+    <div class="note-in">Anything worth remembering</div>`:''}
+   </div></div>
+   <div class="savebar"><div class="save">Save</div></div>
+  </div></div>`;
+}
+const cell=(mode,tag,html,note='')=>`<div class="cell"><div class="tag">${tag}</div><div class="${mode}">${html}</div>${note?`<div class="note">${note}</div>`:''}</div>`;
+const sec=(t,cells)=>`<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px"><h2 style="font-family:Georgia,serif;font-weight:500;font-size:22px">${t}</h2><div class="row">${cells}</div></div>`;
+document.getElementById('app').innerHTML=
+ sec('Light mode',
+  cell('light','1. Save tapped, no type chosen',sheet({mode:'light',noType:true}),'Save stays tappable. The pebble row gets an outline and a message with a warning icon. The page scrolls the row into view and VoiceOver reads the message. It clears as soon as she picks a pebble.')+
+  cell('light','2. Time taken out of range',sheet({mode:'light',minsErr:'240 min|Enter 1 to 180 minutes.',scroll:true}),'The field is outlined and the message says what to do. The stepper also stops at 1 and 180, so this mostly shows when she types a number.')+
+  cell('light','3. A time in the future',sheet({mode:'light',scroll:true,whenErr:true}),'The time snaps back to now, and a short message says why. (Shown here under the field.)'))+
+ sec('Dark mode',
+  cell('dark','1. Save tapped, no type chosen',sheet({mode:'dark',noType:true}))+
+  cell('dark','2. Time taken out of range',sheet({mode:'dark',minsErr:'240 min|Enter 1 to 180 minutes.',scroll:true})));
+</script>
+</body>
+</html>

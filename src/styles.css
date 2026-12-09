@@ -143,7 +143,7 @@ main { flex: 1; overflow-y: auto; padding-bottom: calc(var(--tabs-h) + var(--bar
 .grabarea { flex: none; position: relative; display: flex; justify-content: center; align-items: center; padding: 10px 0 14px; margin: 0 -20px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .grabarea:active { cursor: grabbing; }
 .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); }
-.close { position: absolute; right: 12px; top: 0; width: 44px; height: 44px; display: grid; place-items: center; }
+.close { position: absolute; right: 12px; top: 22px; width: 44px; height: 44px; display: grid; place-items: center; }
 .close span { width: 30px; height: 30px; border-radius: 50%; background: var(--tile); color: var(--ink2); display: grid; place-items: center; font-size: 14px; }
 .sheet h2 { font-size: 26px; }
 .sheet-body { overflow-y: auto; flex: 1; padding-bottom: 8px; }
