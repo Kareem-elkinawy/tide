@@ -3,7 +3,7 @@ import { Pebble } from './Pebbles'
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from './Icons'
 import { TopBar, type ProfilePrefs } from './Avatar'
 import { dayKey, longDay, timeStr } from './dates'
-import { COLORS, isMiddle, needsCare, typeName, type Log } from './types'
+import { COLORS, SYMPTOMS, VOLUMES, isMiddle, needsCare, typeName, type Log } from './types'
 import { SOFT, SPRING, haptic, play } from './motion'
 
 const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -209,11 +209,15 @@ export function History({ logs, checkins, profile, onProfile, onEdit, onAdd, onT
               <div className="t">Type {l.type}, {typeName(l.type).toLowerCase()}</div>
               <div className="tm">{timeStr(l.at)}</div>
             </div>
-            {(l.color || l.pain || l.blood) && (
+            {(l.color || l.volume || l.pain || l.symptoms?.length || l.blood || l.floating || l.smelly) && (
               <div className="chips">
                 {l.color && <span className="chip small">{COLORS[l.color].label}</span>}
-                {!!l.pain && <span className="chip small">Pain {l.pain}/10</span>}
+                {l.volume && <span className="chip small">{VOLUMES.find((v) => v.key === l.volume)?.label} volume</span>}
+                {!!l.pain && <span className="chip small">Pain {l.pain}/5</span>}
+                {l.symptoms?.map((k) => <span key={k} className="chip small">{SYMPTOMS.find((x) => x.key === k)?.label}</span>)}
                 {l.blood && <span className="chip small on-berry">Blood</span>}
+                {l.floating && <span className="chip small">Floating</span>}
+                {l.smelly && <span className="chip small">Smelly</span>}
               </div>
             )}
             {l.note && <div className="entry-note">“{l.note}”</div>}
