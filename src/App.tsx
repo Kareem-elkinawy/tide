@@ -15,7 +15,7 @@ import { getLock, type LockConfig } from './lock'
 import { reminderState } from './reminder'
 import { SOFT, SPRING, haptic, play, reduced } from './motion'
 import { dayKey } from './dates'
-import type { ProfilePrefs } from './Avatar'
+import { stoneColor, type ProfilePrefs } from './Avatar'
 import type { Log } from './types'
 
 type Tab = 'home' | 'history' | 'insights'
@@ -52,7 +52,7 @@ export default function App() {
   const [lock, setLock] = useState<LockConfig | null>(getLock)
   const [locked, setLocked] = useState(() => getLock() !== null)
 
-  const profile: ProfilePrefs = { name: name.trim(), type: Number(avatarType) || 4, color: avatarColor }
+  const profile: ProfilePrefs = { name: name.trim(), type: Number(avatarType) || 4, color: stoneColor(avatarColor) }
   const setProfile = (p: ProfilePrefs) => {
     setName(p.name)
     setAvatarType(String(p.type))

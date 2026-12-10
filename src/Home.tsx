@@ -121,7 +121,7 @@ export function Home({ logs, profile, onProfile, onEdit, onLog, reminderNudge }:
         <div className="entries">
           {todays.map((l) => (
             <button key={l.id} className="row-entry" onClick={() => onEdit(l)} aria-label={`Open log at ${timeStr(l.at)}`}>
-              <span className="peb"><Pebble n={l.type} size={30} /></span>
+              <span className="lpeb"><Pebble n={l.type} size={30} /></span>
               <span className="txt">
                 <b>Type {l.type}, {typeName(l.type).toLowerCase()}</b>
                 {detailLine(l) && <small>{detailLine(l)}</small>}

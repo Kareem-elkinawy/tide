@@ -112,6 +112,7 @@ export function PainSheet({ value, onSave, onClose }: P<number>) {
 }
 
 const STEP = 12 // pixels between ticks on the ruler
+const PRE = 15 // faint ticks before zero, so the ruler never looks cut off at the start
 const QUICK = [2, 5, 10, 15, 30]
 
 /** A ruler she slides sideways, plus quick choices. */
@@ -121,14 +122,14 @@ export function TimeSheet({ value, onSave, onClose }: P<number | undefined>) {
   const settling = useRef(false)
 
   useLayoutEffect(() => {
-    if (track.current) track.current.scrollLeft = mins * STEP
+    if (track.current) track.current.scrollLeft = (mins + PRE) * STEP
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const onScroll = () => {
     const el = track.current
     if (!el || settling.current) return
-    const v = Math.max(1, Math.min(MAX_MINUTES, Math.round(el.scrollLeft / STEP)))
+    const v = Math.max(1, Math.min(MAX_MINUTES, Math.round(el.scrollLeft / STEP) - PRE))
     if (v !== mins) {
       if (v % 5 === 0) haptic()
       setMins(v)
@@ -140,7 +141,7 @@ export function TimeSheet({ value, onSave, onClose }: P<number | undefined>) {
     const el = track.current
     if (el) {
       settling.current = true
-      el.scrollTo({ left: n * STEP, behavior: 'smooth' })
+      el.scrollTo({ left: (n + PRE) * STEP, behavior: 'smooth' })
       setTimeout(() => (settling.current = false), 450)
     }
   }
@@ -172,6 +173,7 @@ export function TimeSheet({ value, onSave, onClose }: P<number | undefined>) {
           onKeyDown={onKey}
         >
           <div className="ruler-ticks" aria-hidden="true">
+            {Array.from({ length: PRE }, (_, i) => <i key={'p' + i} className={'pre' + ((PRE - i) % 5 === 0 ? ' five' : '')} />)}
             {Array.from({ length: MAX_MINUTES + 1 }, (_, i) => (
               <i key={i} className={i % 10 === 0 ? 'ten' : i % 5 === 0 ? 'five' : ''}>{i % 10 === 0 && i > 0 ? <b>{i}</b> : null}</i>
             ))}

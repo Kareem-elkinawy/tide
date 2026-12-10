@@ -216,7 +216,7 @@ input[type='range'] { width: 100%; accent-color: var(--ink); height: 28px; }
 
 /* Welcome */
 .welcome { margin: 18px 0 8px; padding: 0; list-style: none; display: grid; gap: 12px; font-size: 16px; line-height: 1.45; }
-.welcome li { padding: 14px 16px; border-radius: 18px; background: var(--tile); }
+.welcome li { padding: 14px 16px; border-radius: 18px; background: var(--bg); border: 1px solid var(--line); }
 
 /* Date and time */
 .when { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; margin-top: 12px; }
@@ -487,7 +487,7 @@ main.no-tabs { padding-bottom: calc(var(--safe-bottom) + 32px); }
 .entries { margin-top: 6px; }
 .row-entry { display: flex; width: 100%; align-items: center; gap: 12px; padding: 10px 0; min-height: 60px; border-bottom: 1px solid var(--line); text-align: left; }
 .row-entry:last-child { border-bottom: 0; }
-.row-entry .peb { width: 44px; height: 44px; border-radius: 50%; background: var(--tile); display: grid; place-items: center; flex: none; }
+.row-entry .lpeb { width: 44px; height: 44px; border-radius: 50%; background: var(--tile); display: grid; place-items: center; flex: none; }
 .row-entry .txt { min-width: 0; }
 .row-entry b { display: block; font-weight: 600; font-size: 16px; }
 .row-entry small { display: block; font-size: 14px; color: var(--ink2); margin-top: 1px; }
@@ -523,8 +523,8 @@ main.no-tabs { padding-bottom: calc(var(--safe-bottom) + 32px); }
 .hero h3 { font-size: 22px; margin-top: 6px; }
 .hero p { font-size: 15px; color: var(--ink2); margin-top: 3px; line-height: 1.4; max-width: 30ch; }
 .tstrip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 12px; border-radius: 16px; }
-.tstrip button { aspect-ratio: 1; min-height: 44px; border-radius: 14px; border: 2px solid transparent; display: grid; place-items: center; }
-.tstrip button.sel { border-color: var(--acc); background: var(--tile); }
+.tstrip button { aspect-ratio: 1; min-height: 44px; border-radius: 14px; border: 2px solid transparent; background: var(--tile); display: grid; place-items: center; }
+.tstrip button.sel { border-color: var(--acc); background: var(--paper); box-shadow: 0 2px 8px rgba(0, 0, 0, .08); }
 .tstrip.bad { outline: 2px solid var(--err-ink); outline-offset: 3px; }
 .tstrip-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink2); padding: 4px 4px 0; }
 .helper { font-size: 14px; color: var(--ink2); text-align: center; margin: 14px 0 4px; }
@@ -576,6 +576,7 @@ textarea { background: var(--bg); border-color: var(--line); border-radius: 18px
 .ruler-ticks i.five { height: 26px; }
 .ruler-ticks i.ten { height: 32px; }
 .ruler-ticks i.ten::before, .ruler-ticks i.five::before { background: var(--ink2); }
+.ruler-ticks i.pre { scroll-snap-align: none; opacity: .45; }
 .ruler-ticks b { position: absolute; top: 38px; font-size: 12px; font-weight: 500; color: var(--ink2); }
 .ruler-mark { position: absolute; left: 50%; top: -4px; width: 4px; height: 44px; margin-left: -2px; border-radius: 2px; background: var(--acc); pointer-events: none; }
 .quick { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }

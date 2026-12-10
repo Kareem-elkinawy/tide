@@ -7,7 +7,7 @@ import { Seg } from './Seg'
 import { CountUp } from './CountUp'
 import { SOFT, SPRING, play } from './motion'
 
-const RANGES = { week: { days: 7, label: 'Week' }, month: { days: 30, label: 'Month' }, quarter: { days: 90, label: '3 months' } } as const
+const RANGES = { week: { days: 7, label: 'Week' }, month: { days: 30, label: 'Month' }, quarter: { days: 90, label: '90 days' } } as const
 type Range = keyof typeof RANGES
 
 export function Insights({ logs, profile, onProfile, active }: { logs: Log[]; profile: ProfilePrefs; onProfile: () => void; active: boolean }) {
@@ -112,10 +112,6 @@ export function Insights({ logs, profile, onProfile, active }: { logs: Log[]; pr
         </>
       )}
 
-      <div className="card soon">
-        <h2>Food patterns</h2>
-        <p className="hint">Coming later. Once you log meals, you will see what tends to come before rough days.</p>
-      </div>
     </div>
   )
 }
