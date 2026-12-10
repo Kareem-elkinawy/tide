@@ -1,52 +1,85 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { daysAgoStart, dayKey } from './dates'
-import { Pebble } from './Pebbles'
 import { TopBar, type ProfilePrefs } from './Avatar'
 import { typeName, type Log } from './types'
 import { Seg } from './Seg'
 import { CountUp } from './CountUp'
-import { SOFT, SPRING, play } from './motion'
+import { SOFT, play } from './motion'
+import { ChevronRightIcon } from './Icons'
+import { symptomLabel, useSymptomPrefs } from './symptoms'
+import { useContextPrefs, type DayContext } from './context'
+import { observations } from './patterns'
 
-const RANGES = { week: { days: 7, label: 'Week' }, month: { days: 30, label: 'Month' }, quarter: { days: 90, label: '90 days' } } as const
+const RANGES = { week: { days: 7, label: 'Week' }, month: { days: 30, label: 'Month' }, quarter: { days: 90, label: '90 days' }, all: { days: 0, label: 'All time' } } as const
 type Range = keyof typeof RANGES
 
-export function Insights({ logs, profile, onProfile, active }: { logs: Log[]; profile: ProfilePrefs; onProfile: () => void; active: boolean }) {
+const short = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+
+interface Props {
+  logs: Log[]
+  days: Map<string, DayContext>
+  profile: ProfilePrefs
+  onProfile: () => void
+  onReport: () => void
+  active: boolean
+}
+
+export function Insights({ logs, days, profile, onProfile, onReport, active }: Props) {
   const [range, setRange] = useState<Range>('month')
-  const [asList, setAsList] = useState(false)
-  const chart = useRef<HTMLDivElement>(null)
-  // Don't dilute the average with days from before she started logging.
+  const sp = useSymptomPrefs()
+  const cp = useContextPrefs()
+  const box = useRef<HTMLDivElement>(null)
+
   const firstLog = logs.length ? Math.min(...logs.map((l) => l.at)) : Date.now()
   const sinceFirst = Math.floor((daysAgoStart(0) - new Date(firstLog).setHours(0, 0, 0, 0)) / 864e5) + 1
-  const days = Math.max(1, Math.min(RANGES[range].days, sinceFirst))
-  const inRange = logs.filter((l) => l.at >= daysAgoStart(days - 1))
+  const span = range === 'all' ? Math.max(1, sinceFirst) : RANGES[range].days
+  const start = daysAgoStart(span - 1)
+  const inRange = logs.filter((l) => l.at >= start)
+  const dayCount = new Map<string, number>()
+  inRange.forEach((l) => dayCount.set(dayKey(l.at), (dayCount.get(dayKey(l.at)) ?? 0) + 1))
+
+  // Per day for up to a month, per week beyond that.
+  const weekly = span > 31
+  const bins: { from: number; count: number }[] = []
+  if (weekly) {
+    for (let i = span - 1; i >= 0; i -= 7) {
+      let c = 0
+      for (let j = i; j > i - 7 && j >= 0; j--) c += dayCount.get(dayKey(daysAgoStart(j))) ?? 0
+      bins.push({ from: daysAgoStart(i), count: c })
+    }
+  } else {
+    for (let i = span - 1; i >= 0; i--) bins.push({ from: daysAgoStart(i), count: dayCount.get(dayKey(daysAgoStart(i))) ?? 0 })
+  }
+  const maxBin = Math.max(1, ...bins.map((b) => b.count))
 
   const counts = new Array(8).fill(0)
   inRange.forEach((l) => counts[l.type]++)
-  const max = Math.max(1, ...counts)
+  const maxType = Math.max(1, ...counts)
   const common = counts.indexOf(Math.max(...counts))
-  const summary = `Type ${common}, ${typeName(common).toLowerCase()}, is the most common: ${counts[common]} of ${inRange.length} log${inRange.length === 1 ? '' : 's'}.`
-  const spoken = `Logs by type. ${counts.slice(1).map((c, i) => `Type ${i + 1}: ${c}`).join('. ')}. ${summary}`
 
-  // The bars grow up from nothing each time she arrives or changes the range.
+  const sym = new Map<string, number>()
+  inRange.forEach((l) => l.symptoms?.forEach((s) => sym.set(s, (sym.get(s) ?? 0) + 1)))
+  const symList = [...sym.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6)
+  const maxSym = Math.max(1, ...symList.map((s) => s[1]))
+
+  const notes = observations(inRange, days, sp, cp)
+
+  // The bars grow when she arrives or changes the range.
   useLayoutEffect(() => {
-    if (!active || asList) return
-    chart.current?.querySelectorAll<HTMLElement>('.bars i').forEach((el, i) => play(el, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], 720 + i * 40, SPRING, { delay: 80 + i * 55, fill: 'backwards' }))
-    chart.current?.querySelectorAll<HTMLElement>('.bars b').forEach((el, i) => play(el, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 420, SOFT, { delay: 320 + i * 55, fill: 'backwards' }))
-  }, [active, range, asList])
-
-  const perDay = new Map<string, number>()
-  logs.forEach((l) => perDay.set(dayKey(l.at), (perDay.get(dayKey(l.at)) ?? 0) + 1))
-  const strip = Array.from({ length: 14 }, (_, i) => perDay.get(dayKey(daysAgoStart(13 - i))) ?? 0)
+    if (!active) return
+    box.current?.querySelectorAll<HTMLElement>('.vbars i').forEach((el, i) => play(el, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], 520, SOFT, { delay: Math.min(i * 12, 300), fill: 'backwards' }))
+    box.current?.querySelectorAll<HTMLElement>('.hbar i').forEach((el, i) => play(el, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], 560, SOFT, { delay: 120 + i * 40, fill: 'backwards' }))
+  }, [active, range])
 
   return (
-    <div className="screen">
+    <div className="screen" ref={box}>
       <TopBar profile={profile} onProfile={onProfile}>
         <h1 className="title">Patterns</h1>
-        <p className="lede">Observations, not a score.</p>
       </TopBar>
+      <p className="lede">Observations, not a score.</p>
 
       <Seg
-        className="wide"
+        className="wide four"
         label="Time range"
         value={range}
         onChange={setRange}
@@ -56,62 +89,95 @@ export function Insights({ logs, profile, onProfile, active }: { logs: Log[]; pr
       {logs.length === 0 ? (
         <div className="card">
           <h2>Nothing to show yet</h2>
-          <p className="hint">Log a few days and your patterns will show up here.</p>
+          <p className="hint">Your patterns will show up as you log. No guesses in the meantime.</p>
         </div>
       ) : (
         <>
-          <div className="card">
-            <div className="hint">Average per day</div>
-            <div className="big"><CountUp value={inRange.length / days} decimals={1} /></div>
-            <div className="hint">{inRange.length} log{inRange.length === 1 ? '' : 's'} in the last {days} days</div>
+          <div className="tiles">
+            <div><b><CountUp value={inRange.length} /></b><span>log{inRange.length === 1 ? '' : 's'}</span></div>
+            <div><b><CountUp value={dayCount.size} /><small> / {span}</small></b><span>days with logs</span></div>
           </div>
 
-          {inRange.length > 0 && (
-            <div className="card" ref={chart}>
-              <h2>Which types</h2>
-              {asList ? (
-                <ul className="tlist">
-                  {counts.slice(1).map((c, i) => (
-                    <li key={i} className={i + 1 === common ? 'top' : ''}>
-                      <span>{i + 1}</span>
-                      <span>{typeName(i + 1)}</span>
-                      <b>{c}</b>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="bars" role="img" aria-label={spoken}>
-                  {counts.slice(1).map((c, i) => (
-                    <div key={i} className={i + 1 === common ? 'hi' : ''}>
-                      <b>{c}</b>
-                      <i style={{ height: `${Math.max(c ? 8 : 3, (c / max) * 78)}%` }} />
-                      <span>{i + 1}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-              <div className="common">
-                <Pebble n={common} size={34} />
-                <span>{summary}</span>
-              </div>
-              <button className="link" onClick={() => setAsList((v) => !v)} aria-pressed={asList}>
-                {asList ? 'Show as chart' : 'Show as list'}
-              </button>
-            </div>
-          )}
-
-          <div className="card">
-            <h2>Last 14 days</h2>
-            <div className="strip" role="img" aria-label={`Logs per day over the last 14 days: ${strip.join(', ')}`}>
-              {strip.map((c, i) => (
-                <i key={i} className={c >= 2 ? 'a' : c === 1 ? 'b' : ''} />
+          <section className="card">
+            <h2>Logs per {weekly ? 'week' : 'day'}</h2>
+            <div className="vbars" role="img" aria-label={`Logs per ${weekly ? 'week' : 'day'}, oldest first: ${bins.map((b) => b.count).join(', ')}`}>
+              {bins.map((b, i) => (
+                <i key={i} className={b.count ? '' : 'z'} style={b.count ? { height: `${(b.count / maxBin) * 100}%` } : undefined} />
               ))}
             </div>
-            <p className="hint">Darker means more logs that day.</p>
-          </div>
+            <div className="axis" aria-hidden="true">
+              <span>{short(bins[0].from)}</span>
+              <span>{short(bins[Math.floor(bins.length / 2)].from)}</span>
+              <span>{short(Date.now())}</span>
+            </div>
+            <p className="foot">A day without a log is unknown, not a confirmed zero.</p>
+          </section>
+
+          {inRange.length > 0 && (
+            <section className="card">
+              <h2>Worth noticing</h2>
+              {notes.length ? (
+                notes.map((t) => (
+                  <p key={t} className="obs"><InfoDot />{t}</p>
+                ))
+              ) : (
+                <p className="hint">Nothing stands out yet. Patterns show up after a couple of weeks of logs, and more with a little context each day.</p>
+              )}
+              <p className="foot">Patterns in your own logs, not a diagnosis.</p>
+            </section>
+          )}
+
+          {inRange.length > 0 && (
+            <section className="card">
+              <h2>Types</h2>
+              <ul className="hbars">
+                {counts.slice(1).map((c, i) => (
+                  <li key={i} className="hbar">
+                    <span>Type {i + 1}</span>
+                    <span className="track"><i style={{ width: `${(c / maxType) * 100}%` }} /></span>
+                    <b>{c}</b>
+                  </li>
+                ))}
+              </ul>
+              <p className="foot">Most common: type {common}, {typeName(common).toLowerCase()}. A description of your logs, not a health rating.</p>
+            </section>
+          )}
+
+          {symList.length > 0 && (
+            <section className="card">
+              <h2>Symptoms</h2>
+              <ul className="hbars wide">
+                {symList.map(([k, c]) => (
+                  <li key={k} className="hbar">
+                    <span>{symptomLabel(k, sp)}</span>
+                    <span className="track"><i style={{ width: `${(c / maxSym) * 100}%` }} /></span>
+                    <b>{c}</b>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <button className="link-card2" onClick={onReport}>
+            <span className="ctx-ic" aria-hidden="true"><DocIcon /></span>
+            <span className="ctx-t"><b>Take it to your doctor</b><small>A one-page report, or all logs as a spreadsheet</small></span>
+            <span className="chev" aria-hidden="true"><ChevronRightIcon /></span>
+          </button>
         </>
       )}
-
     </div>
   )
 }
+
+const InfoDot = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="8" />
+    <path d="M12 8v5M12 16v.01" />
+  </svg>
+)
+const DocIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+    <path d="M7 3h7l4 4v14H7z" />
+    <path d="M14 3v4h4M10 12h5M10 16h5" />
+  </svg>
+)

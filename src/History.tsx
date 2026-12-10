@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Pebble } from './Pebbles'
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from './Icons'
 import { detailLine } from './Home'
+import { contextTags, useContextPrefs, type DayContext } from './context'
 import { TopBar, type ProfilePrefs } from './Avatar'
 import { dayKey, longDay, timeStr } from './dates'
 import { COLORS, VOLUMES, needsCare, typeName, type Log } from './types'
@@ -15,9 +16,12 @@ interface Props {
   onProfile: () => void
   onEdit: (l: Log) => void
   onAdd: (date: Date) => void
+  days: Map<string, DayContext>
+  onContext: (day: string) => void
 }
 
-export function History({ logs, profile, onProfile, onEdit, onAdd }: Props) {
+export function History({ logs, profile, onProfile, onEdit, onAdd, days, onContext }: Props) {
+  const cprefs = useContextPrefs()
   const now = new Date()
   const todayKey = dayKey(now)
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() })
@@ -154,7 +158,8 @@ export function History({ logs, profile, onProfile, onEdit, onAdd }: Props) {
           const key = dayKey(date)
           const list = byDay.get(key) ?? []
           const future = key > todayKey
-          const cls = ['cell', list.length ? 'has' : '', key === todayKey ? 'today' : '', sel === key ? 'sel' : '', future ? 'future' : ''].join(' ')
+          const period = cprefs.cycle && (days.get(key)?.period ?? 0) > 0
+          const cls = ['cell', list.length ? 'has' : '', period ? 'period' : '', key === todayKey ? 'today' : '', sel === key ? 'sel' : '', future ? 'future' : ''].join(' ')
           return (
             <button
               key={key}
@@ -165,7 +170,7 @@ export function History({ logs, profile, onProfile, onEdit, onAdd }: Props) {
                 setSel(key)
               }}
               aria-pressed={sel === key}
-              aria-label={`${d} ${monthLabel}, ${list.length} log${list.length === 1 ? '' : 's'}`}
+              aria-label={`${d} ${monthLabel}, ${list.length} log${list.length === 1 ? '' : 's'}${period ? ', period' : ''}`}
             >
               <span className="num">{d}</span>
               <span className="dots" aria-hidden="true">{list.length > 0 && <i />}</span>
@@ -173,6 +178,11 @@ export function History({ logs, profile, onProfile, onEdit, onAdd }: Props) {
           )
         })}
         </div>
+      </div>
+
+      <div className="legend">
+        <span><i className="g" />Logged</span>
+        {cprefs.cycle && <span><i className="per" />Period</span>}
       </div>
 
       <p className="monthline">
@@ -190,6 +200,17 @@ export function History({ logs, profile, onProfile, onEdit, onAdd }: Props) {
         <p className="hint">
           {selLogs.length === 0 ? 'Nothing logged.' : `${selLogs.length} log${selLogs.length === 1 ? '' : 's'}`}
         </p>
+
+        {!selFuture && (
+          <button className="ctx-line" onClick={() => onContext(sel)}>
+            {contextTags(days.get(sel), cprefs).length ? (
+              <span className="tags">{contextTags(days.get(sel), cprefs).map((t) => <span key={t}>{t}</span>)}</span>
+            ) : (
+              <span className="muted">Add a little context for this day</span>
+            )}
+            <span className="sr">. Change context</span>
+          </button>
+        )}
 
         {selLogs.map((l) => (
           <button key={l.id} className="entry" onClick={() => onEdit(l)} aria-label={`Edit log at ${timeStr(l.at)}`}>

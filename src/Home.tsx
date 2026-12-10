@@ -1,12 +1,14 @@
 import { Pebble } from './Pebbles'
-import { PauseIcon, PlayIcon, PlusIcon, XIcon } from './Icons'
-import { TopBar, type ProfilePrefs } from './Avatar'
+import { ChevronRightIcon, PauseIcon, PlayIcon, PlusIcon, XIcon } from './Icons'
+import type { ProfilePrefs } from './Avatar'
 import { typeName, type Log } from './types'
 import { dayKey, greeting, longDay, timeStr } from './dates'
 import { haptic } from './motion'
 import { usePref } from './prefs'
 import { clockStr, timer, useTimer } from './timer'
 import { symptomLabel } from './symptoms'
+import { contextTags, useContextPrefs, type DayContext } from './context'
+import { Avatar } from './Avatar'
 
 interface Props {
   logs: Log[]
@@ -15,6 +17,8 @@ interface Props {
   onEdit: (l: Log) => void
   onLog: (minutes?: number) => void
   reminderNudge: boolean
+  todayContext?: DayContext
+  onContext: () => void
 }
 
 const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
@@ -25,7 +29,9 @@ export function detailLine(l: Log) {
   return bits.join(', ')
 }
 
-export function Home({ logs, profile, onProfile, onEdit, onLog, reminderNudge }: Props) {
+export function Home({ logs, profile, onProfile, onEdit, onLog, reminderNudge, todayContext, onContext }: Props) {
+  const cprefs = useContextPrefs()
+  const tags = contextTags(todayContext, cprefs)
   const today = dayKey(Date.now())
   const todays = logs.filter((l) => dayKey(l.at) === today).sort((a, b) => a.at - b.at)
   const [nudgeOff, setNudgeOff] = usePref('reminderNudgeOff', '')
@@ -49,13 +55,16 @@ export function Home({ logs, profile, onProfile, onEdit, onLog, reminderNudge }:
 
   return (
     <div className="screen">
-      <TopBar profile={profile} onProfile={onProfile}>
-        <p className="dateline">{longDay(Date.now())}</p>
-      </TopBar>
-      <h1 className="greet">
-        {greeting()}
-        {profile.name ? <>,<br />{profile.name}.</> : '.'}
-      </h1>
+      <p className="dateline">{longDay(Date.now())}</p>
+      <div className="hdr">
+        <h1 className="greet">
+          {greeting()}
+          {profile.name ? <>,<br />{profile.name}.</> : '.'}
+        </h1>
+        <button className="avatar-btn" onClick={onProfile} aria-label="Open your profile">
+          <Avatar type={profile.type} color={profile.color} size={44} />
+        </button>
+      </div>
       <p className="lede">Note what happened. Patterns come later.</p>
 
       <button className="cta" onClick={() => onLog()}>
@@ -85,6 +94,19 @@ export function Home({ logs, profile, onProfile, onEdit, onLog, reminderNudge }:
           </>
         )}
       </div>
+
+      <button className="ctx-card" onClick={onContext} aria-label={tags.length ? `A little context for today: ${tags.join(', ')}. Change` : 'Add a little context for today'}>
+        <span className="ctx-ic" aria-hidden="true"><LeafIcon /></span>
+        <span className="ctx-t">
+          <b>A little context</b>
+          {tags.length ? (
+            <span className="tags">{tags.map((t) => <span key={t}>{t}</span>)}</span>
+          ) : (
+            <small>Sleep, stress, food, water{cprefs.cycle ? ', period' : ''} and meds. Once a day.</small>
+          )}
+        </span>
+        <span className="chev" aria-hidden="true"><ChevronRightIcon /></span>
+      </button>
 
       {reminderNudge && !nudgeOff && (
         <div className="remind">
@@ -134,3 +156,10 @@ export function Home({ logs, profile, onProfile, onEdit, onLog, reminderNudge }:
     </div>
   )
 }
+
+const LeafIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z" />
+    <path d="M5 19 13 11" />
+  </svg>
+)

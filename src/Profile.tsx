@@ -11,7 +11,12 @@ import { haptic } from './motion'
 import { disableReminder, enableReminder, reminderIsOn, reminderState, sendTestReminder, syncReminder } from './reminder'
 import type { LockConfig } from './lock'
 import { SymptomSettings } from './SymptomSettings'
+import { ContextSettings } from './ContextSettings'
+import { setCycle, useContextPrefs } from './context'
+import { deleteAllData } from './backup'
+import { showToast } from './Toast'
 import { offered, useSymptomPrefs } from './symptoms'
+import { DeleteAll } from './DeleteAll'
 
 interface Props {
   profile: ProfilePrefs
@@ -20,6 +25,7 @@ interface Props {
   setTheme: (v: string) => void
   count: number
   days: number
+  contextDays: number
   since: number | null
   lock: LockConfig | null
   onLockChange: (cfg: LockConfig | null) => void
@@ -33,9 +39,14 @@ const clock = (hhmm: string) => {
   return new Date(2000, 0, 1, h, m).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 }
 
-export function Profile({ profile, setProfile, theme, setTheme, count, days, since, lock, onLockChange, onBack }: Props) {
+export function Profile({ profile, setProfile, theme, setTheme, count, days, contextDays, since, lock, onLockChange, onBack }: Props) {
+  const [ctxOpen, setCtxOpen] = useState(false)
+  const [confirmDel, setConfirmDel] = useState(false)
+  const cp = useContextPrefs()
+  const sprefs = useSymptomPrefs()
+  const own = cp.custom.length + sprefs.custom.length
   const [symOpen, setSymOpen] = useState(false)
-  const symCount = offered(useSymptomPrefs()).length
+  const symCount = offered(sprefs).length
   const file = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
   const [editing, setEditing] = useState(false)
@@ -117,6 +128,14 @@ export function Profile({ profile, setProfile, theme, setTheme, count, days, sin
           <span>Symptoms<small>{symCount} to choose from. Add your own or hide ones you don't need.</small></span>
           <span className="chev" aria-hidden="true"><ChevronRightIcon /></span>
         </button>
+        <button className="ctl" onClick={() => setCtxOpen(true)}>
+          <span>Daily context<small>Sleep, stress, water, food and meds. Add your own foods.</small></span>
+          <span className="chev" aria-hidden="true"><ChevronRightIcon /></span>
+        </button>
+        <button className="ctl" role="switch" aria-checked={cp.cycle} onClick={() => { haptic(); setCycle(!cp.cycle) }}>
+          <span>Cycle tracking<small>Mark period days in your daily context</small></span>
+          <span className="switch" aria-hidden="true" data-on={cp.cycle} />
+        </button>
       </div>
 
       {rState !== 'unconfigured' && (
@@ -182,6 +201,9 @@ export function Profile({ profile, setProfile, theme, setTheme, count, days, sin
 
       <h2 className="grp-title">Your data</h2>
       <div className="set-card">
+        <div className="ctl"><span>Logs</span><span className="val">{count}</span></div>
+        <div className="ctl"><span>Days with context</span><span className="val">{contextDays}</span></div>
+        <div className="ctl"><span>Your own symptoms and foods</span><span className="val">{own}</span></div>
         <button className="act" onClick={exportBackup}>
           <span className="ic"><UploadIcon /></span>
           <span>Back up my data<small>{count} log{count === 1 ? '' : 's'} saved as a file</small></span>
@@ -195,16 +217,13 @@ export function Profile({ profile, setProfile, theme, setTheme, count, days, sin
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
       </div>
       {msg && <p className="msg" role="status">{msg}</p>}
-
-      <h2 className="grp-title">Coming later</h2>
-      <div className="soon-card">
-        {['Report for my doctor', 'Food and symptom diary'].map((t) => (
-          <div key={t} className="soon-row" aria-disabled="true">
-            <span>{t}</span>
-            <span className="badge">Soon</span>
-          </div>
-        ))}
+      <div className="set-card danger-card">
+        <button className="ctl" onClick={() => setConfirmDel(true)}>
+          <span className="danger-t">Delete all data</span>
+          <span className="chev" aria-hidden="true"><ChevronRightIcon /></span>
+        </button>
       </div>
+      <p className="hint small-note">Everything stays on this phone. Back up before deleting if you might want it later.</p>
 
       <h2 className="grp-title">About</h2>
       <div className="info">
@@ -220,6 +239,19 @@ export function Profile({ profile, setProfile, theme, setTheme, count, days, sin
       <p className="version">Tide 1.0</p>
 
       {editing && <EditProfile profile={profile} onSave={setProfile} onClose={() => setEditing(false)} />}
+      {ctxOpen && <ContextSettings onClose={() => setCtxOpen(false)} />}
+      {confirmDel && (
+        <DeleteAll
+          count={count}
+          onBackup={exportBackup}
+          onCancel={() => setConfirmDel(false)}
+          onDelete={async () => {
+            await deleteAllData()
+            setConfirmDel(false)
+            showToast('All data deleted')
+          }}
+        />
+      )}
       {symOpen && <SymptomSettings onClose={() => setSymOpen(false)} />}
       {lockOpen && <AppLockSheet cfg={lock} onChange={onLockChange} onClose={() => setLockOpen(false)} />}
     </div>

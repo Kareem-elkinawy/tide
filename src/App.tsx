@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useLogs } from './db'
+import { useDays, useLogs } from './db'
+import { ContextSheet } from './ContextSheet'
+import { ReportSheet } from './ReportSheet'
 import { usePref } from './prefs'
 import { PebbleDefs } from './Pebbles'
 import { Home } from './Home'
@@ -42,6 +44,9 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('home')
   const [profileOpen, setProfileOpen] = useState(false)
   const [editor, setEditor] = useState<Editor>(null)
+  const [ctxDay, setCtxDay] = useState<string | null>(null)
+  const [reportOpen, setReportOpen] = useState(false)
+  const days = useDays()
 
   const [name, setName] = usePref('name', '')
   const [avatarType, setAvatarType] = usePref('avatarType', '4')
@@ -88,7 +93,7 @@ export default function App() {
 
   const daysLogged = useMemo(() => new Set((logs ?? []).map((l) => dayKey(l.at))).size, [logs])
 
-  const ready = logs !== null
+  const ready = logs !== null && days !== null
   const mainRef = useRef<HTMLElement>(null)
   const layerRef = useRef<HTMLDivElement>(null)
   const navRef = useRef<HTMLElement>(null)
@@ -308,6 +313,8 @@ export default function App() {
                   onProfile={openProfile}
                   onEdit={(l) => setEditor({ initial: l })}
                   onLog={(m) => setEditor({ presetMinutes: m })}
+                  todayContext={days.get(dayKey(Date.now()))}
+                  onContext={() => setCtxDay(dayKey(Date.now()))}
                   reminderNudge={reminderNudge}
                 />
               </div>
@@ -318,10 +325,12 @@ export default function App() {
                   onProfile={openProfile}
                   onEdit={(l) => setEditor({ initial: l })}
                   onAdd={(date) => setEditor({ defaultAt: defaultForDay(date) })}
+                  days={days}
+                  onContext={setCtxDay}
                 />
               </div>
               <div className="view" hidden={tab !== 'insights'}>
-                <Insights logs={logs} profile={profile} onProfile={openProfile} active={tab === 'insights' && !profileOpen} />
+                <Insights logs={logs} days={days} profile={profile} onProfile={openProfile} onReport={() => setReportOpen(true)} active={tab === 'insights' && !profileOpen} />
               </div>
             </main>
 
@@ -344,6 +353,7 @@ export default function App() {
                   setTheme={setTheme}
                   count={logs.length}
                   days={daysLogged}
+                  contextDays={days.size}
                   since={since}
                   lock={lock}
                   onLockChange={setLock}
@@ -362,6 +372,8 @@ export default function App() {
                 onClose={() => setEditor(null)}
               />
             )}
+            {reportOpen && <ReportSheet logs={logs} days={days} name={profile.name} onClose={() => setReportOpen(false)} />}
+            {ctxDay && <ContextSheet key={ctxDay} day={ctxDay} initial={days.get(ctxDay)} onClose={() => setCtxDay(null)} />}
             {!welcomed && <Welcome onClose={() => setWelcomed('1')} />}
             <Toaster />
           </>
