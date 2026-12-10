@@ -18,7 +18,6 @@ export function EditProfile({ profile, onSave, onClose }: Props) {
   return (
     <Sheet label="Edit profile" onClose={onClose} dirty={name.trim() !== profile.name || type !== profile.type || color !== profile.color}>
       <div className="sheet-body">
-        <h2>Edit profile</h2>
 
         <div className="field">
           <label htmlFor="pname">Your name</label>

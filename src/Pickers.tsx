@@ -24,7 +24,6 @@ export function SymptomSheet({ value, onSave, onClose }: P<string[]>) {
   return (
     <Sheet label="Symptoms" onClose={onClose} dirty={!same}>
       <div className="sheet-body">
-        <h2>Symptoms</h2>
         <p className="hint">Tick any you noticed. You can add your own in your profile.</p>
         <div className="sym-list">
           {all.map((s) => {
@@ -60,7 +59,6 @@ function OneOf<T extends string | number>({ title, hint, options, value, onSave,
   return (
     <Sheet label={title} onClose={onClose}>
       <div className="sheet-body">
-        <h2>{title}</h2>
         {hint && <p className="hint">{hint}</p>}
         <div className={'one-of' + (round ? ' round' : '')} role="radiogroup" aria-label={title}>
           {options.map((o) => (
@@ -156,7 +154,6 @@ export function TimeSheet({ value, onSave, onClose }: P<number | undefined>) {
   return (
     <Sheet label="Time taken" onClose={onClose} dirty={mins !== (value ?? 5)}>
       <div className="sheet-body">
-        <h2>Time taken</h2>
         <p className="big-num" aria-hidden="true">{mins} min</p>
         <div className="ruler-wrap">
         <div

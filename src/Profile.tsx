@@ -30,6 +30,7 @@ interface Props {
   lock: LockConfig | null
   onLockChange: (cfg: LockConfig | null) => void
   onBack: () => void
+  onGuide: () => void
 }
 
 const DEFAULT_TIME = '21:00'
@@ -39,7 +40,7 @@ const clock = (hhmm: string) => {
   return new Date(2000, 0, 1, h, m).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 }
 
-export function Profile({ profile, setProfile, theme, setTheme, count, days, contextDays, since, lock, onLockChange, onBack }: Props) {
+export function Profile({ profile, setProfile, theme, setTheme, count, days, contextDays, since, lock, onLockChange, onBack, onGuide }: Props) {
   const [ctxOpen, setCtxOpen] = useState(false)
   const [confirmDel, setConfirmDel] = useState(false)
   const cp = useContextPrefs()
@@ -226,6 +227,12 @@ export function Profile({ profile, setProfile, theme, setTheme, count, days, con
       <p className="hint small-note">Everything stays on this phone. Back up before deleting if you might want it later.</p>
 
       <h2 className="grp-title">About</h2>
+      <div className="set-card">
+        <button className="ctl" onClick={onGuide}>
+          <span>Show the guide again<small>The four welcome pages from the first time</small></span>
+          <span className="chev" aria-hidden="true"><ChevronRightIcon /></span>
+        </button>
+      </div>
       <div className="info">
         <span className="i" aria-hidden="true">i</span>
         <span><b>Your data stays on this phone.</b> Nothing is sent anywhere. Deleting the app or clearing Safari data erases your logs, so back up now and then.</span>

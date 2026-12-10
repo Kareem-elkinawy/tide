@@ -35,7 +35,6 @@ export function SymptomSettings({ onClose }: { onClose: () => void }) {
   return (
     <Sheet label="Symptoms" onClose={onClose}>
       <div className="sheet-body">
-        <h2>Symptoms</h2>
         <p className="hint">Turned-off symptoms stay on logs that already have them.</p>
         <form className="add-row" onSubmit={(e) => { e.preventDefault(); add() }}>
           <label className="sr" htmlFor="new-sym">New symptom</label>

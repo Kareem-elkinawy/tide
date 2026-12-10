@@ -64,7 +64,6 @@ export function ReportSheet({ logs, days, name, onClose }: { logs: Log[]; days: 
     <>
       <Sheet label="Doctor report" onClose={onClose}>
         <div className="sheet-body">
-          <h2>Doctor report</h2>
           <Seg className="wide" label="Report range" value={range} onChange={setRange} options={[['30', '30 days'], ['90', '90 days'], ['custom', 'Custom']]} />
           {range === 'custom' && (
             <div className="pills">

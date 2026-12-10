@@ -23,7 +23,6 @@ export function ContextSettings({ onClose }: { onClose: () => void }) {
   return (
     <Sheet label="Daily context" onClose={onClose}>
       <div className="sheet-body">
-        <h2>Daily context</h2>
         <p className="hint">Turn off anything you don't want to track. Days you already filled in keep their answers.</p>
         <h3 className="grp-title">Rows</h3>
         <div className="set-card">

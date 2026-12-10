@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { db } from './db'
 import { Sheet } from './Sheet'
 import { TypesGuide } from './TypesGuide'
-import { Pebble, TypeScale } from './Pebbles'
+import { Pebble, TypeTag } from './Pebbles'
 import { showToast } from './Toast'
 import { CheckIcon, PlusCircleIcon, WarnIcon } from './Icons'
 import { COLORS, TYPES, VOLUMES, needsCare, type Log } from './types'
@@ -61,8 +61,8 @@ function TypeHero({ type, onGuide }: { type: number | null; onGuide: () => void 
   return (
     <div className="hero" aria-live="polite">
       {t ? <Pebble n={t.n} size={96} /> : <span className="hero-empty" aria-hidden="true" />}
-      {t && <TypeScale n={t.n} />}
       <h3>{t ? `Type ${t.n}` : 'Pick the closest pebble'}</h3>
+      {t && <TypeTag n={t.n} />}
       <p>{t ? t.desc : 'Harder ones are on the left, looser ones on the right.'}</p>
       <button className="link" onClick={onGuide}>What do the 7 types mean?</button>
     </div>
@@ -169,9 +169,8 @@ export function LogSheet({ initial, defaultAt, presetType, presetMinutes, onClos
     const dirty = type !== (presetType ?? null) || at !== firstAt.current || minutes !== undefined
     return (
       <>
-        <Sheet label="New log" onClose={onClose} dirty={dirty}>
+        <Sheet label="New log" title="How was it?" onClose={onClose} dirty={dirty}>
           <div className="sheet-body">
-            <h2>How was it?</h2>
             <div className="pills">
               <When at={at} setAt={setAt} onFuture={setFuture} />
               {minutes && <span className="pill-in static">{minutes} min</span>}
@@ -204,8 +203,10 @@ export function LogSheet({ initial, defaultAt, presetType, presetMinutes, onClos
 
   return (
     <>
-      <Sheet label="Log details" onClose={close}>
-        <div className="sheet-body">
+      <Sheet
+        label="Log details"
+        onClose={close}
+        title={
           <div className="ent-head">
             <button className="ent-peb" onClick={() => setPicker('type')} aria-label={`Type ${log.type}. Change type`}>
               <Pebble n={log.type} size={42} />
@@ -215,6 +216,9 @@ export function LogSheet({ initial, defaultAt, presetType, presetMinutes, onClos
               <p className="muted">{TYPES[log.type - 1].name}</p>
             </div>
           </div>
+        }
+      >
+        <div className="sheet-body">
           <div className="pills">
             <When at={log.at} setAt={(v) => void update({ at: v })} onFuture={setFuture} />
           </div>
@@ -255,7 +259,6 @@ function TypeSheet({ value, onSave, onClose, onGuide }: { value: number; onSave:
   return (
     <Sheet label="Type" onClose={onClose} dirty={type !== value}>
       <div className="sheet-body">
-        <h2>Type</h2>
         <TypeHero type={type} onGuide={onGuide} />
         <TypeStrip type={type} onPick={setType} />
       </div>

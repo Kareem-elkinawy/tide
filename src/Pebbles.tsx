@@ -64,13 +64,10 @@ export function Pebble({ n, size = 48 }: { n: number; size?: number }) {
   )
 }
 
-/** Seven small dots with this type's dot filled: where it sits from hard (1) to watery (7). */
-export function TypeScale({ n }: { n: number }) {
-  return (
-    <span className="tscale" aria-hidden="true">
-      {[1, 2, 3, 4, 5, 6, 7].map((i) => (
-        <i key={i} className={i === n ? 'on' : ''} />
-      ))}
-    </span>
-  )
+/** Where a type sits on the scale, in calm words: 1 to 2 hard, 3 to 5 the usual range, 6 to 7 loose. */
+export const typeRange = (n: number) => (n <= 2 ? { key: 'hard', label: 'On the hard side' } : n <= 5 ? { key: 'ok', label: 'Usual range' } : { key: 'loose', label: 'On the loose side' })
+
+export function TypeTag({ n }: { n: number }) {
+  const r = typeRange(n)
+  return <span className={`ttag ${r.key}`}>{r.label}</span>
 }

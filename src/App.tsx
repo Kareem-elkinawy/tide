@@ -9,7 +9,7 @@ import { History } from './History'
 import { Insights } from './Insights'
 import { Profile } from './Profile'
 import { LogSheet } from './LogSheet'
-import { Welcome } from './Welcome'
+import { Onboarding } from './Onboarding'
 import { Toaster } from './Toast'
 import { LockScreen } from './LockScreen'
 import { JournalIcon, PatternsIcon, SunriseIcon } from './Icons'
@@ -53,6 +53,7 @@ export default function App() {
   const [avatarColor, setAvatarColor] = usePref('avatarColor', '#2F4A62')
   const [theme, setTheme] = usePref('theme', 'system')
   const [welcomed, setWelcomed] = usePref('welcomed', '')
+  const [guideAgain, setGuideAgain] = useState(false)
 
   const [lock, setLock] = useState<LockConfig | null>(getLock)
   const [locked, setLocked] = useState(() => getLock() !== null)
@@ -358,6 +359,7 @@ export default function App() {
                   lock={lock}
                   onLockChange={setLock}
                   onBack={closeProfile}
+                  onGuide={() => setGuideAgain(true)}
                 />
               </div>
             )}
@@ -374,7 +376,7 @@ export default function App() {
             )}
             {reportOpen && <ReportSheet logs={logs} days={days} name={profile.name} onClose={() => setReportOpen(false)} />}
             {ctxDay && <ContextSheet key={ctxDay} day={ctxDay} initial={days.get(ctxDay)} onClose={() => setCtxDay(null)} />}
-            {!welcomed && <Welcome onClose={() => setWelcomed('1')} />}
+            {(!welcomed || guideAgain) && <Onboarding name={name} setName={setName} onDone={() => { setWelcomed('1'); setGuideAgain(false) }} />}
             <Toaster />
           </>
         )}

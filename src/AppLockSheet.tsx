@@ -88,7 +88,6 @@ export function AppLockSheet({ cfg, onChange, onClose }: Props) {
   return (
     <Sheet label="App lock" onClose={onClose}>
       <div className="sheet-body">
-        <h2>App lock</h2>
         {!cfg ? (
           <>
             <p className="hint" style={{ marginTop: 8 }}>

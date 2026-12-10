@@ -112,8 +112,6 @@ main { flex: 1; overflow-y: auto; padding-bottom: calc(var(--tabs-h) + var(--bar
 /* Sheets */
 .dim { position: fixed; inset: 0; background: rgba(16, 28, 32, .5); display: flex; align-items: flex-end; justify-content: center; z-index: 20; animation: fade .2s ease; }
 .sheet { width: 100%; max-width: 520px; max-height: 90dvh; display: flex; flex-direction: column; background: var(--paper); border-radius: 30px 30px 0 0; padding: 0 20px 0; }
-.grabarea { flex: none; position: relative; display: flex; justify-content: center; align-items: center; padding: 10px 0 14px; margin: 0 -20px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
-.grabarea:active { cursor: grabbing; }
 .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); }
 .close { position: absolute; right: 12px; top: 22px; width: 44px; height: 44px; display: grid; place-items: center; }
 .close span { width: 30px; height: 30px; border-radius: 50%; background: var(--tile); color: var(--ink2); display: grid; place-items: center; font-size: 14px; }
@@ -215,8 +213,6 @@ input[type='range'] { width: 100%; accent-color: var(--ink); height: 28px; }
 @keyframes drop { from { transform: translateY(40%); opacity: 0; } }
 
 /* Welcome */
-.welcome { margin: 18px 0 8px; padding: 0; list-style: none; display: grid; gap: 12px; font-size: 16px; line-height: 1.45; }
-.welcome li { padding: 14px 16px; border-radius: 18px; background: var(--bg); border: 1px solid var(--line); }
 
 /* Date and time */
 .when { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; margin-top: 12px; }
@@ -776,16 +772,19 @@ main { padding-bottom: calc(var(--tabs-h) + var(--bar-bottom) + var(--sec)); }
 .rd-foot { margin-top: 20px; padding-top: 10px; border-top: 1px solid #D5DBDF; font-size: 10.5px; color: #56616B; }
 
 
-/* ---- Sheet top bar: the title (or the log's type) stays put at the top while the rest scrolls under it.
-   The X sits on this bar, so nothing passes under it. A hairline shows once the content is scrolled. ---- */
-.grabarea { z-index: 3; }
-.sheet-body > h2:first-child, .sheet-body > .ent-head:first-child {
-  position: sticky; top: -6px; z-index: 2; background: var(--paper);
-  margin-left: calc(-1 * var(--m)); margin-right: calc(-1 * var(--m));
-  padding: 0 calc(var(--m) + 48px) 10px var(--m);
-  transition: box-shadow .15s;
-}
-.sheet-body.scrolled > h2:first-child, .sheet-body.scrolled > .ent-head:first-child { box-shadow: 0 1px 0 var(--line); }
+/* ---- Sheet header: handle, title and X in one block that never scrolls. The content scrolls only below it,
+   and a line appears under the header once it has scrolled. ---- */
+.sheet-head { flex: none; position: relative; z-index: 2; background: var(--paper); margin: 0 calc(-1 * var(--m)); padding: 8px var(--m) 12px;
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition: box-shadow .15s; border-radius: 30px 30px 0 0; }
+.sheet-head:active { cursor: grabbing; }
+.sheet-head.scrolled { box-shadow: 0 1px 0 var(--line); }
+.sheet-head .grab { margin: 0 auto 8px; }
+.sheet-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.sheet-title-main { min-width: 0; }
+.sheet-title h2 { margin: 0; line-height: 1.15; }
+.sheet-title .close { position: static; flex: none; margin-right: -7px; }
+.sheet-head .ent-head { padding-top: 0; }
+.sheet-body { margin-top: 0; padding-top: 12px; }
 
 /* ---- Type icon colours: dark and dry for type 1, lighter towards type 7. Dark mode uses lighter browns
    so each one still stands out on the dark tile. Inside the profile picture they are drawn pale. ---- */
@@ -795,8 +794,47 @@ main { padding-bottom: calc(var(--tabs-h) + var(--bar-bottom) + var(--sec)); }
   :root:not([data-theme='light']) { --t1: #A08670; --t2: #A98E77; --t3: #B3967C; --t4: #BEA081; --t5: #C9AA87; --t6: #D3B690; --t7: #DDC4A0; --tcrack: #4A3A2C; }
 }
 .avatar { --t1: #EFE9E1; --t2: #EFE9E1; --t3: #EFE9E1; --t4: #EFE9E1; --t5: #EFE9E1; --t6: #EFE9E1; --t7: #EFE9E1; --tcrack: rgba(0, 0, 0, .3); }
-.tscale { display: flex; gap: 4px; margin-top: 6px; }
-.tscale i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
-.tscale i.on { background: var(--acc); }
-.hero .tscale { justify-content: center; margin: 2px 0 4px; }
-.guide .tscale { margin-top: 5px; }
+/* Type labels: words first, colour only as a quiet hint. */
+.ttag { display: inline-block; align-self: flex-start; width: fit-content; font-size: 13px; font-weight: 600; line-height: 1.3; border-radius: 8px; padding: 2px 8px; margin-top: 6px; }
+.ttag.hard, .ttag.loose { background: #F1E6D8; color: #73491E; }
+.ttag.ok { background: #E1ECE3; color: #2D5739; }
+:root[data-theme='dark'] .ttag.hard, :root[data-theme='dark'] .ttag.loose { background: #3A3026; color: #E9CFAE; }
+:root[data-theme='dark'] .ttag.ok { background: #26342B; color: #BFDCC6; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .ttag.hard, :root:not([data-theme='light']) .ttag.loose { background: #3A3026; color: #E9CFAE; }
+  :root:not([data-theme='light']) .ttag.ok { background: #26342B; color: #BFDCC6; }
+}
+.hero .ttag { align-self: center; margin: 4px 0 2px; }
+.guide .ttag { display: block; }
+
+/* ---- First-time guide: four full-screen pages, swiped sideways. ---- */
+.ob { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column;
+  padding-top: env(safe-area-inset-top); padding-bottom: max(env(safe-area-inset-bottom), 16px); }
+.ob-skip { position: absolute; top: calc(env(safe-area-inset-top) + 6px); right: calc(var(--m) - 10px); min-height: 44px; padding: 0 10px; color: var(--ink2); font-size: 16px; z-index: 2; }
+.ob-track { flex: 1; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.ob-track::-webkit-scrollbar { display: none; }
+.ob-page { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; box-sizing: border-box; padding: 68px var(--m) 0; display: flex; flex-direction: column; overflow-y: auto; }
+.ob-art { min-height: 230px; display: grid; place-items: center; margin-bottom: 18px; }
+.ob-page h1 { font-family: var(--serif); font-weight: 500; font-size: 32px; line-height: 1.15; margin: 0 0 10px; outline: none; }
+.ob-page p { color: var(--ink2); font-size: 17px; line-height: 1.5; margin: 0; }
+.ob-waves { border-radius: 24px; }
+.ob-lock { color: var(--acc); }
+.ob-name { display: block; margin-top: 22px; }
+.ob-name span { display: block; font-weight: 600; font-size: 16px; margin-bottom: 8px; }
+.ob-name input { width: 100%; box-sizing: border-box; height: 52px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 0 14px; font-size: 17px; }
+.ob-types { width: 100%; }
+.ob-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.ob-strip span { aspect-ratio: 1; border-radius: 12px; background: var(--tile); display: grid; place-items: center; }
+.ob-band { display: grid; grid-template-columns: 2fr 3fr 2fr; gap: 5px; margin-top: 8px; font-size: 13px; color: var(--ink2); text-align: center; }
+.ob-band span { border-top: 2px solid var(--line); padding-top: 5px; }
+.ob-tabs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; width: 100%; }
+.ob-tabs li { display: flex; gap: 12px; align-items: center; background: var(--paper); border-radius: 18px; padding: 12px 14px; font-size: 15px; color: var(--ink2); line-height: 1.35; }
+.ob-tabs b { display: block; color: var(--ink); font-size: 16px; }
+.ob-tabs .ic { width: 40px; height: 40px; border-radius: 12px; background: var(--tile); color: var(--acc); display: grid; place-items: center; flex: none; }
+.ob-tabs .ic svg { width: 22px; height: 22px; }
+.ob-share { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--tile); color: var(--acc); vertical-align: -6px; }
+.ob-foot { flex: none; padding: 12px var(--m) 0; }
+.ob-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 16px; }
+.ob-dots i { width: 7px; height: 7px; border-radius: 4px; background: var(--line); transition: width .2s; }
+.ob-dots i.on { width: 20px; background: var(--acc); }
+.ob-foot .save { width: 100%; }

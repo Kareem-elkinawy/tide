@@ -19,14 +19,17 @@ function scrollParent(target: EventTarget | null, stop: HTMLElement) {
 
 interface Props {
   label: string
+  /** The title shown in the fixed header. A string becomes a heading; defaults to the label. */
+  title?: ReactNode
   onClose: () => void
   /** When true, closing asks first, because she has changed something that would be lost. */
   dirty?: boolean
   children: ReactNode
 }
 
-export function Sheet({ label, onClose, dirty = false, children }: Props) {
+export function Sheet({ label, title, onClose, dirty = false, children }: Props) {
   const sheet = useRef<HTMLDivElement>(null)
+  const head = useRef<HTMLDivElement>(null)
   const dim = useRef<HTMLDivElement>(null)
   const closing = useRef(false)
   const mouse = useRef({ active: false, startY: 0, dy: 0, t0: 0 })
@@ -228,13 +231,13 @@ export function Sheet({ label, onClose, dirty = false, children }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // A hairline under the sheet's title once its content is scrolled.
+  // A line under the header once the content below it is scrolled.
   useEffect(() => {
     const el = sheet.current
     if (!el) return
     const onScroll = (e: Event) => {
       const t = e.target as HTMLElement
-      if (t.classList?.contains('sheet-body')) t.classList.toggle('scrolled', t.scrollTop > 2)
+      if (t.classList?.contains('sheet-body')) head.current?.classList.toggle('scrolled', t.scrollTop > 2)
     }
     el.addEventListener('scroll', onScroll, true)
     return () => el.removeEventListener('scroll', onScroll, true)
@@ -265,11 +268,15 @@ export function Sheet({ label, onClose, dirty = false, children }: Props) {
   return (
     <div className="dim" ref={dim} onClick={requestClose} onKeyDown={trapTab}>
       <div className="sheet" ref={sheet} role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}>
-        <div className="grabarea" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+        {/* The handle, title and X: one solid block that never scrolls. Only what is below it scrolls. */}
+        <div className="sheet-head" ref={head} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
           <div className="grab" />
-          <button className="close" aria-label="Close" onClick={requestClose}>
-            <span aria-hidden="true"><XIcon /></span>
-          </button>
+          <div className="sheet-title">
+            <div className="sheet-title-main">{typeof (title ?? label) === 'string' ? <h2>{title ?? label}</h2> : title}</div>
+            <button className="close" aria-label="Close" onClick={requestClose}>
+              <span aria-hidden="true"><XIcon /></span>
+            </button>
+          </div>
         </div>
         {children}
       </div>

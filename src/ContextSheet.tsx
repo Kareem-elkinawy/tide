@@ -55,7 +55,6 @@ export function ContextSheet({ day, initial, onClose }: { day: string; initial?:
   return (
     <Sheet label="A little context" onClose={onClose} dirty={dirty}>
       <div className="sheet-body">
-        <h2>A little context</h2>
         <p className="hint">{longDay(new Date(y, m - 1, d))}. Skip anything you like.</p>
 
         {on('sleep') && <Choice label="Sleep last night" options={SLEEP} value={c.sleep} onChange={(v) => set({ sleep: v })} />}
