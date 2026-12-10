@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide: Part 2</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,system-ui,'Segoe UI',sans-serif;background:#ECEAE4;color:#20302A;padding:32px 14px 70px;display:flex;flex-direction:column;align-items:center;gap:30px}
+.page-h{font-family:ui-serif,'Iowan Old Style','New York',Georgia,serif;font-weight:500;font-size:30px;text-align:center}
+.sub{color:#4E5B54;max-width:680px;text-align:center;font-size:15px;line-height:1.5;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:24px;justify-content:center}
+.cell{width:353px}
+.tag{font-size:13px;font-weight:600;color:#4E5B54;margin:0 4px 7px}
+.note{font-size:13.5px;color:#4E5B54;margin:9px 4px 0;line-height:1.45}
+.sec-h{font-family:ui-serif,'Iowan Old Style',Georgia,serif;font-weight:500;font-size:22px}
+
+/* themes */
+.moss{--bg:#F6F2EA;--card:#FFFDF8;--line:#E3DED2;--ink:#20302A;--ink2:#5E6B63;--acc:#2E4A40;--on:#F6F2EA;--soft:#E6E9DE;--tab:rgba(255,253,248,.86);--care:#8E3B2F;--careBg:#F4E4DE}
+.mossdark{--bg:#111815;--card:#18211D;--line:#27342E;--ink:#E7ECE6;--ink2:#A3B0A8;--acc:#A9C4B3;--on:#12201A;--soft:#1F2A25;--tab:rgba(24,33,29,.86);--care:#F0B4A6;--careBg:#3A2622}
+.stonedark{--bg:#11161B;--card:#182028;--line:#28333D;--ink:#E6EBEF;--ink2:#A6B1BB;--acc:#9DB8D0;--on:#0F1A24;--soft:#1F2933;--tab:rgba(24,32,40,.86);--care:#F0B4A6;--careBg:#3A2622}
+.stone{--bg:#F3F4F2;--card:#FFFFFF;--line:#DEE2E0;--ink:#1E2A33;--ink2:#5B6670;--acc:#2F4A62;--on:#F3F4F2;--soft:#E4E9EC;--tab:rgba(255,255,255,.86);--care:#8E3B2F;--careBg:#F4E4DE}
+
+.phone{width:353px;height:760px;border-radius:38px;overflow:hidden;position:relative;background:var(--bg);color:var(--ink);box-shadow:0 18px 44px rgba(32,48,42,.16),0 0 0 1px rgba(0,0,0,.06)}
+.scr{position:absolute;inset:0;padding:50px 20px 0;overflow:hidden}
+.serif{font-family:ui-serif,'Iowan Old Style','New York',Georgia,serif;font-weight:500;letter-spacing:-.01em;font-variant-numeric:lining-nums}
+.muted{color:var(--ink2)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.date{font-size:14px;color:var(--ink2)}
+.av{width:38px;height:38px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.av svg{width:26px;height:26px}
+h1.big{font-size:34px;line-height:1.08;margin-top:14px}
+.lede{font-size:16px;color:var(--ink2);margin-top:6px}
+.cta{margin-top:22px;height:54px;border-radius:27px;background:var(--acc);color:var(--on);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:17px}
+.cta svg,.btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.timer{margin-top:12px;display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;border-radius:22px;background:var(--soft)}
+.timer .play{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.timer .play svg{width:18px;height:18px;fill:var(--acc)}
+.timer b{display:block;font-size:26px;line-height:1}
+.timer span{font-size:14.5px;color:var(--ink2);font-weight:500}
+.timer .stop{margin-left:auto;height:40px;padding:0 16px;border-radius:20px;background:var(--acc);color:var(--on);font-weight:600;font-size:14.5px;display:grid;place-items:center}
+.card{margin-top:14px;padding:16px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.card-h{display:flex;justify-content:space-between;align-items:baseline}
+.card-h b{font-size:16px;font-weight:600}
+.card-h span{font-size:13.5px;color:var(--ink2)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);margin-top:12px;text-align:center;font-size:12.5px;color:var(--ink2)}
+.week i{display:block;width:22px;height:22px;border-radius:50%;margin:6px auto;border:1.5px solid var(--line)}
+.week i.on{background:var(--acc);border-color:var(--acc)}
+.week i.today{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink2)}
+.foot{font-size:13px;color:var(--ink2);margin-top:8px}
+.list-h{margin-top:22px;font-size:22px}
+.entry{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.entry:last-child{border-bottom:0}
+.entry .pb{width:42px;height:42px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
+.entry .pb svg{width:30px;height:30px}
+.entry b{font-weight:600;font-size:15.5px;display:block}
+.entry small{font-size:13.5px;color:var(--ink2)}
+.entry .tm{margin-left:auto;font-size:14px;color:var(--ink2)}
+.tabs{position:absolute;left:16px;right:16px;bottom:16px;height:62px;display:flex;padding:6px;border-radius:31px;background:var(--tab);border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:0 8px 22px rgba(0,0,0,.08);z-index:3}
+.tabs div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;color:var(--ink2);border-radius:25px;font-weight:500}
+.tabs .on{background:var(--soft);color:var(--ink);font-weight:600}
+.tabs svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fadebot::after{content:'';position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,var(--bg) 70%);z-index:2}
+
+/* sheets */
+.dim{position:absolute;inset:0;background:rgba(10,18,14,.42);z-index:4}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:52px;background:var(--card);border-radius:30px 30px 0 0;z-index:5;padding:10px 20px 20px;display:flex;flex-direction:column}
+.sheet.short{top:auto}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sh-top{display:flex;justify-content:space-between;align-items:center}
+.pill{height:40px;padding:0 16px;border-radius:20px;background:var(--soft);display:inline-flex;align-items:center;font-size:15px;font-weight:500}
+.pill.x{width:40px;padding:0;justify-content:center}
+.pill.x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+h2.t{font-size:28px;margin-top:14px}
+.when{display:flex;gap:8px;margin-top:10px}
+.hero{margin-top:18px;border-radius:24px;background:var(--soft);padding:20px 16px 16px;text-align:center}
+.hero svg.big{width:150px;height:110px}
+.hero .nm{font-size:22px;margin-top:6px}
+.hero .ds{font-size:14.5px;color:var(--ink2);margin-top:3px}
+.hero .lnk{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px}
+.strip span{aspect-ratio:1;border-radius:14px;display:grid;place-items:center;border:1.5px solid transparent}
+.strip span.sel{border-color:var(--acc);background:var(--card)}
+.strip svg{width:30px;height:30px}
+.strip-l{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-top:6px;padding:0 4px}
+.btn{height:54px;border-radius:27px;background:var(--acc);color:var(--on);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:17px;margin-top:auto}
+.helper{font-size:13px;color:var(--ink2);text-align:center;margin:10px 0 10px}
+.ent-h{display:flex;gap:14px;align-items:center;margin-top:16px}
+.ent-h .pb{width:58px;height:58px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.ent-h .pb svg{width:42px;height:42px}
+.ent-h small{font-size:14px;color:var(--ink2)}
+.ent-h div b{display:block;font-size:26px}
+.saved{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--acc);margin-top:16px}
+.saved svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{height:44px;padding:0 16px 0 12px;border-radius:22px;border:1.5px solid var(--line);display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500}
+.chip svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.chip.set{background:var(--soft);border-color:transparent}
+.chip.set em{font-style:normal;color:var(--ink2);font-weight:400}
+.notebox{margin-top:16px;border-radius:18px;border:1.5px solid var(--line);padding:12px 14px;min-height:80px;color:var(--ink2);font-size:15px}
+.sym{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.sym div{display:flex;gap:12px;align-items:center;padding:12px 12px 12px 14px;border-radius:18px;background:var(--bg)}
+.sym div.on{background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.sym p{flex:1;font-size:14px;color:var(--ink2);line-height:1.35}
+.sym p b{display:block;color:var(--ink);font-size:15.5px;font-weight:600;margin-bottom:1px}
+.sym i{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center}
+.sym .on i{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.sym i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.sym .add{background:transparent;border:1.5px dashed var(--line);justify-content:center;font-weight:600;font-size:15px;color:var(--ink)}
+.care{margin-top:8px;padding:10px 12px;border-radius:14px;background:var(--careBg);color:var(--care);font-size:13.5px;line-height:1.4}
+.ruler{margin-top:22px;text-align:center}
+.ruler b{font-size:40px}
+.ticks{display:flex;justify-content:center;gap:16px;margin-top:14px;align-items:flex-end;height:44px}
+.ticks i{width:3px;height:22px;border-radius:2px;background:var(--line)}
+.ticks i.mid{height:34px;background:var(--ink2)}
+.ticks i.sel{height:44px;width:4px;background:var(--acc)}
+.quick{display:flex;gap:6px;justify-content:center;margin-top:18px}
+.quick span{height:40px;padding:0 12px;white-space:nowrap;border-radius:20px;background:var(--soft);display:grid;place-items:center;font-size:14.5px;font-weight:500}
+.quick span.on{background:var(--acc);color:var(--on)}
+/* journal */
+.cal{margin-top:16px;padding:14px 12px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.cal-top{display:flex;justify-content:space-between;align-items:center;padding:0 6px}
+.cal-top b{font-size:16px;font-weight:600}
+.cal-top svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.grid7{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin-top:10px;row-gap:4px}
+.grid7 .wd{font-size:12px;color:var(--ink2);padding-bottom:4px}
+.grid7 .d{height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14.5px;border-radius:14px;margin:0 2px;position:relative}
+.grid7 .d.has{background:var(--soft);font-weight:600}
+.grid7 .d.has::after{content:'';width:5px;height:5px;border-radius:50%;background:var(--acc);margin-top:2px}
+.grid7 .d.sel{background:var(--acc);color:var(--on)}
+.grid7 .d.sel::after{background:var(--on)}
+.grid7 .d.fut{color:var(--ink2);opacity:.55}
+.dayh{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px}
+.dayh b{font-size:19px}
+.dayh span{font-size:13.5px;color:var(--ink2)}
+.mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.mini span{font-size:12.5px;padding:3px 9px;border-radius:10px;background:var(--soft);color:var(--ink)}
+.sw{display:flex;gap:12px;margin-top:16px}
+.sw i{display:block;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
+.hdr h1{font-size:32px;line-height:1.08}
+.hdr .av{width:44px;height:44px;flex:none}
+.ctx{margin-top:14px;padding:14px 16px;border-radius:22px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.ctx .leaf{width:40px;height:40px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
+.ctx .leaf svg{width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ctx b{display:block;font-size:16px;font-weight:600}
+.ctx small{display:block;font-size:13.5px;color:var(--ink2);margin-top:1px;line-height:1.35}
+.ctx .chev{margin-left:auto;width:18px;height:18px;fill:none;stroke:var(--ink2);stroke-width:2;stroke-linecap:round;flex:none}
+.tagrow{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tagrow span{font-size:12.5px;padding:3px 9px;border-radius:10px;background:var(--soft)}
+.grp{margin-top:16px}
+.grp .gl{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:15px;margin-bottom:8px}
+.grp .gl small{font-weight:400;color:var(--ink2);font-size:13.5px}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:16px;background:var(--soft)}
+.seg3 span{min-height:40px;border-radius:12px;display:grid;place-items:center;font-size:15px;font-weight:500}
+.seg3 span.on{background:var(--acc);color:var(--on);font-weight:600}
+.ch{display:flex;flex-wrap:wrap;gap:8px}
+.ch span{min-height:40px;padding:0 14px;border-radius:20px;background:var(--soft);display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:500}
+.ch span.on{background:var(--acc);color:var(--on);font-weight:600}
+.ch span svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ch span.add{background:transparent;border:1.5px dashed var(--line)}
+.rowsw{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 4px}
+.sw{width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff}
+.sw.on{background:var(--acc)}.sw.on::after{left:23px}
+.mtext{min-height:44px;border-radius:14px;border:1.5px solid var(--line);padding:11px 14px;color:var(--ink2);font-size:15px;margin-top:6px}
+.segw{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:3px;border-radius:16px;background:var(--soft);margin-top:14px}
+.segw span{min-height:38px;border-radius:13px;display:grid;place-items:center;font-size:14px;font-weight:500}
+.segw span.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:600}
+.mossdark .segw span.on,.stonedark .segw span.on{background:var(--acc);color:var(--on)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tiles div{padding:14px;border-radius:20px;background:var(--soft)}
+.tiles b{display:block;font-family:ui-serif,'Iowan Old Style',Georgia,serif;font-weight:500;font-size:30px;line-height:1}
+.tiles span{font-size:13.5px;color:var(--ink2)}
+.ch-card{margin-top:12px;padding:14px 16px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.ch-card h4{font-size:15.5px;font-weight:600}
+.ch-card .note2{font-size:13px;color:var(--ink2);margin-top:8px;line-height:1.4}
+.bars{display:grid;grid-template-columns:repeat(30,1fr);align-items:end;gap:4px;height:84px;margin-top:12px;border-bottom:1px solid var(--line);padding-bottom:1px}
+.bars i{display:block;flex:1;border-radius:5px 5px 2px 2px;background:var(--acc);min-height:3px}
+.bars i.z{background:var(--line);height:3px}
+.ax{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2);margin-top:5px}
+.hb{display:grid;grid-template-columns:76px 1fr 40px;align-items:center;gap:8px;font-size:14px;margin-top:9px}
+.hb i{display:block;height:10px;border-radius:5px;background:var(--acc)}
+.hb em{font-style:normal;color:var(--ink2);text-align:right;font-size:13px}
+.obs{margin-top:10px;display:flex;gap:10px;font-size:14.5px;line-height:1.4}
+.obs svg{width:18px;height:18px;flex:none;margin-top:2px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round}
+.linkcard{margin-top:12px;padding:14px 16px;border-radius:22px;background:var(--soft);display:flex;align-items:center;gap:12px}
+.linkcard svg.doc{width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linejoin:round;flex:none}
+.linkcard b{display:block;font-size:15.5px;font-weight:600}.linkcard small{font-size:13.5px;color:var(--ink2)}
+.linkcard .chev{margin-left:auto;width:18px;height:18px;fill:none;stroke:var(--ink2);stroke-width:2;stroke-linecap:round;flex:none}
+.paper{margin-top:14px;border-radius:14px;background:#fff;color:#1E2A33;padding:14px 14px 10px;box-shadow:0 4px 16px rgba(0,0,0,.12);font-size:10.5px;line-height:1.4}
+.paper h5{font-family:ui-serif,Georgia,serif;font-size:15px;font-weight:500}
+.paper .pm{color:#56616B;font-size:9.5px}
+.paper .pg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+.paper .pg div{background:#EEF1F3;border-radius:8px;padding:6px}
+.paper .pg b{display:block;font-size:14px;font-family:ui-serif,Georgia,serif;font-weight:500}
+.paper .ps{margin-top:8px;font-weight:600;font-size:10px}
+.paper .flag{color:#8A2F25;font-weight:600}
+.paper table{width:100%;border-collapse:collapse;margin-top:4px;font-size:9.5px}
+.paper td{border-top:1px solid #E3E7EA;padding:3px 2px}
+.btn2{display:flex;gap:8px;margin-top:auto}
+.btn2 .btn{flex:1;margin-top:0;font-size:16px}
+.btn.ghostb{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.set{margin-top:6px;border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.set div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:0 14px;border-bottom:1px solid var(--line);font-size:15.5px}
+.set div:last-child{border-bottom:0}
+.set small{display:block;font-size:13px;color:var(--ink2)}
+.set em{font-style:normal;color:var(--ink2);font-size:15px}
+.set .red{color:var(--care);font-weight:600}
+.glt{font-size:13.5px;font-weight:600;color:var(--ink2);margin:18px 4px 6px}
+.dlg{position:absolute;left:22px;right:22px;top:230px;z-index:6;background:var(--card);border-radius:24px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.dlg h4{font-family:ui-serif,Georgia,serif;font-weight:500;font-size:22px}
+.dlg p{font-size:14.5px;color:var(--ink2);margin-top:8px;line-height:1.45}
+.dlg .btn{margin-top:12px;height:50px}
+.dlg .btn.red{background:var(--care);color:#fff}
+.mossdark .dlg .btn.red,.stonedark .dlg .btn.red{color:#2a1210}
+.cell-p{box-shadow:inset 0 -3px 0 #C27A84}
+.legend2{display:flex;gap:14px;margin-top:10px;font-size:12.5px;color:var(--ink2)}
+.legend2 i{display:inline-block;width:14px;height:4px;border-radius:2px;background:#C27A84;vertical-align:middle;margin-right:5px}
+.legend2 b{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);vertical-align:middle;margin-right:5px}
+.set .chev{width:18px;height:18px;fill:none;stroke:var(--ink2);stroke-width:2;stroke-linecap:round;flex:none}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <symbol id="t1" viewBox="0 0 64 64"><g fill="#8A7A68"><circle cx="18" cy="42" r="8"/><circle cx="34" cy="28" r="8"/><circle cx="46" cy="44" r="8"/><circle cx="31" cy="46" r="6"/></g></symbol>
+ <symbol id="t2" viewBox="0 0 64 64"><path fill="#927F6B" d="M8 38C6 28 18 24 24 28 28 21 38 21 42 28 52 26 59 34 55 43 51 51 38 51 32 47 26 53 11 51 8 38Z"/></symbol>
+ <symbol id="t3" viewBox="0 0 64 64"><rect x="7" y="22" width="50" height="22" rx="11" fill="#9C8770"/><path d="M20 24v8M30 26v10M42 24v9M50 30v6" stroke="#7a6853" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="t4" viewBox="0 0 64 64"><path fill="#A68F75" d="M8 40C7 29 20 25 32 31 44 37 52 29 57 26 61 35 55 49 40 49 28 49 14 54 8 40Z"/><path d="M16 38c6-5 14-4 20 0" stroke="#fff" stroke-opacity=".3" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="t5" viewBox="0 0 64 64"><g fill="#B09A7E"><ellipse cx="17" cy="38" rx="10" ry="9"/><ellipse cx="34" cy="26" rx="10" ry="9"/><ellipse cx="46" cy="42" rx="10" ry="9"/></g></symbol>
+ <symbol id="t6" viewBox="0 0 64 64"><path fill="#BBA68A" d="M6 40C4 32 10 28 14 28 14 20 24 17 28 22 33 14 44 18 44 26 52 24 58 32 54 38 60 44 54 52 46 50 42 57 32 56 28 51 20 56 10 52 12 46 6 44 6 42 6 40Z"/></symbol>
+ <symbol id="t7" viewBox="0 0 64 64"><path fill="#C4B193" d="M4 46C8 40 14 44 18 40 24 34 30 42 36 38 42 34 48 42 54 40 60 38 62 46 58 50 48 54 34 52 24 54 12 56 2 52 4 46Z"/><path fill="#C4B193" d="M22 30c3-5 4-8 4-8s3 5 4 8c1 4-8 4-8 0ZM42 26c2-3 3-6 3-6s2 4 3 6c1 3-6 3-6 0Z"/></symbol>
+</defs></svg>
+
+<div>
+  <h1 class="page-h">Tide, Part 2: context, patterns and reports</h1>
+  <p class="sub">Daily context, better Patterns, a doctor report and CSV export, a Data section with delete all data, and optional cycle tracking. Plus the new Today header: the date above the greeting, and the profile picture beside it. Stone colours, light and dark. Names and numbers are placeholders. Nothing here is in the real app yet.</p>
+</div>
+<div id="app" style="display:flex;flex-direction:column;gap:34px;align-items:center;width:100%"></div>
+<script>
+
+const peb=(n,c='')=>`<svg class="${c}" viewBox="0 0 64 64"><use href="#t${n}"/></svg>`;
+const plus='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+const plusC='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>';
+const chk='<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+const x='<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+const icToday='<svg viewBox="0 0 24 24"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 7V4M5.6 10.6 3.8 8.8M18.4 10.6l1.8-1.8"/></svg>';
+const icJournal='<svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 3.5v17M12.5 8h3"/></svg>';
+const icPatterns='<svg viewBox="0 0 24 24"><path d="M6 20v-6M12 20V6M18 20v-9M4 20h16"/></svg>';
+const tabs=(on)=>`<div class="tabs">${[['Today',icToday],['Journal',icJournal],['Patterns',icPatterns]].map(([t,i])=>`<div class="${t===on?'on':''}">${i}${t}</div>`).join('')}</div>`;
+const avatar=`<div class="av">${peb(4)}</div>`;
+const D=['F','S','S','M','T','W','T'];
+
+
+const chev='<svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';
+const leaf='<svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/></svg>';
+const doc='<svg class="doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>';
+const spark='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16v.01"/></svg>';
+const weekRow=()=>`<div class="week">${D.map((d,i)=>`<div>${d}<i class="${[0,1,3,4,6].includes(i)?'on':''} ${i===6?'today':''}"></i>${4+i}</div>`).join('')}</div>`;
+
+function today({filled=false,cycle=false}={}){
+  const ctx=filled
+    ?`<div class="ctx"><div class="leaf">${leaf}</div><div><b>A little context</b><div class="tagrow"><span>Slept okay</span><span>Stress high</span><span>Coffee</span><span>Spicy</span>${cycle?'<span>Period</span>':''}</div></div>${chev}</div>`
+    :`<div class="ctx"><div class="leaf">${leaf}</div><div><b>A little context</b><small>Sleep, stress, food, water${cycle?', period':''} and meds. Once a day.</small></div>${chev}</div>`;
+  return `<div class="phone"><div class="scr">
+    <div class="date">Thursday, 10 December</div>
+    <div class="hdr"><h1 class="serif">Good afternoon,<br>Layla.</h1>${avatar}</div>
+    <div class="lede">Note what happened. Patterns come later.</div>
+    <div class="cta">${plus}Log a movement</div>
+    <div class="timer"><div class="play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></div><div><b class="serif">0:00</b><span>Start a timer</span></div></div>
+    ${ctx}
+    <div class="card"><div class="card-h"><b>Last 7 days</b><span>6 logs</span></div>${weekRow()}</div>
+  </div>${tabs('Today')}</div>`;
+}
+
+function context({scroll=false,cycle=true}={}){
+  return `<div class="phone"><div class="dim"></div>
+  <div class="sheet"><div class="grab"></div>
+    <div style="overflow:hidden;flex:1"><div style="${scroll?'margin-top:-330px':''}">
+    <div class="sh-top"><span></span><span class="pill x">${x}</span></div>
+    <h2 class="t serif" style="margin-top:2px">A little context</h2>
+    <div class="date" style="margin-top:4px">Thursday, 10 December. Skip anything you like.</div>
+    <div class="grp"><div class="gl">Sleep last night</div><div class="seg3"><span>Poor</span><span class="on">Okay</span><span>Good</span></div></div>
+    <div class="grp"><div class="gl">Stress</div><div class="seg3"><span>Low</span><span>Medium</span><span class="on">High</span></div></div>
+    <div class="grp"><div class="gl">Water</div><div class="seg3"><span>Less</span><span class="on">Usual</span><span>More</span></div></div>
+    <div class="grp"><div class="gl">Food <small>Tick any</small></div><div class="ch">
+      ${['Dairy','Spicy','Fried','Coffee','Alcohol','Big meal','Gluten','Sugary'].map(t=>`<span class="${['Spicy','Coffee'].includes(t)?'on':''}">${['Spicy','Coffee'].includes(t)?chk:''}${t}</span>`).join('')}
+      <span class="add">${plus.replace('<svg','<svg style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round"')}Your own</span></div></div>
+    <div class="grp"><div class="gl">Meds</div><div class="rowsw"><span>Took my usual meds</span><span class="sw on"></span></div><div class="mtext">Anything new? (optional)</div></div>
+    ${cycle?`<div class="grp"><div class="gl">Period</div><div class="seg3" style="grid-template-columns:repeat(4,1fr)"><span>None</span><span class="on">Light</span><span>Medium</span><span>Heavy</span></div></div>`:''}
+    </div></div>
+    <div class="btn" style="margin-top:12px">Save</div>
+  </div></div>`;
+}
+
+function patterns({dark=false}={}){
+  const b=[1,2,0,1,1,0,2,1,1,0,1,2,1,0,1,1,1,0,2,1,1,1,0,1,2,1,1,0,1,1];
+  return `<div class="phone fadebot"><div class="scr">
+    <div class="hdr"><h1 class="serif">Patterns</h1>${avatar}</div>
+    <div class="lede">Observations, not a score.</div>
+    <div class="segw"><span>Week</span><span class="on">Month</span><span>90 days</span><span>All time</span></div>
+    <div class="tiles"><div><b>28</b><span>logs</span></div><div><b>22<span style="font-size:18px"> / 30</span></b><span>days with logs</span></div></div>
+    <div class="ch-card"><h4>Logs per day</h4><div class="bars">${b.map(v=>`<i class="${v?'':'z'}" style="${v?`height:${v*38}px`:''}"></i>`).join('')}</div><div class="ax"><span>11 Nov</span><span>25 Nov</span><span>10 Dec</span></div><div class="note2">A day without a log is unknown, not a confirmed zero.</div></div>
+    <div class="ch-card"><h4>Worth noticing</h4>
+      <div class="obs">${spark}<span>After nights of poor sleep, 4 of your 5 logs were type 6 or 7.</span></div>
+      <div class="obs">${spark}<span>Bloating showed up on 6 days. 5 of those were coffee days.</span></div>
+      <div class="note2">Patterns in your own logs, not a diagnosis.</div></div>
+  </div>${tabs('Patterns')}</div>`;
+}
+
+function patterns2(){
+  return `<div class="phone fadebot"><div class="scr" style="padding-top:40px">
+    <div class="ch-card" style="margin-top:0"><h4>Types</h4>
+      ${[[1,1],[2,2],[3,4],[4,12],[5,5],[6,3],[7,1]].map(([t,n])=>`<div class="hb"><span>Type ${t}</span><i style="width:${n/12*100}%"></i><em>${n}</em></div>`).join('')}
+      <div class="note2">A description of your logs, not a health rating.</div></div>
+    <div class="ch-card"><h4>Symptoms</h4>
+      ${[['Bloating',6],['Cramping',3],['Straining',2],['Blood on paper',1]].map(([t,n])=>`<div class="hb" style="grid-template-columns:112px 1fr 40px"><span>${t}</span><i style="width:${n/6*100}%"></i><em>${n}</em></div>`).join('')}
+    </div>
+    <div class="linkcard">${doc}<div><b>Take it to your doctor</b><small>A one-page report, or all logs as a spreadsheet</small></div>${chev}</div>
+  </div>${tabs('Patterns')}</div>`;
+}
+
+function report(){
+  return `<div class="phone"><div class="dim"></div>
+  <div class="sheet"><div class="grab"></div>
+    <div class="sh-top"><span></span><span class="pill x">${x}</span></div>
+    <h2 class="t serif" style="margin-top:2px">Doctor report</h2>
+    <div class="segw" style="grid-template-columns:repeat(3,1fr)"><span>30 days</span><span class="on">90 days</span><span>Custom</span></div>
+    <div class="paper">
+      <h5>Bowel diary, 12 Sep to 10 Dec 2026</h5><div class="pm">Made with Tide on this phone. Layla.</div>
+      <div class="pg"><div><b>74</b>logs</div><div><b>0.8</b>per day</div><div><b>4</b>most common type</div></div>
+      <div class="ps">Types</div><div>Type 1: 2, type 2: 5, type 3: 11, type 4: 31, type 5: 14, type 6: 8, type 7: 3</div>
+      <div class="ps">Symptoms</div><div>Bloating 18, cramping 9, straining 5, <span class="flag">Blood on the paper 2 (3 Nov, 21 Nov)</span></div>
+      <div class="ps">Pain</div><div>Logged on 12 days, mostly 1 to 2 out of 5</div>
+      <div class="ps">Notes</div><table><tr><td>21 Nov</td><td>after spicy dinner, cramps</td></tr><tr><td>3 Nov</td><td>straining, bright red on paper</td></tr></table>
+    </div>
+    <div class="helper" style="margin-top:12px">Made on this phone. Nothing is uploaded.</div>
+    <div class="btn2"><div class="btn ghostb">Export CSV</div><div class="btn">Share as PDF</div></div>
+  </div></div>`;
+}
+
+function profileData({dialog=false}={}){
+  return `<div class="phone"><div class="scr" style="padding-top:44px">
+    <div class="glt" style="margin-top:0">Tracking</div>
+    <div class="set"><div><span>Symptoms<small>11 to choose from</small></span>${chev}</div><div><span>Daily context<small>Sleep, stress, water, food, meds</small></span>${chev}</div><div><span>Cycle tracking<small>Mark period days in your context</small></span><span class="sw on"></span></div></div>
+    <div class="glt">Your data</div>
+    <div class="set"><div><span>Logs</span><em>74</em></div><div><span>Days with context</span><em>41</em></div><div><span>Your own symptoms and foods</span><em>3</em></div><div><span>Back up my data</span>${chev}</div><div><span>Restore from backup</span>${chev}</div></div>
+    <div class="set" style="margin-top:12px"><div><span class="red">Delete all data</span>${chev}</div></div>
+    <div class="helper" style="text-align:left;margin:8px 4px">Everything stays on this phone. Back up before deleting if you might want it later.</div>
+  </div>
+  ${dialog?`<div class="dim" style="z-index:5"></div><div class="dlg"><h4>Delete all data?</h4><p>This removes all 74 logs, your daily context and your own symptoms from this phone. It can't be undone.</p><p>Backups you saved stay where they are.</p><div class="btn ghostb">Back up first</div><div class="btn red">Delete everything</div><div class="btn ghostb" style="border:0">Cancel</div></div>`:''}
+  </div>`;
+}
+
+function journalCycle(){
+  const has=[1,2,3,5,6,8,9,10], per=[2,3,4,5];
+  let cells='<div></div>';
+  for(let d=1;d<=31;d++)cells+=`<div class="d ${d===10?'sel':(has.includes(d)?'has':'')} ${d>10?'fut':''} ${per.includes(d)?'cell-p':''}">${d}</div>`;
+  return `<div class="phone fadebot"><div class="scr">
+    <div class="hdr"><h1 class="serif">Journal</h1>${avatar}</div>
+    <div class="lede">The details, when you need them.</div>
+    <div class="cal"><div class="cal-top"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><b>December 2026</b><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+      <div class="grid7">${['M','T','W','T','F','S','S'].map(d=>`<div class="wd">${d}</div>`).join('')}${cells}</div>
+      <div class="legend2"><span><b></b>Logged</span><span><i></i>Period</span></div></div>
+    <div class="dayh"><b class="serif">Thursday, 10 Dec</b><span>2 logs</span></div>
+    <div class="tagrow" style="margin-top:6px"><span>Slept okay</span><span>Stress high</span><span>Coffee</span><span>Spicy</span></div>
+    <div class="entry"><div class="pb">${peb(4)}</div><div><b>Type 4, smooth and soft</b><div class="mini"><span>Bloating</span><span>4 min</span></div></div><span class="tm">7:40 AM</span></div>
+  </div>${tabs('Journal')}</div>`;
+}
+
+const cell=(cls,tag,html,note='')=>`<div class="cell"><div class="tag">${tag}</div><div class="${cls}">${html}</div>${note?`<div class="note">${note}</div>`:''}</div>`;
+const sec=(t,cells)=>`<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px"><h2 class="sec-h">${t}</h2><div class="row">${cells}</div></div>`;
+document.getElementById('app').innerHTML=
+ sec('Today: new header and daily context',
+  cell('stone','1. Today, before context',today(),'The date sits above the greeting, and the profile picture is beside the greeting. A small "A little context" card sits under the timer.')+
+  cell('stone','2. Today, context filled in',today({filled:true,cycle:true}),'Once filled in, the card shows what she chose as small tags. Tapping it opens the sheet again to change anything.')+
+  cell('stonedark','Today, dark',today({filled:true})))+
+ sec('1. Daily context',
+  cell('stone','3. Context sheet',context(),'One tap per row, and every row is optional. Food is tick-any, with room for her own foods.')+
+  cell('stone','4. Context sheet, scrolled',context({scroll:true}),'Meds is a switch plus an optional note. Period only shows when cycle tracking is on in her profile.')+
+  cell('stonedark','Context sheet, dark',context()))+
+ sec('2. Patterns',
+  cell('stone','5. Patterns, top',patterns(),'Week, Month, 90 days and All time. Two tiles, logs per day, and plain observations from her own logs.')+
+  cell('stone','6. Patterns, scrolled',patterns2(),'Types and symptoms as simple bars with counts. A card at the end leads to the doctor report.')+
+  cell('stonedark','Patterns, dark',patterns()))+
+ sec('3. Doctor report and export',
+  cell('stone','7. Doctor report',report(),'A one-page summary for the range she picks. Blood is called out with dates. Share as PDF prints or sends it. Export CSV gives every log as a spreadsheet.')+
+  cell('stonedark','Doctor report, dark',report(),'The page itself stays white, like paper, in both modes.'))+
+ sec('4. Data, and 5. Cycle tracking',
+  cell('stone','8. Profile: tracking and data',profileData(),'Cycle tracking is a switch, off by default. Your data shows what is stored, and Delete all data sits apart, in red.')+
+  cell('stone','9. Delete all data',profileData({dialog:true}),'A clear warning with the exact count, a "Back up first" option, and a red button. Cancel is always there.')+
+  cell('stone','10. Journal with cycle',journalCycle(),'Period days get a soft rose underline in the calendar. The chosen day shows its context tags above its logs.'));
+</script>
+</body>
+</html>

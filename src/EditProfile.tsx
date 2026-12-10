@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Sheet } from './Sheet'
 import { Pebble } from './Pebbles'
-import { AVATAR_COLORS, type ProfilePrefs } from './Avatar'
+import { AVATAR_COLORS, AVATAR_COLOR_NAMES, type ProfilePrefs } from './Avatar'
 import { TYPES } from './types'
 
 interface Props {
@@ -39,8 +39,8 @@ export function EditProfile({ profile, onSave, onClose }: Props) {
         <div className="field">
           <label>Colour</label>
           <div className="cols" role="radiogroup" aria-label="Colour">
-            {AVATAR_COLORS.map((c) => (
-              <button key={c} role="radio" aria-checked={color === c} aria-label={c} className={color === c ? 'sel' : ''} style={{ background: c }} onClick={() => setColor(c)} />
+            {AVATAR_COLORS.map((c, i) => (
+              <button key={c} role="radio" aria-checked={color === c} aria-label={AVATAR_COLOR_NAMES[i]} className={color === c ? 'sel' : ''} style={{ background: c }} onClick={() => setColor(c)} />
             ))}
           </div>
         </div>
