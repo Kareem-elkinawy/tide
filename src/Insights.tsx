@@ -75,8 +75,8 @@ export function Insights({ logs, days, profile, onProfile, onReport, active }: P
     <div className="screen" ref={box}>
       <TopBar profile={profile} onProfile={onProfile}>
         <h1 className="title">Patterns</h1>
+        <p className="lede">Observations, not a score.</p>
       </TopBar>
-      <p className="lede">Observations, not a score.</p>
 
       <Seg
         className="wide four"

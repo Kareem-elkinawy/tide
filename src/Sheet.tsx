@@ -228,6 +228,18 @@ export function Sheet({ label, onClose, dirty = false, children }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // A hairline under the sheet's title once its content is scrolled.
+  useEffect(() => {
+    const el = sheet.current
+    if (!el) return
+    const onScroll = (e: Event) => {
+      const t = e.target as HTMLElement
+      if (t.classList?.contains('sheet-body')) t.classList.toggle('scrolled', t.scrollTop > 2)
+    }
+    el.addEventListener('scroll', onScroll, true)
+    return () => el.removeEventListener('scroll', onScroll, true)
+  }, [])
+
   // Mouse (desktop): drag the grey bar.
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse' || (e.target as HTMLElement).closest('.close')) return

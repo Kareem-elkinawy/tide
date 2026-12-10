@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { db } from './db'
 import { Sheet } from './Sheet'
 import { TypesGuide } from './TypesGuide'
-import { Pebble } from './Pebbles'
+import { Pebble, TypeScale } from './Pebbles'
 import { showToast } from './Toast'
 import { CheckIcon, PlusCircleIcon, WarnIcon } from './Icons'
 import { COLORS, TYPES, VOLUMES, needsCare, type Log } from './types'
@@ -61,6 +61,7 @@ function TypeHero({ type, onGuide }: { type: number | null; onGuide: () => void 
   return (
     <div className="hero" aria-live="polite">
       {t ? <Pebble n={t.n} size={96} /> : <span className="hero-empty" aria-hidden="true" />}
+      {t && <TypeScale n={t.n} />}
       <h3>{t ? `Type ${t.n}` : 'Pick the closest pebble'}</h3>
       <p>{t ? t.desc : 'Harder ones are on the left, looser ones on the right.'}</p>
       <button className="link" onClick={onGuide}>What do the 7 types mean?</button>

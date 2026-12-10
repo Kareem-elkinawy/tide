@@ -1,5 +1,5 @@
 import { Sheet } from './Sheet'
-import { Pebble } from './Pebbles'
+import { Pebble, TypeScale } from './Pebbles'
 import { TYPES } from './types'
 
 export function TypesGuide({ onClose }: { onClose: () => void }) {
@@ -17,6 +17,7 @@ export function TypesGuide({ onClose }: { onClose: () => void }) {
               <span>
                 <b>Type {t.n}: {t.name.toLowerCase()}</b>
                 <small>{t.desc}</small>
+                <TypeScale n={t.n} />
               </span>
             </li>
           ))}

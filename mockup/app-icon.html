@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tide: home screen icon options</title>
+<style>
+  body { margin:0; padding:28px; background:#E4E7E5; font-family:-apple-system, system-ui, 'Segoe UI', sans-serif; color:#1E2A33; }
+  h1 { font-family:ui-serif,'New York',Georgia,serif; font-weight:500; font-size:28px; margin:0 0 4px; }
+  .note { color:#56616B; margin:0 0 20px; max-width:780px; line-height:1.5; }
+  .opts { display:flex; gap:22px; flex-wrap:wrap; }
+  .opt { background:#fff; border-radius:22px; padding:18px; width:250px; }
+  .opt h2 { font-size:16px; margin:12px 0 4px; }
+  .opt p { font-size:13px; color:#56616B; margin:0; line-height:1.45; }
+  .big { width:180px; height:180px; border-radius:40px; overflow:hidden; margin:0 auto; box-shadow:0 6px 18px rgba(0,0,0,.15); }
+  .big svg, .ic svg { width:100%; height:100%; display:block; }
+  .homes { display:flex; gap:22px; margin-top:26px; flex-wrap:wrap; }
+  .home { width:393px; border-radius:36px; padding:40px 26px 30px; display:grid; grid-template-columns:repeat(4, 1fr); gap:22px 0; justify-items:center; }
+  .home.light { background:linear-gradient(160deg,#C9D6DF,#EDE3D6); }
+  .home.dark { background:linear-gradient(160deg,#1B2530,#3A3440); }
+  .app { width:64px; text-align:center; font-size:11px; }
+  .light .app { color:#1E2A33; } .dark .app { color:#fff; }
+  .ic { width:62px; height:62px; border-radius:14px; overflow:hidden; margin-bottom:5px; }
+  .fake { background:rgba(255,255,255,.55); }
+  .dark .fake { background:rgba(255,255,255,.14); }
+  .label { grid-column:1/-1; justify-self:start; font-size:13px; font-weight:600; }
+  .light .label { color:#1E2A33; } .dark .label { color:#fff; }
+</style>
+</head>
+<body>
+<h1>Home screen icon</h1>
+<p class="note">The icon now still uses the first colours, dark teal and yellow, and looks like a pill. The ideas below use the Stone colours. All three are discreet: nothing on her home screen says what the app is for. The name under the icon stays "Tide".</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- A: two calm waves -->
+    <symbol id="a" viewBox="0 0 100 100"><rect width="100" height="100" fill="#2F4A62"/>
+      <path d="M18 44c8-7 16-7 24 0s16 7 24 0 12-6 16-3" stroke="#E7EBEE" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M18 62c8-7 16-7 24 0s16 7 24 0 12-6 16-3" stroke="#9DB8D0" stroke-width="7" fill="none" stroke-linecap="round"/></symbol>
+    <!-- B: smooth stone -->
+    <symbol id="b" viewBox="0 0 100 100"><rect width="100" height="100" fill="#E7EBEE"/>
+      <path d="M20 58c0-16 14-26 32-25 17 1 29 10 28 23-1 12-13 18-30 18S20 70 20 58z" fill="#2F4A62"/>
+      <path d="M32 50c4-6 12-9 20-8" stroke="#fff" stroke-opacity=".35" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
+    <!-- C: serif T on a wave -->
+    <symbol id="c" viewBox="0 0 100 100"><rect width="100" height="100" fill="#F3F4F2"/>
+      <text x="50" y="62" text-anchor="middle" font-family="ui-serif, 'New York', Georgia, serif" font-size="52" fill="#1E2A33">T</text>
+      <path d="M22 74c7-5 14-5 21 0s14 5 21 0 10-4 14-2" stroke="#2F4A62" stroke-width="4.5" fill="none" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="opts">
+  <div class="opt"><div class="big"><svg><use href="#a"/></svg></div><h2>A. Tide waves</h2><p>Two soft waves on the app's deep blue. Says "Tide" and nothing else. My pick: calm, private, and it stands out on her home screen.</p></div>
+  <div class="opt"><div class="big"><svg><use href="#b"/></svg></div><h2>B. Smooth stone</h2><p>One smooth stone, like the type 4 shape in the app. A quiet link to what the app does, without being obvious.</p></div>
+  <div class="opt"><div class="big"><svg><use href="#c"/></svg></div><h2>C. Letter T</h2><p>A serif T, like the app's headings, over a small wave. Light and simple, but less distinctive at small sizes.</p></div>
+</div>
+
+<div class="homes">
+  <div class="home light">
+    <span class="label">On a light wallpaper</span>
+    <div class="app"><div class="ic fake"></div>Photos</div><div class="app"><div class="ic"><svg><use href="#a"/></svg></div>Tide</div><div class="app"><div class="ic"><svg><use href="#b"/></svg></div>Tide</div><div class="app"><div class="ic"><svg><use href="#c"/></svg></div>Tide</div>
+    <div class="app"><div class="ic fake"></div>Mail</div><div class="app"><div class="ic fake"></div>Notes</div><div class="app"><div class="ic fake"></div>Maps</div><div class="app"><div class="ic fake"></div>Music</div>
+  </div>
+  <div class="home dark">
+    <span class="label">On a dark wallpaper</span>
+    <div class="app"><div class="ic fake"></div>Photos</div><div class="app"><div class="ic"><svg><use href="#a"/></svg></div>Tide</div><div class="app"><div class="ic"><svg><use href="#b"/></svg></div>Tide</div><div class="app"><div class="ic"><svg><use href="#c"/></svg></div>Tide</div>
+    <div class="app"><div class="ic fake"></div>Mail</div><div class="app"><div class="ic fake"></div>Notes</div><div class="app"><div class="ic fake"></div>Maps</div><div class="app"><div class="ic fake"></div>Music</div>
+  </div>
+</div>
+</body>
+</html>

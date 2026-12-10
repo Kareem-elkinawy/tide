@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide: type icons, sheet header, page header</title>
+<style>
+  :root { --bg:#F3F4F2; --paper:#FFF; --tile:#E7EBEE; --ink:#1E2A33; --ink2:#56616B; --line:#DCE1E4; --acc:#2F4A62;
+    --serif: ui-serif, 'New York', Georgia, serif; --sans: -apple-system, system-ui, 'Segoe UI', sans-serif; }
+  body { margin:0; background:#E4E7E5; font-family:var(--sans); color:var(--ink); padding:28px; }
+  h1 { font-family:var(--serif); font-weight:500; font-size:28px; margin:0 0 4px; }
+  .note { color:var(--ink2); margin:0 0 22px; max-width:760px; line-height:1.5; }
+  h2 { font-size:17px; margin:34px 0 10px; }
+  .row { display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start; }
+  .cap { font-size:13px; color:var(--ink2); margin:8px 0 0; max-width:393px; line-height:1.45; }
+
+  /* Icons comparison */
+  .grid { background:var(--paper); border-radius:20px; padding:18px 20px; display:grid; grid-template-columns:70px repeat(7, 1fr); gap:10px 8px; align-items:center; max-width:900px; }
+  .grid .lab { font-size:13px; color:var(--ink2); }
+  .grid .c { text-align:center; font-size:12px; color:var(--ink2); }
+  .grid .c b { display:block; color:var(--ink); font-size:13px; margin-bottom:4px; }
+  .tile { width:64px; height:64px; margin:0 auto; border-radius:16px; background:var(--tile); display:grid; place-items:center; }
+  .tile svg { width:56px; height:56px; }
+  .scale { display:flex; gap:3px; justify-content:center; margin-top:6px; }
+  .scale i { width:6px; height:6px; border-radius:50%; background:var(--line); }
+  .scale i.on { background:var(--acc); }
+  .band { grid-column: 2 / -1; display:grid; grid-template-columns: 2fr 3fr 2fr; gap:8px; font-size:12px; color:var(--ink2); text-align:center; }
+  .band span { border-top:2px solid var(--line); padding-top:4px; }
+
+  /* Phones */
+  .phone { width:393px; height:600px; border-radius:36px; background:var(--bg); overflow:hidden; position:relative; box-shadow:0 10px 30px rgba(0,0,0,.12); }
+  .dim { position:absolute; inset:0; background:rgba(20,30,38,.35); }
+  .sheet { position:absolute; left:0; right:0; bottom:0; top:60px; background:var(--paper); border-radius:24px 24px 0 0; display:flex; flex-direction:column; overflow:hidden; }
+  .grab { width:40px; height:5px; border-radius:3px; background:var(--line); margin:10px auto 0; flex:none; }
+  .x { width:30px; height:30px; border-radius:50%; background:var(--tile); color:var(--ink2); display:grid; place-items:center; font-size:15px; }
+  .body { padding:0 20px; overflow:hidden; flex:1; }
+  .sh2 { font-family:var(--serif); font-weight:500; font-size:26px; margin:6px 0 14px; }
+  .fld { background:var(--tile); border-radius:14px; height:52px; margin-bottom:12px; display:flex; align-items:center; padding:0 14px; font-size:15px; }
+  .hdr { flex:none; display:flex; align-items:center; justify-content:space-between; padding:6px 20px 10px 20px; }
+  .hdr .sh2 { margin:0; font-size:22px; }
+  .hdr.line { border-bottom:1px solid var(--line); }
+  .bad { outline:2px dashed #B5576A; outline-offset:2px; }
+
+  .page { padding:22px 20px; }
+  .top { display:flex; justify-content:space-between; gap:12px; }
+  .top.center { align-items:center; }
+  .title { font-family:var(--serif); font-weight:500; font-size:34px; line-height:1.1; margin:0; }
+  .lede { color:var(--ink2); margin:4px 0 0; font-size:16px; }
+  .av { width:44px; height:44px; border-radius:50%; background:#2F4A62; flex:none; }
+  .seg { margin-top:16px; background:var(--tile); border-radius:14px; height:40px; }
+  .card { margin-top:14px; background:var(--paper); border-radius:20px; height:180px; }
+  .guide { position:absolute; left:0; right:0; border-top:1px dashed #B5576A; }
+</style>
+</head>
+<body>
+<h1>Type icons, sheet header, page header</h1>
+<p class="note">Three mockups, nothing built yet.</p>
+
+<h2>1. Type icons: now and proposed</h2>
+<p class="note">The new set changes three things from 1 to 7, so no two types look alike: the pieces go from small, many and rough to one smooth piece, then to soft, ragged and watery. The colour goes from dark and dry to light. The outline goes from hard and cracked to soft and runny. Type 1 is now a scatter of small rough nuggets; type 5 is two or three big, smooth, shiny blobs. The small dots under each icon show where it sits on the scale.</p>
+<div class="grid">
+  <span class="lab">Now</span>
+  <div class="c"><div class="tile"><svg viewBox="0 0 64 64"><g fill="#8A8277"><circle cx="18" cy="42" r="8"/><circle cx="34" cy="28" r="8"/><circle cx="46" cy="44" r="8"/><circle cx="31" cy="46" r="6"/></g></svg></div></div>
+  <div class="c"><div class="tile"><svg viewBox="0 0 64 64"><path fill="#9A9184" d="M8 38C6 28 18 24 24 28 28 21 38 21 42 28 52 26 59 34 55 43 51 51 38 51 32 47 26 53 11 51 8 38Z"/></svg></div></div>
+  <div class="c"><div class="tile"><svg viewBox="0 0 64 64"><rect x="7" y="22" width="50" height="22" rx="11" fill="#A89E8D"/><path d="M20 24v8M30 26v10M42 24v9M50 30v6" stroke="#7d7466" stroke-width="2" stroke-linecap="round"/></svg></div></div>
+  <div class="c"><div class="tile"><svg viewBox="0 0 64 64"><path fill="#B3A894" d="M8 40C7 29 20 25 32 31 44 37 52 29 57 26 61 35 55 49 40 49 28 49 14 54 8 40Z"/></svg></div></div>
+  <div class="c"><div class="tile"><svg viewBox="0 0 64 64"><g fill="#BDB29B"><ellipse cx="17" cy="38" rx="10" ry="9"/><ellipse cx="34" cy="26" rx="10" ry="9"/><ellipse cx="46" cy="42" rx="10" ry="9"/></g></svg></div></div>
+  <div class="c"><div class="tile"><svg viewBox="0 0 64 64"><path fill="#C6BBA2" d="M6 40C4 32 10 28 14 28 14 20 24 17 28 22 33 14 44 18 44 26 52 24 58 32 54 38 60 44 54 52 46 50 42 57 32 56 28 51 20 56 10 52 12 46 6 44 6 42 6 40Z"/></svg></div></div>
+  <div class="c"><div class="tile"><svg viewBox="0 0 64 64"><path fill="#CFC4AA" d="M4 46C8 40 14 44 18 40 24 34 30 42 36 38 42 34 48 42 54 40 60 38 62 46 58 50 48 54 34 52 24 54 12 56 2 52 4 46Z"/></svg></div></div>
+
+  <span class="lab">Proposed</span>
+  <!-- 1: many small, rough, dark separate nuggets -->
+  <div class="c"><b>Type 1</b><div class="tile"><svg viewBox="0 0 64 64"><g fill="#5E4A3A">
+    <path d="M10 22l6-3 5 3 0 6-6 3-5-3z"/><path d="M30 14l6-1 4 5-2 6-7 1-3-6z"/><path d="M46 22l6 0 3 5-3 5-6 0-3-5z"/>
+    <path d="M16 40l6-2 4 4-1 6-6 1-4-5z"/><path d="M34 34l7-1 3 6-4 5-6-1-2-5z"/><path d="M48 44l5 1 2 5-4 4-5-2-1-5z"/><path d="M26 52l5-1 3 4-3 4-5-1z"/></g>
+    <g stroke="#2E241C" stroke-width="1.2" stroke-linecap="round" opacity=".55"><path d="M13 24l4 2M33 17l2 4M49 25l2 3M19 42l2 3M37 37l3 2"/></g></svg></div><div class="scale"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <!-- 2: one sausage made of lumps stuck together -->
+  <div class="c"><b>Type 2</b><div class="tile"><svg viewBox="0 0 64 64"><g fill="#6B5442"><circle cx="13" cy="34" r="7"/><circle cx="23" cy="30" r="8"/><circle cx="34" cy="31" r="8"/><circle cx="45" cy="30" r="8"/><circle cx="54" cy="34" r="6.5"/><rect x="13" y="30" width="41" height="10"/></g>
+    <path d="M20 26c2-2 5-2 6 0M31 27c2-2 5-2 6 0M42 26c2-2 5-2 6 0" stroke="#fff" stroke-opacity=".25" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div><div class="scale"><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <!-- 3: sausage with cracks -->
+  <div class="c"><b>Type 3</b><div class="tile"><svg viewBox="0 0 64 64"><rect x="6" y="24" width="52" height="18" rx="9" fill="#7A6049"/>
+    <path d="M17 24l2 6-2 3M28 24l-1 5 2 4M39 42l1-6-2-3M50 24l-1 6" stroke="#3E2F23" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M12 29h6" stroke="#fff" stroke-opacity=".2" stroke-width="2" stroke-linecap="round"/></svg></div><div class="scale"><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+  <!-- 4: smooth snake -->
+  <div class="c"><b>Type 4</b><div class="tile"><svg viewBox="0 0 64 64"><path d="M8 40c8-14 18-14 26-6s18 8 22-6" stroke="#8A6B4E" stroke-width="13" fill="none" stroke-linecap="round"/>
+    <path d="M12 35c5-7 11-8 16-4M38 36c5 3 10 2 13-3" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div><div class="scale"><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div></div>
+  <!-- 5: few big smooth soft blobs, shiny -->
+  <div class="c"><b>Type 5</b><div class="tile"><svg viewBox="0 0 64 64"><g fill="#A07C58"><path d="M6 40c0-9 7-13 14-12 8 1 11 7 10 13-1 6-6 8-12 8S6 47 6 40z"/><path d="M32 30c0-8 7-12 14-11 8 1 12 7 11 13-1 7-7 9-13 9s-12-3-12-11z"/></g>
+    <g fill="#fff" opacity=".4"><ellipse cx="14" cy="35" rx="4" ry="2.4"/><ellipse cx="41" cy="25" rx="4" ry="2.4"/></g></svg></div><div class="scale"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i></div></div>
+  <!-- 6: mushy pile with ragged, fluffy edges -->
+  <div class="c"><b>Type 6</b><div class="tile"><svg viewBox="0 0 64 64"><path fill="#B48F67" d="M6 44c-1-4 3-6 5-5 0-5 4-7 7-5 1-6 6-8 10-5 3-5 9-4 11 0 4-3 9 0 9 4 4-1 8 2 7 6 4 1 4 6 1 8 1 4-3 6-6 5-2 3-6 3-8 1-3 3-8 3-10 0-3 3-8 2-9-1-4 1-8-1-8-4-3-1-4-3-2-4z"/>
+    <g fill="#B48F67"><circle cx="9" cy="52" r="2"/><circle cx="56" cy="54" r="1.8"/><circle cx="31" cy="57" r="1.5"/></g></svg></div><div class="scale"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i></div></div>
+  <!-- 7: watery puddle with ripples and drops -->
+  <div class="c"><b>Type 7</b><div class="tile"><svg viewBox="0 0 64 64"><path fill="#C2A47C" d="M5 46c0-5 8-7 15-6 6-3 16-3 22 0 8-1 17 1 17 6s-9 8-18 7c-7 2-17 2-23 0-8 1-13-2-13-7z"/>
+    <path d="M14 46c6-2 12-2 18 0s12 2 18 0" stroke="#fff" stroke-opacity=".45" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <g fill="#C2A47C"><path d="M22 24c2 4 4 6 4 8a4 4 0 0 1-8 0c0-2 2-4 4-8z"/><path d="M40 18c2 4 3 5 3 7a3 3 0 0 1-6 0c0-2 1-3 3-7z"/></g></svg></div><div class="scale"><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i></div></div>
+
+  <span></span>
+  <div class="band"><span>hard (1 to 2)</span><span>the usual range (3 to 5)</span><span>loose (6 to 7)</span></div>
+</div>
+<p class="note" style="margin-top:10px">These are my own drawings, so there are no licences to check and nothing to download. They keep the same muted look as the app, in warmer browns. In dark mode the tile behind them turns dark grey, as it does now.</p>
+
+<h2>2. The close button on sheets</h2>
+<div class="row">
+  <div>
+    <div class="phone"><div class="dim"></div><div class="sheet"><div class="grab"></div>
+      <div style="position:absolute;right:20px;top:22px" class="x bad">✕</div>
+      <div class="body" style="margin-top:6px"><div class="fld" style="margin-top:-10px">Bloating</div><div class="fld">Cramping</div><div class="fld">Burning</div><div class="fld">Blood on the paper</div><div class="fld">Mucus</div><div class="fld">Straining</div></div></div></div>
+    <p class="cap"><b>Now.</b> The title scrolls away, but the X stays where it is, so the list scrolls under it.</p>
+  </div>
+  <div>
+    <div class="phone"><div class="dim"></div><div class="sheet"><div class="grab"></div>
+      <div class="hdr line"><p class="sh2">Symptoms</p><div class="x">✕</div></div>
+      <div class="body" style="padding-top:12px"><div class="fld" style="margin-top:-24px;opacity:.9">Bloating</div><div class="fld">Cramping</div><div class="fld">Burning</div><div class="fld">Blood on the paper</div><div class="fld">Mucus</div><div class="fld">Straining</div></div></div></div>
+    <p class="cap"><b>Proposed.</b> Every sheet gets a fixed top bar with its title on the left and the X on the right. Only what's below the bar scrolls, so nothing passes under the X. A thin line under the bar appears once she scrolls. This is how iPhone sheets do it.</p>
+  </div>
+</div>
+
+<h2>3. Page headers: Journal and Patterns</h2>
+<div class="row">
+  <div>
+    <div class="phone" style="height:330px"><div class="page">
+      <div class="top center"><div><p class="title">Journal</p><p class="lede">The details, when you need them.</p></div><div class="av"></div></div>
+      <div class="seg"></div><div class="card"></div></div></div>
+    <p class="cap"><b>Journal, as now.</b> The picture is centred against the title and the line under it together.</p>
+  </div>
+  <div>
+    <div class="phone" style="height:330px"><div class="page" style="position:relative">
+      <div class="top center"><p class="title">Patterns</p><div class="av"></div></div>
+      <p class="lede">Observations, not a score.</p>
+      <div class="seg"></div><div class="card"></div></div></div>
+    <p class="cap"><b>Patterns, now.</b> The line is outside the header, so the picture lines up with the title alone and sits higher.</p>
+  </div>
+  <div>
+    <div class="phone" style="height:330px"><div class="page">
+      <div class="top center"><div><p class="title">Patterns</p><p class="lede">Observations, not a score.</p></div><div class="av"></div></div>
+      <div class="seg"></div><div class="card"></div></div></div>
+    <p class="cap"><b>Patterns, proposed.</b> Built the same way as Journal, so the picture sits in exactly the same place on both tabs.</p>
+  </div>
+</div>
+</body>
+</html>

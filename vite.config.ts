@@ -18,8 +18,8 @@ export default defineConfig({
         description: 'A private, offline gut and bowel log.',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#DCE9E2',
-        theme_color: '#DCE9E2',
+        background_color: '#F3F4F2',
+        theme_color: '#F3F4F2',
         start_url: './',
         scope: './',
         icons: [

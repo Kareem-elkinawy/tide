@@ -775,3 +775,28 @@ main { padding-bottom: calc(var(--tabs-h) + var(--bar-bottom) + var(--sec)); }
 .rd-ctx span { font-size: 11px; color: #56616B; }
 .rd-foot { margin-top: 20px; padding-top: 10px; border-top: 1px solid #D5DBDF; font-size: 10.5px; color: #56616B; }
 
+
+/* ---- Sheet top bar: the title (or the log's type) stays put at the top while the rest scrolls under it.
+   The X sits on this bar, so nothing passes under it. A hairline shows once the content is scrolled. ---- */
+.grabarea { z-index: 3; }
+.sheet-body > h2:first-child, .sheet-body > .ent-head:first-child {
+  position: sticky; top: -6px; z-index: 2; background: var(--paper);
+  margin-left: calc(-1 * var(--m)); margin-right: calc(-1 * var(--m));
+  padding: 0 calc(var(--m) + 48px) 10px var(--m);
+  transition: box-shadow .15s;
+}
+.sheet-body.scrolled > h2:first-child, .sheet-body.scrolled > .ent-head:first-child { box-shadow: 0 1px 0 var(--line); }
+
+/* ---- Type icon colours: dark and dry for type 1, lighter towards type 7. Dark mode uses lighter browns
+   so each one still stands out on the dark tile. Inside the profile picture they are drawn pale. ---- */
+:root { --t1: #5E4A3A; --t2: #6B5442; --t3: #7A6049; --t4: #8A6B4E; --t5: #A07C58; --t6: #B48F67; --t7: #C2A47C; --tcrack: #2E241C; }
+:root[data-theme='dark'] { --t1: #A08670; --t2: #A98E77; --t3: #B3967C; --t4: #BEA081; --t5: #C9AA87; --t6: #D3B690; --t7: #DDC4A0; --tcrack: #4A3A2C; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) { --t1: #A08670; --t2: #A98E77; --t3: #B3967C; --t4: #BEA081; --t5: #C9AA87; --t6: #D3B690; --t7: #DDC4A0; --tcrack: #4A3A2C; }
+}
+.avatar { --t1: #EFE9E1; --t2: #EFE9E1; --t3: #EFE9E1; --t4: #EFE9E1; --t5: #EFE9E1; --t6: #EFE9E1; --t7: #EFE9E1; --tcrack: rgba(0, 0, 0, .3); }
+.tscale { display: flex; gap: 4px; margin-top: 6px; }
+.tscale i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.tscale i.on { background: var(--acc); }
+.hero .tscale { justify-content: center; margin: 2px 0 4px; }
+.guide .tscale { margin-top: 5px; }
