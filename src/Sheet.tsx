@@ -191,7 +191,7 @@ export function Sheet({ label, onClose, dirty = false, children }: Props) {
       dragging = false
       dy = 0
       scroller = scrollParent(e.target, el)
-      skip = !!(e.target as HTMLElement).closest('input[type="range"]')
+      skip = !!(e.target as HTMLElement).closest('input[type="range"], .ruler')
     }
     const onMove = (e: TouchEvent) => {
       if (skip || closing.current || confirmingRef.current) return

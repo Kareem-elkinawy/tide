@@ -21,6 +21,15 @@ export const UploadIcon = () => (
 export const DownloadIcon = () => (
   <svg {...base}><path d="M12 4v11M8 11l4 4 4-4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" /></svg>
 )
+export const SunriseIcon = () => (
+  <svg {...base}><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 7V4M5.6 10.6 3.8 8.8M18.4 10.6l1.8-1.8" /></svg>
+)
+export const JournalIcon = () => (
+  <svg {...base}><rect x="5" y="3.5" width="14" height="17" rx="2.5" /><path d="M9 3.5v17M12.5 8h3" /></svg>
+)
+export const PatternsIcon = () => (
+  <svg {...base}><path d="M6 20v-6M12 20V6M18 20v-9M4 20h16" /></svg>
+)
 export const SettingsIcon = () => (
   <svg {...base}><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>
 )
@@ -38,3 +47,6 @@ export const ChevronDownIcon = () => <svg {...ctl}><path d="m6 9 6 6 6-6" /></sv
 export const ChevronUpIcon = () => <svg {...ctl}><path d="m18 15-6-6-6 6" /></svg>
 export const WarnIcon = () => <svg {...ctl}><path d="M12 3 2 20h20L12 3Z" /><path d="M12 10v4M12 17.5v.01" /></svg>
 export const BackspaceIcon = () => <svg {...ctl}><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2ZM18 9l-6 6M12 9l6 6" /></svg>
+export const PlayIcon = () => <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+export const PauseIcon = () => <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor" /><rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor" /></svg>
+export const PlusCircleIcon = () => <svg {...base}><circle cx="12" cy="12" r="8.5" /><path d="M12 8.5v7M8.5 12h7" /></svg>

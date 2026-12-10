@@ -10,18 +10,17 @@ import { CountUp } from './CountUp'
 import { haptic } from './motion'
 import { disableReminder, enableReminder, reminderIsOn, reminderState, sendTestReminder, syncReminder } from './reminder'
 import type { LockConfig } from './lock'
-import type { Streak } from './streak'
+import { SymptomSettings } from './SymptomSettings'
+import { offered, useSymptomPrefs } from './symptoms'
 
 interface Props {
   profile: ProfilePrefs
   setProfile: (p: ProfilePrefs) => void
   theme: string
   setTheme: (v: string) => void
-  showStreak: boolean
-  setShowStreak: (v: boolean) => void
   count: number
+  days: number
   since: number | null
-  streak: Streak
   lock: LockConfig | null
   onLockChange: (cfg: LockConfig | null) => void
   onBack: () => void
@@ -34,7 +33,9 @@ const clock = (hhmm: string) => {
   return new Date(2000, 0, 1, h, m).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 }
 
-export function Profile({ profile, setProfile, theme, setTheme, showStreak, setShowStreak, count, since, streak, lock, onLockChange, onBack }: Props) {
+export function Profile({ profile, setProfile, theme, setTheme, count, days, since, lock, onLockChange, onBack }: Props) {
+  const [symOpen, setSymOpen] = useState(false)
+  const symCount = offered(useSymptomPrefs()).length
   const file = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
   const [editing, setEditing] = useState(false)
@@ -94,7 +95,7 @@ export function Profile({ profile, setProfile, theme, setTheme, showStreak, setS
 
   return (
     <div className="screen">
-      <button className="back" onClick={onBack}><ChevronLeftIcon /> Home</button>
+      <button className="back" onClick={onBack}><ChevronLeftIcon /> Back</button>
 
       <div className="head">
         <button className="avatar-big" onClick={() => setEditing(true)} aria-label="Edit your profile">
@@ -105,17 +106,16 @@ export function Profile({ profile, setProfile, theme, setTheme, showStreak, setS
         {since && <p className="hint">Logging since {new Date(since).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}</p>}
       </div>
 
-      <div className="stats3">
-        <div><b><CountUp value={streak.current} /></b><span>day streak</span></div>
-        <div><b><CountUp value={streak.best} /></b><span>best streak</span></div>
+      <div className="stats3 two">
         <div><b><CountUp value={count} /></b><span>log{count === 1 ? '' : 's'}</span></div>
+        <div><b><CountUp value={days} /></b><span>day{days === 1 ? '' : 's'} with logs</span></div>
       </div>
 
-      <h2 className="grp-title">Streak</h2>
+      <h2 className="grp-title">Tracking</h2>
       <div className="set-card">
-        <button className="ctl" role="switch" aria-checked={showStreak} onClick={() => setShowStreak(!showStreak)}>
-          <span>Show my streak<small>Turn off if it feels like pressure</small></span>
-          <span className="switch" aria-hidden="true" data-on={showStreak} />
+        <button className="ctl" onClick={() => setSymOpen(true)}>
+          <span>Symptoms<small>{symCount} to choose from. Add your own or hide ones you don't need.</small></span>
+          <span className="chev" aria-hidden="true"><ChevronRightIcon /></span>
         </button>
       </div>
 
@@ -220,6 +220,7 @@ export function Profile({ profile, setProfile, theme, setTheme, showStreak, setS
       <p className="version">Tide 1.0</p>
 
       {editing && <EditProfile profile={profile} onSave={setProfile} onClose={() => setEditing(false)} />}
+      {symOpen && <SymptomSettings onClose={() => setSymOpen(false)} />}
       {lockOpen && <AppLockSheet cfg={lock} onChange={onLockChange} onClose={() => setLockOpen(false)} />}
     </div>
   )

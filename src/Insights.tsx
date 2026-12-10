@@ -41,7 +41,8 @@ export function Insights({ logs, profile, onProfile, active }: { logs: Log[]; pr
   return (
     <div className="screen">
       <TopBar profile={profile} onProfile={onProfile}>
-        <h1 className="title">Insights</h1>
+        <h1 className="title">Patterns</h1>
+        <p className="lede">Observations, not a score.</p>
       </TopBar>
 
       <Seg

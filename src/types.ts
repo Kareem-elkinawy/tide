@@ -1,26 +1,18 @@
 export type ColorKey = 'light' | 'brown' | 'dark' | 'green' | 'red' | 'black'
 export type Volume = 'small' | 'medium' | 'large'
-export type Symptom = 'bloating' | 'cramping' | 'burning'
 
 export interface Log {
   id?: number
   at: number // milliseconds since epoch
   type: number // Bristol type, 1 to 7
   color?: ColorKey
-  volume?: Volume
+  volume?: Volume // shown as "Size"
   minutes?: number // time taken, 1 to 180
   pain?: number // 0 (none) to 5. Logs saved before the 5-point scale were converted once.
-  symptoms?: Symptom[]
-  floating?: boolean
-  smelly?: boolean
+  /** Built-in symptom keys (see SYMPTOMS) and her own, which start with "c-". */
+  symptoms?: string[]
   urgency?: 0 | 1 | 2 // no longer asked for; kept so older logs and backups stay intact
-  blood?: boolean
   note?: string
-}
-
-/** A day she checked in without a bowel movement ("Nothing today"). */
-export interface Checkin {
-  day: string // YYYY-MM-DD
 }
 
 /** Usual colours first, light to dark. Green, red and black come after. */
@@ -39,11 +31,30 @@ export const VOLUMES: { key: Volume; label: string }[] = [
   { key: 'large', label: 'Large' },
 ]
 
-export const SYMPTOMS: { key: Symptom; label: string }[] = [
-  { key: 'bloating', label: 'Bloating' },
-  { key: 'cramping', label: 'Cramping' },
-  { key: 'burning', label: 'Burning' },
+export interface SymptomDef {
+  key: string
+  label: string
+  desc: string
+  /** Worth mentioning to a doctor. */
+  care?: boolean
+}
+
+export const SYMPTOMS: SymptomDef[] = [
+  { key: 'bloating', label: 'Bloating', desc: 'Your belly feels full, tight or swollen.' },
+  { key: 'cramping', label: 'Cramping', desc: 'Squeezing pain that comes and goes.' },
+  { key: 'burning', label: 'Burning', desc: 'A burning feeling while going or after.' },
+  { key: 'blood_paper', label: 'Blood on the paper', desc: 'Bright red, on the paper or in the water, not mixed in.', care: true },
+  { key: 'blood_stool', label: 'Blood in the stool', desc: 'Mixed in. It can look dark or like tar.', care: true },
+  { key: 'mucus', label: 'Mucus', desc: 'A clear or white slimy coating.' },
+  { key: 'straining', label: 'Straining', desc: 'You had to push hard to go.' },
+  { key: 'unfinished', label: 'Not finished', desc: 'It feels like you still need to go.' },
+  { key: 'urgent', label: 'Urgent', desc: 'You had to rush to get there.' },
+  { key: 'floating', label: 'Floating', desc: 'It floats instead of sinking.' },
+  { key: 'smelly', label: 'Very smelly', desc: 'A stronger smell than usual.' },
 ]
+
+/** Logs saved before symptoms had two kinds of blood. Shown, but not offered for new logs. */
+export const LEGACY_SYMPTOMS: SymptomDef[] = [{ key: 'blood', label: 'Blood seen', desc: 'Saved before the two kinds of blood were separate.', care: true }]
 
 export const MAX_MINUTES = 180
 
@@ -59,7 +70,8 @@ export const TYPES = [
 
 export const typeName = (n: number) => TYPES[n - 1]?.name ?? ''
 
-/** Types 3 to 5 are the usual middle range. Used only to colour the dots. */
+/** Types 3 to 5 are the usual middle range. */
 export const isMiddle = (n: number) => n >= 3 && n <= 5
 
-export const needsCare = (l: Partial<Log>) => !!l.blood || l.color === 'red' || l.color === 'black'
+const CARE_KEYS = new Set([...SYMPTOMS, ...LEGACY_SYMPTOMS].filter((s) => s.care).map((s) => s.key))
+export const needsCare = (l: Partial<Log>) => !!l.symptoms?.some((k) => CARE_KEYS.has(k)) || l.color === 'red' || l.color === 'black'

@@ -1,11 +1,11 @@
 import { db } from './db'
 import { dayKey } from './dates'
-import { COLORS, MAX_MINUTES, SYMPTOMS, type ColorKey, type Log, type Symptom, type Volume } from './types'
+import { COLORS, MAX_MINUTES, type ColorKey, type Log, type Volume } from './types'
+import { readSymptomPrefs, writeSymptomPrefs } from './symptoms'
 
 export async function exportBackup() {
   const logs = await db.logs.toArray()
-  const checkins = await db.checkins.toArray()
-  const body = JSON.stringify({ app: 'tide', version: 3, exportedAt: new Date().toISOString(), logs, checkins }, null, 2)
+  const body = JSON.stringify({ app: 'tide', version: 4, exportedAt: new Date().toISOString(), logs, symptoms: readSymptomPrefs() }, null, 2)
   const name = `tide-backup-${dayKey(Date.now())}.json`
   const file = new File([body], name, { type: 'application/json' })
 
@@ -37,23 +37,22 @@ function clean(raw: unknown, oldPain: boolean): Log | null {
     const p = Math.max(0, Math.round(r.pain))
     log.pain = Math.min(5, oldPain ? Math.ceil(p / 2) : p)
   }
-  if (Array.isArray(r.symptoms)) {
-    const keys = SYMPTOMS.map((s) => s.key)
-    const list = r.symptoms.filter((x): x is Symptom => keys.includes(x as Symptom))
-    if (list.length) log.symptoms = [...new Set(list)]
-  }
+  const sym = new Set<string>()
+  if (Array.isArray(r.symptoms)) r.symptoms.forEach((x) => typeof x === 'string' && /^[a-z_]+$|^c-[a-z0-9]+$/.test(x) && sym.add(x))
+  // Older backups kept these as separate yes or no fields.
+  if (r.blood === true) sym.add('blood')
+  if (r.floating === true) sym.add('floating')
+  if (r.smelly === true) sym.add('smelly')
+  if (sym.size) log.symptoms = [...sym]
   if (typeof r.minutes === 'number' && Number.isFinite(r.minutes) && r.minutes >= 1) log.minutes = Math.min(MAX_MINUTES, Math.round(r.minutes))
-  if (r.floating === true) log.floating = true
-  if (r.smelly === true) log.smelly = true
   if (r.urgency === 0 || r.urgency === 1 || r.urgency === 2) log.urgency = r.urgency
-  if (r.blood === true) log.blood = true
   if (typeof r.note === 'string' && r.note.trim()) log.note = r.note.slice(0, 1000)
   return log
 }
 
 /** Adds logs from a backup file. Logs already on the phone are kept, and duplicates are skipped. */
 export async function importBackup(file: File): Promise<number> {
-  let data: { app?: string; version?: number; logs?: unknown[]; checkins?: unknown[] }
+  let data: { app?: string; version?: number; logs?: unknown[]; symptoms?: { custom?: unknown[] } }
   try {
     data = JSON.parse(await file.text())
   } catch {
@@ -70,10 +69,12 @@ export async function importBackup(file: File): Promise<number> {
     }
   }
   await db.logs.bulkAdd(fresh)
-  // Older backups have no check-ins. Keep only well-formed dates.
-  const days = (Array.isArray(data.checkins) ? data.checkins : [])
-    .map((c) => (c as { day?: unknown })?.day)
-    .filter((d): d is string => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d))
-  await db.checkins.bulkPut(days.map((day) => ({ day })))
+  // Bring over her own symptoms, so the logs that use them keep their names.
+  const mine = readSymptomPrefs()
+  const extra = (Array.isArray(data.symptoms?.custom) ? data.symptoms.custom : [])
+    .filter((c): c is { key: string; label: string } => !!c && typeof (c as { key?: unknown }).key === 'string' && /^c-[a-z0-9]+$/.test((c as { key: string }).key) && typeof (c as { label?: unknown }).label === 'string')
+    .filter((c) => !mine.custom.some((m) => m.key === c.key))
+    .map((c) => ({ key: c.key, label: c.label.slice(0, 40) }))
+  if (extra.length) writeSymptomPrefs({ ...mine, custom: [...mine.custom, ...extra] })
   return fresh.length
 }

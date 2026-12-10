@@ -1,19 +1,30 @@
 import { useEffect, useState } from 'react'
 import { Dexie, liveQuery, type EntityTable } from 'dexie'
-import type { Checkin, Log } from './types'
+import type { Log } from './types'
 
 export const db = new Dexie('tide') as Dexie & {
   logs: EntityTable<Log, 'id'>
-  checkins: EntityTable<Checkin, 'day'>
 }
 db.version(1).stores({ logs: '++id, at' })
-// Version 2 adds "Nothing today" check-ins for the streak.
+// Version 2 added "Nothing today" check-ins for the streak.
 db.version(2).stores({ logs: '++id, at', checkins: 'day' })
-
-// Version 3 moves pain from a 0 to 10 slider to a 0 to 5 scale. Any pain she logged is kept, as 1 to 5.
+// Version 3 moved pain from a 0 to 10 slider to a 0 to 5 scale. Any pain she logged is kept, as 1 to 5.
 db.version(3).stores({ logs: '++id, at', checkins: 'day' }).upgrade((tx) =>
   tx.table('logs').toCollection().modify((l: { pain?: number }) => {
     if (typeof l.pain === 'number') l.pain = l.pain > 0 ? Math.min(5, Math.ceil(l.pain / 2)) : 0
+  }),
+)
+// Version 4 drops streaks and their check-ins, and folds blood, floating and smelly into the symptom list.
+db.version(4).stores({ logs: '++id, at', checkins: null }).upgrade((tx) =>
+  tx.table('logs').toCollection().modify((l: Log & { blood?: boolean; floating?: boolean; smelly?: boolean }) => {
+    const s = new Set(l.symptoms ?? [])
+    if (l.blood) s.add('blood')
+    if (l.floating) s.add('floating')
+    if (l.smelly) s.add('smelly')
+    delete l.blood
+    delete l.floating
+    delete l.smelly
+    if (s.size) l.symptoms = [...s]
   }),
 )
 
@@ -29,6 +40,3 @@ function useLive<T>(query: () => Promise<T>): T | null {
 
 /** All logs, newest first. Returns null until the first read finishes. */
 export const useLogs = () => useLive(() => db.logs.orderBy('at').reverse().toArray())
-
-/** The days she tapped "Nothing today". */
-export const useCheckins = () => useLive(async () => new Set((await db.checkins.toArray()).map((c) => c.day)))

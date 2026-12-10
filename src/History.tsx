@@ -1,24 +1,23 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Pebble } from './Pebbles'
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from './Icons'
+import { detailLine } from './Home'
 import { TopBar, type ProfilePrefs } from './Avatar'
 import { dayKey, longDay, timeStr } from './dates'
-import { COLORS, SYMPTOMS, VOLUMES, isMiddle, needsCare, typeName, type Log } from './types'
+import { COLORS, VOLUMES, needsCare, typeName, type Log } from './types'
 import { SOFT, SPRING, haptic, play } from './motion'
 
 const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 interface Props {
   logs: Log[]
-  checkins: Set<string>
   profile: ProfilePrefs
   onProfile: () => void
   onEdit: (l: Log) => void
   onAdd: (date: Date) => void
-  onToggleCheckin: (key: string) => void
 }
 
-export function History({ logs, checkins, profile, onProfile, onEdit, onAdd, onToggleCheckin }: Props) {
+export function History({ logs, profile, onProfile, onEdit, onAdd }: Props) {
   const now = new Date()
   const todayKey = dayKey(now)
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() })
@@ -117,12 +116,12 @@ export function History({ logs, checkins, profile, onProfile, onEdit, onAdd, onT
   const selDate = new Date(sy, sm - 1, sd)
   const selLogs = (byDay.get(sel) ?? []).slice().sort((a, b) => a.at - b.at)
   const selFuture = sel > todayKey
-  const selChecked = checkins.has(sel)
 
   return (
     <div className="screen">
       <TopBar profile={profile} onProfile={onProfile}>
-        <h1 className="title">History</h1>
+        <h1 className="title">Journal</h1>
+        <p className="lede">The details, when you need them.</p>
       </TopBar>
 
       <div className="mhead">
@@ -155,7 +154,7 @@ export function History({ logs, checkins, profile, onProfile, onEdit, onAdd, onT
           const key = dayKey(date)
           const list = byDay.get(key) ?? []
           const future = key > todayKey
-          const cls = ['cell', list.length ? 'has' : '', !list.length && checkins.has(key) ? 'nothing' : '', key === todayKey ? 'today' : '', sel === key ? 'sel' : '', future ? 'future' : ''].join(' ')
+          const cls = ['cell', list.length ? 'has' : '', key === todayKey ? 'today' : '', sel === key ? 'sel' : '', future ? 'future' : ''].join(' ')
           return (
             <button
               key={key}
@@ -166,24 +165,14 @@ export function History({ logs, checkins, profile, onProfile, onEdit, onAdd, onT
                 setSel(key)
               }}
               aria-pressed={sel === key}
-              aria-label={`${d} ${monthLabel}, ${list.length} log${list.length === 1 ? '' : 's'}${!list.length && checkins.has(key) ? ', nothing that day' : ''}`}
+              aria-label={`${d} ${monthLabel}, ${list.length} log${list.length === 1 ? '' : 's'}`}
             >
               <span className="num">{d}</span>
-              <span className="dots" aria-hidden="true">
-                {list.slice(0, 3).map((l, j) => (
-                  <i key={j} className={isMiddle(l.type) ? 'g' : 'y'} />
-                ))}
-              </span>
+              <span className="dots" aria-hidden="true">{list.length > 0 && <i />}</span>
             </button>
           )
         })}
         </div>
-      </div>
-
-      <div className="legend">
-        <span><i className="g" />Types 3 to 5</span>
-        <span><i className="y" />Other types</span>
-        <span><i className="dash" />Nothing that day</span>
       </div>
 
       <p className="monthline">
@@ -199,7 +188,7 @@ export function History({ logs, checkins, profile, onProfile, onEdit, onAdd, onT
       <section className="daypanel" key={sel} aria-label={longDay(selDate)} aria-live="polite">
         <h2>{longDay(selDate)}</h2>
         <p className="hint">
-          {selLogs.length === 0 ? (selChecked ? 'Marked as nothing that day.' : 'Nothing logged.') : `${selLogs.length} log${selLogs.length === 1 ? '' : 's'}`}
+          {selLogs.length === 0 ? 'Nothing logged.' : `${selLogs.length} log${selLogs.length === 1 ? '' : 's'}`}
         </p>
 
         {selLogs.map((l) => (
@@ -209,16 +198,11 @@ export function History({ logs, checkins, profile, onProfile, onEdit, onAdd, onT
               <div className="t">Type {l.type}, {typeName(l.type).toLowerCase()}</div>
               <div className="tm">{timeStr(l.at)}</div>
             </div>
-            {(l.color || l.volume || l.minutes || l.pain || l.symptoms?.length || l.blood || l.floating || l.smelly) && (
-              <div className="chips">
-                {l.color && <span className="chip small">{COLORS[l.color].label}</span>}
-                {l.volume && <span className="chip small">{VOLUMES.find((v) => v.key === l.volume)?.label} volume</span>}
-                {l.minutes && <span className="chip small">{l.minutes} min</span>}
-                {!!l.pain && <span className="chip small">Pain {l.pain}/5</span>}
-                {l.symptoms?.map((k) => <span key={k} className="chip small">{SYMPTOMS.find((x) => x.key === k)?.label}</span>)}
-                {l.blood && <span className="chip small on-berry">Blood</span>}
-                {l.floating && <span className="chip small">Floating</span>}
-                {l.smelly && <span className="chip small">Smelly</span>}
+            {(l.color || l.volume || detailLine(l)) && (
+              <div className="mini">
+                {detailLine(l).split(', ').filter(Boolean).map((t) => <span key={t}>{t}</span>)}
+                {l.color && <span>{COLORS[l.color].label}</span>}
+                {l.volume && <span>{VOLUMES.find((v) => v.key === l.volume)?.label} size</span>}
               </div>
             )}
             {l.note && <div className="entry-note">“{l.note}”</div>}
@@ -228,12 +212,7 @@ export function History({ logs, checkins, profile, onProfile, onEdit, onAdd, onT
 
         {!selFuture && (
           <div className="day-actions">
-            <button className="save yellow" onClick={() => onAdd(selDate)}><PlusIcon /> Add a log for this day</button>
-            {selLogs.length === 0 && (
-              <button className="ghost" onClick={() => onToggleCheckin(sel)}>
-                {selChecked ? 'Undo "nothing that day"' : 'Mark as nothing that day'}
-              </button>
-            )}
+            <button className="ghost" onClick={() => onAdd(selDate)}><PlusIcon /> Add a log for this day</button>
           </div>
         )}
       </section>

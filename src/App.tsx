@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { db, useCheckins, useLogs } from './db'
+import { useLogs } from './db'
 import { usePref } from './prefs'
 import { PebbleDefs } from './Pebbles'
 import { Home } from './Home'
@@ -10,22 +10,21 @@ import { LogSheet } from './LogSheet'
 import { Welcome } from './Welcome'
 import { Toaster } from './Toast'
 import { LockScreen } from './LockScreen'
-import { HistoryIcon, InsightsIcon, PlusIcon, TodayIcon } from './Icons'
+import { JournalIcon, PatternsIcon, SunriseIcon } from './Icons'
 import { getLock, type LockConfig } from './lock'
 import { reminderState } from './reminder'
 import { SOFT, SPRING, haptic, play, reduced } from './motion'
-import { computeStreak, weekDays } from './streak'
 import { dayKey } from './dates'
 import type { ProfilePrefs } from './Avatar'
 import type { Log } from './types'
 
 type Tab = 'home' | 'history' | 'insights'
-type Editor = { initial?: Log; defaultAt?: number; presetType?: number } | null
+type Editor = { initial?: Log; defaultAt?: number; presetType?: number; presetMinutes?: number } | null
 
 const TABS: [Tab, string, () => React.JSX.Element][] = [
-  ['home', 'Home', TodayIcon],
-  ['history', 'History', HistoryIcon],
-  ['insights', 'Insights', InsightsIcon],
+  ['home', 'Today', SunriseIcon],
+  ['history', 'Journal', JournalIcon],
+  ['insights', 'Patterns', PatternsIcon],
 ]
 const ORDER: Tab[] = ['home', 'history', 'insights']
 const PARALLAX = 0.22 // how far the screen underneath drifts while the Profile slides over it
@@ -40,15 +39,13 @@ function enterView(el: HTMLElement, dir: number) {
 
 export default function App() {
   const logs = useLogs()
-  const checkins = useCheckins()
   const [tab, setTab] = useState<Tab>('home')
   const [profileOpen, setProfileOpen] = useState(false)
   const [editor, setEditor] = useState<Editor>(null)
 
   const [name, setName] = usePref('name', '')
   const [avatarType, setAvatarType] = usePref('avatarType', '4')
-  const [avatarColor, setAvatarColor] = usePref('avatarColor', '#17323A')
-  const [showStreak, setShowStreak] = usePref('showStreak', '1')
+  const [avatarColor, setAvatarColor] = usePref('avatarColor', '#2F4A62')
   const [theme, setTheme] = usePref('theme', 'system')
   const [welcomed, setWelcomed] = usePref('welcomed', '')
 
@@ -89,13 +86,9 @@ export default function App() {
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [])
 
-  const todayKey = dayKey(Date.now())
-  const loggedDays = useMemo(() => new Set((logs ?? []).map((l) => dayKey(l.at))), [logs])
-  const checkinDays = useMemo(() => checkins ?? new Set<string>(), [checkins])
-  const streak = useMemo(() => computeStreak(new Set([...loggedDays, ...checkinDays]), todayKey), [loggedDays, checkinDays, todayKey])
-  const week = useMemo(() => weekDays(todayKey, loggedDays, checkinDays, streak), [todayKey, loggedDays, checkinDays, streak])
+  const daysLogged = useMemo(() => new Set((logs ?? []).map((l) => dayKey(l.at))).size, [logs])
 
-  const ready = logs !== null && checkins !== null
+  const ready = logs !== null
   const mainRef = useRef<HTMLElement>(null)
   const layerRef = useRef<HTMLDivElement>(null)
   const navRef = useRef<HTMLElement>(null)
@@ -289,8 +282,6 @@ export default function App() {
     return () => ro.disconnect()
   }, [tab, ready])
 
-  const toggleCheckinFor = (key: string) => (checkinDays.has(key) ? db.checkins.delete(key) : db.checkins.put({ day: key }))
-
   // Adding to a past day: keep the current time of day, but on that date.
   const defaultForDay = (date: Date) => {
     if (dayKey(date) === dayKey(Date.now())) return undefined
@@ -302,7 +293,6 @@ export default function App() {
 
   const since = logs && logs.length ? Math.min(...logs.map((l) => l.at)) : null
   const reminderNudge = reminderState() === 'ready' && !localStorage.getItem('tide.reminderTime')
-  const showFab = tab === 'home'
 
   return (
     <>
@@ -317,36 +307,23 @@ export default function App() {
                   profile={profile}
                   onProfile={openProfile}
                   onEdit={(l) => setEditor({ initial: l })}
-                  onQuick={(type) => setEditor({ presetType: type })}
-                  showStreak={showStreak === '1'}
-                  streak={streak}
-                  week={week}
-                  checkedToday={checkinDays.has(todayKey)}
-                  onToggleCheckin={() => toggleCheckinFor(todayKey)}
+                  onLog={(m) => setEditor({ presetMinutes: m })}
                   reminderNudge={reminderNudge}
                 />
               </div>
               <div className="view" hidden={tab !== 'history'}>
                 <History
                   logs={logs}
-                  checkins={checkinDays}
                   profile={profile}
                   onProfile={openProfile}
                   onEdit={(l) => setEditor({ initial: l })}
                   onAdd={(date) => setEditor({ defaultAt: defaultForDay(date) })}
-                  onToggleCheckin={toggleCheckinFor}
                 />
               </div>
               <div className="view" hidden={tab !== 'insights'}>
                 <Insights logs={logs} profile={profile} onProfile={openProfile} active={tab === 'insights' && !profileOpen} />
               </div>
             </main>
-
-            {showFab && (
-              <button className="fab" onClick={() => setEditor({})} inert={profileOpen}>
-                <PlusIcon /> Log
-              </button>
-            )}
 
             <nav className="tabs" aria-label="Main" ref={navRef} inert={profileOpen}>
               <span className="pill" ref={pillRef} aria-hidden="true" />
@@ -365,11 +342,9 @@ export default function App() {
                   setProfile={setProfile}
                   theme={theme}
                   setTheme={setTheme}
-                  showStreak={showStreak === '1'}
-                  setShowStreak={(v) => setShowStreak(v ? '1' : '0')}
                   count={logs.length}
+                  days={daysLogged}
                   since={since}
-                  streak={streak}
                   lock={lock}
                   onLockChange={setLock}
                   onBack={closeProfile}
@@ -379,10 +354,11 @@ export default function App() {
 
             {editor && (
               <LogSheet
-                key={editor.initial?.id ?? `new-${editor.presetType ?? ''}`}
+                key={editor.initial?.id ?? `new-${editor.presetType ?? ''}-${editor.presetMinutes ?? ''}`}
                 initial={editor.initial}
                 defaultAt={editor.defaultAt}
                 presetType={editor.presetType}
+                presetMinutes={editor.presetMinutes}
                 onClose={() => setEditor(null)}
               />
             )}

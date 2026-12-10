@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide: a calmer, simpler redesign</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,system-ui,'Segoe UI',sans-serif;background:#ECEAE4;color:#20302A;padding:32px 14px 70px;display:flex;flex-direction:column;align-items:center;gap:30px}
+.page-h{font-family:ui-serif,'Iowan Old Style','New York',Georgia,serif;font-weight:500;font-size:30px;text-align:center}
+.sub{color:#4E5B54;max-width:680px;text-align:center;font-size:15px;line-height:1.5;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:24px;justify-content:center}
+.cell{width:353px}
+.tag{font-size:13px;font-weight:600;color:#4E5B54;margin:0 4px 7px}
+.note{font-size:13.5px;color:#4E5B54;margin:9px 4px 0;line-height:1.45}
+.sec-h{font-family:ui-serif,'Iowan Old Style',Georgia,serif;font-weight:500;font-size:22px}
+
+/* themes */
+.moss{--bg:#F6F2EA;--card:#FFFDF8;--line:#E3DED2;--ink:#20302A;--ink2:#5E6B63;--acc:#2E4A40;--on:#F6F2EA;--soft:#E6E9DE;--tab:rgba(255,253,248,.86);--care:#8E3B2F;--careBg:#F4E4DE}
+.mossdark{--bg:#111815;--card:#18211D;--line:#27342E;--ink:#E7ECE6;--ink2:#A3B0A8;--acc:#A9C4B3;--on:#12201A;--soft:#1F2A25;--tab:rgba(24,33,29,.86);--care:#F0B4A6;--careBg:#3A2622}
+.stone{--bg:#F3F4F2;--card:#FFFFFF;--line:#DEE2E0;--ink:#1E2A33;--ink2:#5B6670;--acc:#2F4A62;--on:#F3F4F2;--soft:#E4E9EC;--tab:rgba(255,255,255,.86);--care:#8E3B2F;--careBg:#F4E4DE}
+
+.phone{width:353px;height:760px;border-radius:38px;overflow:hidden;position:relative;background:var(--bg);color:var(--ink);box-shadow:0 18px 44px rgba(32,48,42,.16),0 0 0 1px rgba(0,0,0,.06)}
+.scr{position:absolute;inset:0;padding:50px 20px 0;overflow:hidden}
+.serif{font-family:ui-serif,'Iowan Old Style','New York',Georgia,serif;font-weight:500;letter-spacing:-.01em;font-variant-numeric:lining-nums}
+.muted{color:var(--ink2)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.date{font-size:14px;color:var(--ink2)}
+.av{width:38px;height:38px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.av svg{width:26px;height:26px}
+h1.big{font-size:34px;line-height:1.08;margin-top:14px}
+.lede{font-size:16px;color:var(--ink2);margin-top:6px}
+.cta{margin-top:22px;height:54px;border-radius:27px;background:var(--acc);color:var(--on);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:17px}
+.cta svg,.btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.timer{margin-top:12px;display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;border-radius:22px;background:var(--soft)}
+.timer .play{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.timer .play svg{width:18px;height:18px;fill:var(--acc)}
+.timer b{display:block;font-size:26px;line-height:1}
+.timer span{font-size:14.5px;color:var(--ink2);font-weight:500}
+.timer .stop{margin-left:auto;height:40px;padding:0 16px;border-radius:20px;background:var(--acc);color:var(--on);font-weight:600;font-size:14.5px;display:grid;place-items:center}
+.card{margin-top:14px;padding:16px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.card-h{display:flex;justify-content:space-between;align-items:baseline}
+.card-h b{font-size:16px;font-weight:600}
+.card-h span{font-size:13.5px;color:var(--ink2)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);margin-top:12px;text-align:center;font-size:12.5px;color:var(--ink2)}
+.week i{display:block;width:22px;height:22px;border-radius:50%;margin:6px auto;border:1.5px solid var(--line)}
+.week i.on{background:var(--acc);border-color:var(--acc)}
+.week i.today{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink2)}
+.foot{font-size:13px;color:var(--ink2);margin-top:8px}
+.list-h{margin-top:22px;font-size:22px}
+.entry{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.entry:last-child{border-bottom:0}
+.entry .pb{width:42px;height:42px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
+.entry .pb svg{width:30px;height:30px}
+.entry b{font-weight:600;font-size:15.5px;display:block}
+.entry small{font-size:13.5px;color:var(--ink2)}
+.entry .tm{margin-left:auto;font-size:14px;color:var(--ink2)}
+.tabs{position:absolute;left:16px;right:16px;bottom:16px;height:62px;display:flex;padding:6px;border-radius:31px;background:var(--tab);border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:0 8px 22px rgba(0,0,0,.08);z-index:3}
+.tabs div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;color:var(--ink2);border-radius:25px;font-weight:500}
+.tabs .on{background:var(--soft);color:var(--ink);font-weight:600}
+.tabs svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fadebot::after{content:'';position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,var(--bg) 70%);z-index:2}
+
+/* sheets */
+.dim{position:absolute;inset:0;background:rgba(10,18,14,.42);z-index:4}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:52px;background:var(--card);border-radius:30px 30px 0 0;z-index:5;padding:10px 20px 20px;display:flex;flex-direction:column}
+.sheet.short{top:auto}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sh-top{display:flex;justify-content:space-between;align-items:center}
+.pill{height:40px;padding:0 16px;border-radius:20px;background:var(--soft);display:inline-flex;align-items:center;font-size:15px;font-weight:500}
+.pill.x{width:40px;padding:0;justify-content:center}
+.pill.x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+h2.t{font-size:28px;margin-top:14px}
+.when{display:flex;gap:8px;margin-top:10px}
+.hero{margin-top:18px;border-radius:24px;background:var(--soft);padding:20px 16px 16px;text-align:center}
+.hero svg.big{width:150px;height:110px}
+.hero .nm{font-size:22px;margin-top:6px}
+.hero .ds{font-size:14.5px;color:var(--ink2);margin-top:3px}
+.hero .lnk{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px}
+.strip span{aspect-ratio:1;border-radius:14px;display:grid;place-items:center;border:1.5px solid transparent}
+.strip span.sel{border-color:var(--acc);background:var(--card)}
+.strip svg{width:30px;height:30px}
+.strip-l{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-top:6px;padding:0 4px}
+.btn{height:54px;border-radius:27px;background:var(--acc);color:var(--on);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:17px;margin-top:auto}
+.helper{font-size:13px;color:var(--ink2);text-align:center;margin:10px 0 10px}
+.ent-h{display:flex;gap:14px;align-items:center;margin-top:16px}
+.ent-h .pb{width:58px;height:58px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.ent-h .pb svg{width:42px;height:42px}
+.ent-h small{font-size:14px;color:var(--ink2)}
+.ent-h div b{display:block;font-size:26px}
+.saved{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--acc);margin-top:16px}
+.saved svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{height:44px;padding:0 16px 0 12px;border-radius:22px;border:1.5px solid var(--line);display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500}
+.chip svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.chip.set{background:var(--soft);border-color:transparent}
+.chip.set em{font-style:normal;color:var(--ink2);font-weight:400}
+.notebox{margin-top:16px;border-radius:18px;border:1.5px solid var(--line);padding:12px 14px;min-height:80px;color:var(--ink2);font-size:15px}
+.sym{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.sym div{display:flex;gap:12px;align-items:center;padding:12px 12px 12px 14px;border-radius:18px;background:var(--bg)}
+.sym div.on{background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.sym p{flex:1;font-size:14px;color:var(--ink2);line-height:1.35}
+.sym p b{display:block;color:var(--ink);font-size:15.5px;font-weight:600;margin-bottom:1px}
+.sym i{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center}
+.sym .on i{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.sym i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.sym .add{background:transparent;border:1.5px dashed var(--line);justify-content:center;font-weight:600;font-size:15px;color:var(--ink)}
+.care{margin-top:8px;padding:10px 12px;border-radius:14px;background:var(--careBg);color:var(--care);font-size:13.5px;line-height:1.4}
+.ruler{margin-top:22px;text-align:center}
+.ruler b{font-size:40px}
+.ticks{display:flex;justify-content:center;gap:16px;margin-top:14px;align-items:flex-end;height:44px}
+.ticks i{width:3px;height:22px;border-radius:2px;background:var(--line)}
+.ticks i.mid{height:34px;background:var(--ink2)}
+.ticks i.sel{height:44px;width:4px;background:var(--acc)}
+.quick{display:flex;gap:6px;justify-content:center;margin-top:18px}
+.quick span{height:40px;padding:0 12px;white-space:nowrap;border-radius:20px;background:var(--soft);display:grid;place-items:center;font-size:14.5px;font-weight:500}
+.quick span.on{background:var(--acc);color:var(--on)}
+/* journal */
+.cal{margin-top:16px;padding:14px 12px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.cal-top{display:flex;justify-content:space-between;align-items:center;padding:0 6px}
+.cal-top b{font-size:16px;font-weight:600}
+.cal-top svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.grid7{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin-top:10px;row-gap:4px}
+.grid7 .wd{font-size:12px;color:var(--ink2);padding-bottom:4px}
+.grid7 .d{height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14.5px;border-radius:14px;margin:0 2px;position:relative}
+.grid7 .d.has{background:var(--soft);font-weight:600}
+.grid7 .d.has::after{content:'';width:5px;height:5px;border-radius:50%;background:var(--acc);margin-top:2px}
+.grid7 .d.sel{background:var(--acc);color:var(--on)}
+.grid7 .d.sel::after{background:var(--on)}
+.grid7 .d.fut{color:var(--ink2);opacity:.55}
+.dayh{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px}
+.dayh b{font-size:19px}
+.dayh span{font-size:13.5px;color:var(--ink2)}
+.mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.mini span{font-size:12.5px;padding:3px 9px;border-radius:10px;background:var(--soft);color:var(--ink)}
+.sw{display:flex;gap:12px;margin-top:16px}
+.sw i{display:block;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <symbol id="t1" viewBox="0 0 64 64"><g fill="#8A7A68"><circle cx="18" cy="42" r="8"/><circle cx="34" cy="28" r="8"/><circle cx="46" cy="44" r="8"/><circle cx="31" cy="46" r="6"/></g></symbol>
+ <symbol id="t2" viewBox="0 0 64 64"><path fill="#927F6B" d="M8 38C6 28 18 24 24 28 28 21 38 21 42 28 52 26 59 34 55 43 51 51 38 51 32 47 26 53 11 51 8 38Z"/></symbol>
+ <symbol id="t3" viewBox="0 0 64 64"><rect x="7" y="22" width="50" height="22" rx="11" fill="#9C8770"/><path d="M20 24v8M30 26v10M42 24v9M50 30v6" stroke="#7a6853" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="t4" viewBox="0 0 64 64"><path fill="#A68F75" d="M8 40C7 29 20 25 32 31 44 37 52 29 57 26 61 35 55 49 40 49 28 49 14 54 8 40Z"/><path d="M16 38c6-5 14-4 20 0" stroke="#fff" stroke-opacity=".3" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="t5" viewBox="0 0 64 64"><g fill="#B09A7E"><ellipse cx="17" cy="38" rx="10" ry="9"/><ellipse cx="34" cy="26" rx="10" ry="9"/><ellipse cx="46" cy="42" rx="10" ry="9"/></g></symbol>
+ <symbol id="t6" viewBox="0 0 64 64"><path fill="#BBA68A" d="M6 40C4 32 10 28 14 28 14 20 24 17 28 22 33 14 44 18 44 26 52 24 58 32 54 38 60 44 54 52 46 50 42 57 32 56 28 51 20 56 10 52 12 46 6 44 6 42 6 40Z"/></symbol>
+ <symbol id="t7" viewBox="0 0 64 64"><path fill="#C4B193" d="M4 46C8 40 14 44 18 40 24 34 30 42 36 38 42 34 48 42 54 40 60 38 62 46 58 50 48 54 34 52 24 54 12 56 2 52 4 46Z"/><path fill="#C4B193" d="M22 30c3-5 4-8 4-8s3 5 4 8c1 4-8 4-8 0ZM42 26c2-3 3-6 3-6s2 4 3 6c1 3-6 3-6 0Z"/></symbol>
+</defs></svg>
+
+<div>
+  <h1 class="page-h">Tide, calmer and simpler</h1>
+  <p class="sub">Part 1: the Moss colours, serif headings, no streaks, two-step logging, symptoms with explanations, a duration timer and the Journal. Shown at iPhone size in light and dark, plus one Stone colour variant. Names and numbers are placeholders. Nothing here is in the real app yet.</p>
+</div>
+<div id="app" style="display:flex;flex-direction:column;gap:34px;align-items:center;width:100%"></div>
+
+<script>
+const peb=(n,c='')=>`<svg class="${c}" viewBox="0 0 64 64"><use href="#t${n}"/></svg>`;
+const plus='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+const plusC='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>';
+const chk='<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+const x='<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+const icToday='<svg viewBox="0 0 24 24"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 7V4M5.6 10.6 3.8 8.8M18.4 10.6l1.8-1.8"/></svg>';
+const icJournal='<svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 3.5v17M12.5 8h3"/></svg>';
+const icPatterns='<svg viewBox="0 0 24 24"><path d="M6 20v-6M12 20V6M18 20v-9M4 20h16"/></svg>';
+const tabs=(on)=>`<div class="tabs">${[['Today',icToday],['Journal',icJournal],['Patterns',icPatterns]].map(([t,i])=>`<div class="${t===on?'on':''}">${i}${t}</div>`).join('')}</div>`;
+const avatar=`<div class="av">${peb(4)}</div>`;
+const D=['F','S','S','M','T','W','T'];
+
+function today({running=false}={}){
+  const week=D.map((d,i)=>`<div>${d}<i class="${[0,1,3,4,6].includes(i)?'on':''} ${i===6?'today':''}"></i>${4+i}</div>`).join('');
+  const timer=running
+    ?`<div class="timer"><div class="play"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></div><div><b class="serif">3:42</b><span>Timing</span></div><div class="stop">Stop and log</div></div>`
+    :`<div class="timer"><div class="play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></div><div><b class="serif">0:00</b><span>Start a timer</span></div></div>`;
+  return `<div class="phone"><div class="scr">
+    <div class="top"><div class="date">Thursday, 10 December</div>${avatar}</div>
+    <h1 class="big serif">Good morning,<br>Layla.</h1>
+    <div class="lede">Note what happened. Patterns come later.</div>
+    <div class="cta">${plus}Log a movement</div>
+    ${timer}
+    <div class="card"><div class="card-h"><b>Last 7 days</b><span>6 logs</span></div>
+      <div class="week">${week}</div>
+      <div class="foot">An empty day means nothing was logged, not that nothing happened.</div></div>
+    <h3 class="list-h serif">Today</h3>
+    <div class="entry"><div class="pb">${peb(4)}</div><div><b>Type 4, smooth and soft</b><small>Bloating, 4 min</small></div><span class="tm">7:40 AM</span></div>
+  </div>${tabs('Today')}</div>`;
+}
+
+function logStep1(){
+  return `<div class="phone"><div class="scr">${''}</div><div class="dim"></div>
+  <div class="sheet"><div class="grab"></div>
+    <div class="sh-top"><span class="pill x">${x}</span><span></span></div>
+    <h2 class="t serif">How was it?</h2>
+    <div class="when"><span class="pill">Thu, 10 Dec</span><span class="pill">9:14 AM</span><span class="pill">4 min</span></div>
+    <div class="hero">${peb(4,'big')}<div class="nm serif">Type 4</div><div class="ds">Smooth and soft, like a sausage</div><a class="lnk">What do the 7 types mean?</a></div>
+    <div class="strip">${[1,2,3,4,5,6,7].map(n=>`<span class="${n===4?'sel':''}">${peb(n)}</span>`).join('')}</div>
+    <div class="strip-l"><span>Harder</span><span>Looser</span></div>
+    <div class="helper">You can add symptoms and more after saving.</div>
+    <div class="btn">Save</div>
+  </div></div>`;
+}
+
+function logStep2(){
+  return `<div class="phone"><div class="scr"></div><div class="dim"></div>
+  <div class="sheet"><div class="grab"></div>
+    <div class="sh-top"><span></span><span class="pill">Done</span></div>
+    <div class="ent-h"><div class="pb">${peb(4)}</div><div><small>Thu, 10 Dec at 9:14 AM</small><b class="serif">Type 4</b></div></div>
+    <div class="saved">${chk}Saved. Add more if you like.</div>
+    <div class="chips">
+      <span class="chip set">${chk}Bloating <em>+1</em></span>
+      <span class="chip">${plusC}Colour</span>
+      <span class="chip">${plusC}Size</span>
+      <span class="chip">${plusC}Pain</span>
+      <span class="chip set">${chk}4 min <em>timer</em></span>
+    </div>
+    <div class="notebox">Add a note</div>
+    <div class="btn" style="background:transparent;color:var(--ink);border:1.5px solid var(--line)">Delete this log</div>
+  </div></div>`;
+}
+
+function symptoms(){
+  const S=[['Bloating','Your belly feels full, tight or swollen.',true],['Cramping','Squeezing pain that comes and goes.',false],['Blood on the paper','Bright red, on the paper or in the water, not mixed in.',true],['Blood in the stool','Mixed in. It can look dark or like tar.',false],['Mucus','A clear or white slimy coating.',false],['Straining','You had to push hard to go.',false]];
+  return `<div class="phone"><div class="scr"></div><div class="dim"></div>
+  <div class="sheet"><div class="grab"></div>
+    <div class="sh-top"><span class="pill">Cancel</span><span class="pill" style="background:var(--acc);color:var(--on)">Save</span></div>
+    <h2 class="t serif">Symptoms</h2>
+    <div class="sym">${S.map(([t,d,on])=>`<div class="${on?'on':''}"><p><b>${t}</b>${d}</p><i>${on?chk:''}</i></div>`).join('')}
+    </div>
+    <div class="care">Blood is worth mentioning to a doctor, especially if it happens again.</div>
+  </div></div>`;
+}
+
+function duration(){
+  return `<div class="phone"><div class="scr"></div><div class="dim"></div>
+  <div class="sheet short"><div class="grab"></div>
+    <div class="sh-top"><span class="pill">Cancel</span><span class="pill" style="background:var(--acc);color:var(--on)">Save</span></div>
+    <h2 class="t serif">Time taken</h2>
+    <div class="ruler"><b class="serif">4 min</b>
+      <div class="ticks">${[0,1,2,3,4,5,6,7,8,9,10].map(i=>`<i class="${i===4?'sel':(i%5===0?'mid':'')}"></i>`).join('')}</div></div>
+    <div class="quick">${['2','5','10','15','30'].map(v=>`<span class="${v==='5'?'':''}">${v} min</span>`).join('')}</div>
+    <div class="helper" style="margin-bottom:16px">Slide the ruler or tap a quick choice. The timer fills this in for you.</div>
+  </div></div>`;
+}
+
+function journal(){
+  const days=[];for(let i=0;i<1;i++)days.push('<div></div>');
+  const has=[1,2,3,5,6,8,9,10];
+  let cells='';for(let i=0;i<1;i++)cells+='<div></div>';
+  for(let d=1;d<=31;d++)cells+=`<div class="d ${d===10?'sel':(has.includes(d)?'has':'')} ${d>10?'fut':''}">${d}</div>`;
+  return `<div class="phone fadebot"><div class="scr">
+    <div class="top"><div class="date">December</div>${avatar}</div>
+    <h1 class="big serif">Journal</h1>
+    <div class="lede">The details, when you need them.</div>
+    <div class="cal"><div class="cal-top"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><b>December 2026</b><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+      <div class="grid7">${['M','T','W','T','F','S','S'].map(d=>`<div class="wd">${d}</div>`).join('')}${cells}</div></div>
+    <div class="dayh"><b class="serif">Thursday, 10 Dec</b><span>2 logs</span></div>
+    <div class="entry"><div class="pb">${peb(4)}</div><div><b>Type 4, smooth and soft</b><div class="mini"><span>Bloating</span><span>4 min</span></div></div><span class="tm">7:40 AM</span></div>
+    <div class="entry"><div class="pb">${peb(6)}</div><div><b>Type 6, mushy</b><div class="mini"><span>Cramping</span><span>Pain 2/5</span></div></div><span class="tm">1:05 PM</span></div>
+  </div>${tabs('Journal')}</div>`;
+}
+
+const cell=(cls,tag,html,note='')=>`<div class="cell"><div class="tag">${tag}</div><div class="${cls}">${html}</div>${note?`<div class="note">${note}</div>`:''}</div>`;
+const sec=(t,cells)=>`<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px"><h2 class="sec-h">${t}</h2><div class="row">${cells}</div></div>`;
+
+document.getElementById('app').innerHTML=
+ sec('Light, Moss',
+  cell('moss','1. Today',today(),'No streak. One main button, a timer, and the last 7 days as quiet circles. Filled means she logged that day; empty only means nothing was logged.')+
+  cell('moss','2. Today, timer running',today({running:true}),'She starts the timer when she sits down. "Stop and log" opens the log with the time already filled in.')+
+  cell('moss','3. Log, step one',logStep1(),'Only the type, date and time. A big picture of the chosen type, with the 7 pebbles below to switch. Save right away.'))+
+ sec('Light, Moss (continued)',
+  cell('moss','4. Log, step two: add more',logStep2(),'After saving, everything else is optional. Each chip opens a small picker. Chosen ones fill in.')+
+  cell('moss','5. Symptoms, with explanations',symptoms(),'Each symptom says what it means, so the two kinds of blood are not mixed up. She can add her own symptoms in Settings.')+
+  cell('moss','6. Time taken',duration(),'A ruler she can slide, plus quick choices. Filled in automatically when she used the timer.'))+
+ sec('Dark, Moss',
+  cell('mossdark','Today',today())+
+  cell('mossdark','Log, step two',logStep2())+
+  cell('mossdark','Journal',journal()))+
+ sec('Journal, and the Stone colours for comparison',
+  cell('moss','7. Journal',journal(),'Calendar with a dot on days with logs. Tapping a day lists its logs and their details underneath.')+
+  cell('stone','Today in Stone',today(),'The same layout in cooler grey with an ink-blue accent, for comparison.'));
+</script>
+</body>
+</html>
