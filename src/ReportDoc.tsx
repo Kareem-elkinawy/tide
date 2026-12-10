@@ -1,14 +1,14 @@
 import { dayKey, fromInput } from './dates'
-import { COLORS, LEGACY_SYMPTOMS, SYMPTOMS, TYPES, VOLUMES, type Log } from './types'
+import { COLORS, LEGACY_SYMPTOMS, SYMPTOMS, VOLUMES, type Log } from './types'
 import { symptomLabel, type SymptomPrefs } from './symptoms'
 import { foodLabel, type ContextPrefs, type DayContext } from './context'
 
 const CARE = new Set([...SYMPTOMS, ...LEGACY_SYMPTOMS].filter((s) => s.care).map((s) => s.key))
-const dm = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
-const dmy = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
-const dayLong = (t: number) => new Date(t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
-const hm = (t: number) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
+export const dm = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+export const dmy = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+export const dayLong = (t: number) => new Date(t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
+export const hm = (t: number) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+export const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
 const dates = (ts: number[]) => ts.slice(-4).map(dm).join(', ') + (ts.length > 4 ? ' and earlier' : '')
 
 export interface ReportInput {
@@ -23,7 +23,7 @@ export interface ReportInput {
   cp: ContextPrefs
 }
 
-/** Everything the report says, worked out once for the preview and the printout. */
+/** Everything the report says, worked out once for the preview and the PDF. */
 export function reportData({ logs, days, start, end, sp, cp }: ReportInput) {
   const sorted = [...logs].sort((a, b) => a.at - b.at)
   const span = Math.max(1, Math.round((new Date(end).setHours(0, 0, 0, 0) - new Date(start).setHours(0, 0, 0, 0)) / 864e5) + 1)
@@ -107,7 +107,7 @@ export function reportData({ logs, days, start, end, sp, cp }: ReportInput) {
   }
 }
 
-function details(l: Log, sp: SymptomPrefs) {
+export function details(l: Log, sp: SymptomPrefs) {
   return [
     ...(l.symptoms ?? []).map((k) => ({ t: symptomLabel(k, sp), care: CARE.has(k) })),
     ...(l.color ? [{ t: COLORS[l.color].label, care: l.color === 'red' || l.color === 'black' }] : []),
@@ -130,17 +130,20 @@ function Head({ title, sub, side }: { title: string; sub: string; side: string }
   )
 }
 
-/** The A4 report. Page 1 is the summary; the next pages hold notes and every log. */
-export function ReportDoc(props: ReportInput & { onlyFirst?: boolean }) {
-  const { start, end, name, includeName, listAll, sp, cp, onlyFirst } = props
+/** The line under the title: her name if she chose to include it, and the dates. */
+export const who = ({ start, end, name, includeName }: ReportInput, span: number) => (includeName && name ? `${name}  |  ` : '') + `${dmy(start)} to ${dmy(end)} (${plural(span, 'day')})`
+
+/** A preview of page 1 of the PDF, drawn in the page. The PDF itself is made in reportPdf.ts. */
+export function ReportDoc(props: ReportInput) {
+  const { cp } = props
   const d = reportData(props)
-  const who = (includeName && name ? `${name}  |  ` : '') + `${dmy(start)} to ${dmy(end)} (${plural(d.span, 'day')})`
+  const whoText = who(props, d.span)
   const made = `Made with Tide on ${dmy(Date.now())}. Kept by the patient on her phone.`
 
   return (
     <div className="rdoc">
       <section className="rd-page">
-        <Head title="Bowel diary" sub={who} side={made} />
+        <Head title="Bowel diary" sub={whoText} side={made} />
 
         <div className="rd-sum">
           <div><b>{d.sorted.length}</b><span>bowel movements logged</span></div>
@@ -228,47 +231,6 @@ export function ReportDoc(props: ReportInput & { onlyFirst?: boolean }) {
         <footer className="rd-foot">A record kept by the patient, not a diagnosis. Types follow the Bristol stool scale.</footer>
       </section>
 
-      {!onlyFirst && (listAll || d.notes.length > 0) && (
-        <section className="rd-page rd-more">
-          <Head title={listAll ? 'Notes and every log' : 'Notes'} sub={who} side="Newest first" />
-          {d.notes.length > 0 && (
-            <>
-              <h2 className="rd-s">Notes</h2>
-              <table className="rd-notes">
-                <tbody>
-                  {d.notes.map((l) => (
-                    <tr key={l.id}><td>{dm(l.at)}</td><td>{l.note}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-            </>
-          )}
-          {listAll && (
-            <>
-              <h2 className="rd-s">All logs <small>{plural(d.sorted.length, 'log')} in this period</small></h2>
-              <table className="rd-log">
-                <thead><tr><th>Date</th><th>Time</th><th>Type</th><th>Details</th></tr></thead>
-                <tbody>
-                  {[...d.sorted].reverse().map((l) => (
-                    <tr key={l.id}>
-                      <td>{dayLong(l.at)}</td>
-                      <td>{hm(l.at)}</td>
-                      <td>{l.type}</td>
-                      <td>
-                        {details(l, sp).map((x, i) => (
-                          <span key={i} className={x.care ? 'flag' : ''}>{i ? ', ' : ''}{x.t}</span>
-                        ))}
-                        {!details(l, sp).length && <span className="rd-none">{TYPES[l.type - 1].name}</span>}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </>
-          )}
-          <footer className="rd-foot">A record kept by the patient, not a diagnosis.</footer>
-        </section>
-      )}
     </div>
   )
 }

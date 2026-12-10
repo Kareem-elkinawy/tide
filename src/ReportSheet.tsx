@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { Sheet } from './Sheet'
 import { Seg } from './Seg'
 import { WarnIcon } from './Icons'
@@ -7,13 +6,14 @@ import { daysAgoStart, dayKey, fromInput, toInput } from './dates'
 import type { Log } from './types'
 import { useSymptomPrefs } from './symptoms'
 import { useContextPrefs, type DayContext } from './context'
-import { exportCsv } from './backup'
+import { exportCsv, shareFile } from './backup'
+import { reportFileName, reportPdf } from './reportPdf'
 import { ReportDoc } from './ReportDoc'
 import { usePref } from './prefs'
 
 type R = '30' | '90' | 'custom'
 
-/** Choose a range and what to include, see page 1, then print it, save it as a PDF, or export a spreadsheet. */
+/** Choose a range and what to include, see page 1, then save it as a PDF or export a spreadsheet. */
 export function ReportSheet({ logs, days, name, onClose }: { logs: Log[]; days: Map<string, DayContext>; name: string; onClose: () => void }) {
   const sp = useSymptomPrefs()
   const cp = useContextPrefs()
@@ -42,13 +42,14 @@ export function ReportSheet({ logs, days, name, onClose }: { logs: Log[]; days: 
   const inRange = bad ? [] : logs.filter((l) => l.at >= start && l.at <= end)
   const input = { logs: inRange, days, start, end, name, includeName: withName === '1', listAll: listAll === '1', sp, cp }
 
-  const print = () => {
+  const savePdf = () => {
     setMsg('')
     if (!inRange.length) return setMsg('There are no logs in this range yet.')
     try {
-      window.print()
+      const file = new File([reportPdf(input) as BlobPart], reportFileName(start, end), { type: 'application/pdf' })
+      void shareFile(file).catch(() => setMsg('The PDF could not be shared. Try again.'))
     } catch {
-      setMsg('Printing is not available here. Try Export CSV instead.')
+      setMsg('The PDF could not be made. Try Export CSV instead.')
     }
   }
 
@@ -82,23 +83,17 @@ export function ReportSheet({ logs, days, name, onClose }: { logs: Log[]; days: 
           <p className="grp-title">Page 1 preview</p>
           <div className="rd-thumb" ref={thumb} aria-hidden="true">
             <div style={{ transform: `scale(${scale})` }}>
-              <ReportDoc {...input} onlyFirst />
+              <ReportDoc {...input} />
             </div>
           </div>
-          <p className="helper">Made on this phone. Nothing is uploaded. Print or PDF opens the phone's print screen, where you can also save a PDF or send it.</p>
+          <p className="helper">Made on this phone. Nothing is uploaded. Save PDF opens the share menu, where you can save it to Files or send it to your doctor.</p>
           {msg && <p className="err" role="alert">{msg}</p>}
         </div>
         <div className="savebar two">
           <button className="ghost" onClick={() => void exportCsv(start, end)} disabled={bad}>Export CSV</button>
-          <button className="save" onClick={print} disabled={bad}>Print or PDF</button>
+          <button className="save" onClick={savePdf} disabled={bad}>Save PDF</button>
         </div>
       </Sheet>
-      {createPortal(
-        <div className="print-only" aria-hidden="true">
-          <ReportDoc {...input} />
-        </div>,
-        document.body,
-      )}
     </>
   )
 }
