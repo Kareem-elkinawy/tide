@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide: doctor report redesign</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,system-ui,'Segoe UI',Roboto,sans-serif;background:#D9DDE0;color:#1E2A33;padding:32px 16px 60px;display:flex;flex-direction:column;align-items:center;gap:28px}
+.intro{max-width:760px;text-align:center}
+.intro h1{font-family:ui-serif,'New York','Iowan Old Style',Georgia,serif;font-weight:500;font-size:30px}
+.intro p{color:#3F4A53;font-size:15px;line-height:1.5;margin-top:6px}
+.page{width:794px;height:1123px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.18);padding:56px 60px 48px;position:relative;display:flex;flex-direction:column;font-size:12.5px;line-height:1.45}
+.page > *{flex-shrink:0}
+.serif{font-family:ui-serif,'New York','Iowan Old Style',Georgia,serif;font-weight:500;font-variant-numeric:lining-nums}
+header{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:16px;border-bottom:2px solid #1E2A33}
+header h2{font-size:30px;line-height:1.1}
+header .who{font-size:13px;color:#3F4A53;margin-top:4px}
+header .meta{text-align:right;font-size:11.5px;color:#56616B;line-height:1.5}
+header .meta b{display:block;color:#1E2A33;font-size:14px;font-weight:600}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:20px;border:1px solid #D5DBDF;border-radius:10px;overflow:hidden}
+.sum div{padding:12px 14px;border-left:1px solid #D5DBDF}
+.sum div:first-child{border-left:0}
+.sum b{display:block;font-size:26px;line-height:1.1}
+.sum span{font-size:11.5px;color:#56616B}
+.flag{margin-top:18px;border:1.5px solid #A3362B;border-radius:10px;padding:12px 16px}
+.flag h3{font-size:13px;font-weight:700;color:#8A2F25;text-transform:none;display:flex;align-items:center;gap:6px}
+.flag h3 svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.flag ul{margin:6px 0 0;padding-left:18px}
+.flag li{margin-top:2px}
+h3.s{font-size:13px;font-weight:700;margin-top:16px;padding-bottom:5px;border-bottom:1px solid #D5DBDF;display:flex;justify-content:space-between;align-items:baseline}
+h3.s small{font-weight:400;color:#56616B;font-size:11px}
+.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:28px}
+.bars{margin-top:8px}
+.bar{display:grid;grid-template-columns:54px 1fr 30px;align-items:center;gap:8px;height:18px}
+.bar i{display:block;height:9px;border-radius:2px;background:#2F4A62}
+.bar .tr{background:#EEF1F3;border-radius:2px;height:9px}
+.bar em{font-style:normal;text-align:right;color:#3F4A53}
+.bar.mid span{font-weight:600}
+.key{font-size:10.5px;color:#56616B;margin-top:6px}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th{text-align:left;font-weight:600;font-size:11px;color:#56616B;padding:4px 6px;border-bottom:1px solid #D5DBDF}
+td{padding:3px 6px;border-bottom:1px solid #EEF1F3;vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.f td{color:#8A2F25;font-weight:600}
+.cal{display:grid;grid-template-columns:52px repeat(7,1fr);gap:2px;margin-top:8px;font-size:10.5px}
+.cal .h{color:#56616B;text-align:center}
+.cal .wk{color:#56616B;align-self:center}
+.cal .d{height:15px;font-size:9px;border-radius:3px;background:#EEF1F3;display:grid;place-items:center;font-size:10px;color:#1E2A33}
+.cal .d.c1{background:#B9C7D3}.cal .d.c2{background:#6F87A0;color:#fff}.cal .d.c3{background:#2F4A62;color:#fff}
+.cal .d.p{box-shadow:inset 0 -3px 0 #B5576A}
+.legend{display:flex;gap:14px;margin-top:6px;font-size:10.5px;color:#56616B;align-items:center}
+.legend i{display:inline-block;width:12px;height:10px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.ctx{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.ctx div{background:#F4F6F7;border-radius:8px;padding:8px 10px}
+.ctx b{display:block;font-size:16px}
+.ctx span{font-size:11px;color:#56616B}
+footer{margin-top:auto;padding-top:12px;border-top:1px solid #D5DBDF;display:flex;justify-content:space-between;font-size:10.5px;color:#56616B}
+.notes td:first-child{width:74px;color:#56616B;white-space:nowrap}
+.log td{font-size:11.5px}
+.log td:nth-child(1){width:78px;color:#56616B}
+.log td:nth-child(2){width:46px}
+.log td:nth-child(3){width:40px}
+.cap{width:794px;font-size:14px;color:#3F4A53;line-height:1.5}
+.cap b{color:#1E2A33}
+.phone{width:393px;border-radius:38px;background:#fff;box-shadow:0 18px 44px rgba(32,48,42,.16);padding:24px 20px;font-size:15px}
+.phone h4{font-family:ui-serif,Georgia,serif;font-weight:500;font-size:26px}
+.opt{display:flex;justify-content:space-between;align-items:center;min-height:52px;border-bottom:1px solid #E3E7EA}
+.sw{width:50px;height:30px;border-radius:15px;background:#2F4A62;position:relative}.sw::after{content:'';position:absolute;top:3px;left:23px;width:24px;height:24px;border-radius:50%;background:#fff}
+.sw.off{background:#DCE1E4}.sw.off::after{left:3px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:#E7EBEE;border-radius:14px;padding:3px;margin-top:14px}
+.seg span{text-align:center;padding:10px 0;border-radius:11px;font-size:14.5px}.seg span.on{background:#2F4A62;color:#fff;font-weight:600}
+.thumb{margin-top:14px;height:200px;border-radius:12px;background:#F3F4F2;overflow:hidden;display:flex;justify-content:center;padding-top:14px}
+.thumb .mini{transform:scale(.28);transform-origin:top center;margin-bottom:-800px}
+.btns{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:16px}
+.btns span{height:52px;border-radius:26px;display:grid;place-items:center;font-weight:600}
+.btns span:first-child{border:1.5px solid #DCE1E4}.btns span:last-child{background:#2F4A62;color:#fff}
+.row{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1 class="serif">Doctor report, redesigned</h1>
+  <p>A proper A4 document instead of the phone preview. Page 1 is the summary a doctor reads in a minute. Page 2 lists every log. Black and ink-blue only, so it prints well in black and white. Sample data. Nothing here is in the real app yet.</p>
+</div>
+
+<!-- PAGE 1 -->
+<div class="page">
+  <header>
+    <div><h2 class="serif">Bowel diary</h2><div class="who">Layla &nbsp;|&nbsp; 11 September to 10 December 2026 (91 days)</div></div>
+    <div class="meta"><b>Summary</b>Made with Tide on 10 Dec 2026<br>Kept by the patient on her phone</div>
+  </header>
+
+  <div class="sum">
+    <div><b class="serif">74</b><span>bowel movements logged</span></div>
+    <div><b class="serif">0.8</b><span>per day on average</span></div>
+    <div><b class="serif">63 <small style="font-size:14px;color:#56616B">/ 91</small></b><span>days with at least one log</span></div>
+    <div><b class="serif">Type 4</b><span>most common (31 of 74)</span></div>
+  </div>
+
+  <div class="flag">
+    <h3><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.01"/></svg>Worth discussing</h3>
+    <ul>
+      <li><b>Blood on the paper</b> 2 times: 3 Nov, 21 Nov</li>
+      <li><b>Black colour</b> once: 28 Oct</li>
+      <li><b>Pain 4 or 5 out of 5</b> 3 times: 14 Oct, 2 Nov, 21 Nov</li>
+    </ul>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h3 class="s">Stool types <small>Bristol scale</small></h3>
+      <div class="bars">
+        <div class="bar"><span>Type 1</span><div class="tr"><i style="width:6%"></i></div><em>2</em></div>
+        <div class="bar"><span>Type 2</span><div class="tr"><i style="width:16%"></i></div><em>5</em></div>
+        <div class="bar mid"><span>Type 3</span><div class="tr"><i style="width:35%"></i></div><em>11</em></div>
+        <div class="bar mid"><span>Type 4</span><div class="tr"><i style="width:100%"></i></div><em>31</em></div>
+        <div class="bar mid"><span>Type 5</span><div class="tr"><i style="width:45%"></i></div><em>14</em></div>
+        <div class="bar"><span>Type 6</span><div class="tr"><i style="width:26%"></i></div><em>8</em></div>
+        <div class="bar"><span>Type 7</span><div class="tr"><i style="width:10%"></i></div><em>3</em></div>
+      </div>
+      <p class="key">1 to 2: hard. 3 to 5: in the usual range. 6 to 7: loose.</p>
+    </div>
+    <div>
+      <h3 class="s">Symptoms <small>times logged, last seen</small></h3>
+      <table>
+        <tr><th>Symptom</th><th style="text-align:right">Times</th><th>Last</th></tr>
+        <tr><td>Bloating</td><td class="n">18</td><td>8 Dec</td></tr>
+        <tr><td>Cramping</td><td class="n">9</td><td>5 Dec</td></tr>
+        <tr><td>Straining</td><td class="n">5</td><td>30 Nov</td></tr>
+        <tr><td>Not finished</td><td class="n">4</td><td>27 Nov</td></tr>
+        <tr class="f"><td>Blood on the paper</td><td class="n">2</td><td>21 Nov</td></tr>
+        <tr><td>Mucus</td><td class="n">1</td><td>12 Oct</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3 class="s">Logs per day <small>last 13 weeks, newest at the bottom</small></h3>
+  <div class="cal" id="cal"></div>
+  <div class="legend"><span><i style="background:#EEF1F3"></i>none logged</span><span><i style="background:#B9C7D3"></i>1</span><span><i style="background:#6F87A0"></i>2</span><span><i style="background:#2F4A62"></i>3 or more</span><span><i style="background:#fff;box-shadow:inset 0 -3px 0 #B5576A"></i>period</span></div>
+
+  <div class="cols" style="margin-top:2px">
+    <div>
+      <h3 class="s">Other details</h3>
+      <table>
+        <tr><td>Pain</td><td>Logged 12 times. Mostly 1 to 2 out of 5, highest 5.</td></tr>
+        <tr><td>Time taken</td><td>About 6 minutes on average, longest 25.</td></tr>
+        <tr><td>Colour</td><td>Mostly brown. Black once (28 Oct).</td></tr>
+        <tr><td>Size</td><td>Mostly medium.</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3 class="s">Daily context <small>41 days filled in</small></h3>
+      <div class="ctx">
+        <div><b class="serif">9</b><span>nights of poor sleep</span></div>
+        <div><b class="serif">6</b><span>high-stress days</span></div>
+        <div><b class="serif">12</b><span>period days</span></div>
+      </div>
+      <p class="key" style="margin-top:8px">Most logged foods: coffee (24 days), dairy (17), spicy (9).</p>
+    </div>
+  </div>
+
+  <footer><span>A record kept by the patient, not a diagnosis. Types follow the Bristol stool scale.</span><span>Page 1 of 2</span></footer>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page">
+  <header>
+    <div><h2 class="serif" style="font-size:22px">Bowel diary: notes and every log</h2><div class="who">Layla &nbsp;|&nbsp; 11 September to 10 December 2026</div></div>
+    <div class="meta"><b>Details</b>Newest first</div>
+  </header>
+  <h3 class="s" style="margin-top:16px">Notes</h3>
+  <table class="notes">
+    <tr><td>21 Nov</td><td>After a spicy dinner. Cramps for an hour, bright red on the paper.</td></tr>
+    <tr><td>3 Nov</td><td>Straining, bright red on paper.</td></tr>
+    <tr><td>28 Oct</td><td>Took iron tablets this week.</td></tr>
+  </table>
+  <h3 class="s">All logs <small>74 in this period</small></h3>
+  <table class="log" id="log"><tr><th>Date</th><th>Time</th><th>Type</th><th>Details</th></tr></table>
+  <footer><span>A record kept by the patient, not a diagnosis.</span><span>Page 2 of 2</span></footer>
+</div>
+
+<div class="cap"><b>In the app.</b> The report sheet stays short: pick the range, choose whether to include your name, see a small preview of page 1, then Print or PDF. On iPhone the print screen can also save the PDF to Files or send it.</div>
+<div class="row">
+  <div class="phone">
+    <h4>Doctor report</h4>
+    <div class="seg"><span>30 days</span><span class="on">90 days</span><span>Custom</span></div>
+    <div class="opt" style="margin-top:8px"><span>Include my name</span><span class="sw"></span></div>
+    <div class="opt"><span>List every log (adds a page)</span><span class="sw"></span></div>
+    <div class="thumb"><div class="mini" id="mini"></div></div>
+    <p style="font-size:13.5px;color:#56616B;text-align:center;margin-top:10px">Made on this phone. Nothing is uploaded.</p>
+    <div class="btns"><span>Export CSV</span><span>Print or PDF</span></div>
+  </div>
+</div>
+
+<script>
+// calendar: 13 weeks
+const cal = document.getElementById('cal');
+cal.innerHTML = '<div></div>' + ['M','T','W','T','F','S','S'].map(d => `<div class="h">${d}</div>`).join('');
+const seed = [1,0,2,1,1,0,1, 1,1,0,2,1,1,0, 0,1,1,1,3,1,1, 1,2,1,0,1,1,1, 1,1,1,0,2,1,0, 1,0,1,1,1,2,1, 2,1,1,0,1,1,1, 1,1,2,1,0,1,1, 0,1,1,1,1,2,1, 1,1,0,1,1,1,2, 1,2,1,1,0,1,1, 1,1,1,2,1,0,1, 1,0,1,1,2,1,1];
+const period = new Set([10,11,12,13, 38,39,40,41, 66,67,68,69]);
+const start = new Date(2026, 8, 7);
+for (let w = 0; w < 13; w++) {
+  const d0 = new Date(start); d0.setDate(d0.getDate() + w * 7);
+  cal.innerHTML += `<div class="wk">${d0.getDate()} ${d0.toLocaleDateString('en-GB',{month:'short'})}</div>`;
+  for (let i = 0; i < 7; i++) { const k = w * 7 + i, v = seed[k] ?? 0, d = new Date(start); d.setDate(d.getDate() + k);
+    cal.innerHTML += `<div class="d c${Math.min(3, v)} ${period.has(k) ? 'p' : ''}">${d.getDate()}</div>` }
+}
+// log table
+const det = ['Bloating','', 'Cramping, pain 2/5','5 min','Bloating, dairy day','','Straining, 12 min','Brown, medium',''];
+let rows = '';
+for (let i = 0; i < 26; i++) { const d = new Date(2026, 11, 10 - Math.floor(i * 0.9)); const t = [4,4,3,5,4,6,4,2,5][i % 9];
+  rows += `<tr><td>${d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</td><td>${['07:40','08:15','13:05','19:30','09:10'][i % 5]}</td><td>${t}</td><td>${i === 17 ? '<b style="color:#8A2F25">Blood on the paper</b>, straining, note' : det[i % 9]}</td></tr>` }
+rows += `<tr><td colspan="4" style="color:#56616B;padding-top:8px">The list continues on the next page when there are more logs.</td></tr>`;
+document.getElementById('log').innerHTML += rows;
+// mini preview of page 1
+document.getElementById('mini').appendChild(document.querySelector('.page').cloneNode(true));
+</script>
+</body>
+</html>

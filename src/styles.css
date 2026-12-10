@@ -704,3 +704,36 @@ textarea { background: var(--bg); border-color: var(--line); border-radius: 18px
 .confirm .ghost { height: 48px; border-radius: 24px; }
 .confirm .del-all { height: 48px; border-radius: 24px; background: var(--danger); color: var(--bg); font-weight: 600; font-size: 16px; text-align: center; }
 .confirm .cancel { height: 48px; border-radius: 24px; font-weight: 600; font-size: 16px; text-align: center; }
+
+/* ===== One spacing system: 20 page margin, 16 inside cards, 12 between related items, 24 between sections ===== */
+:root { --m: 20px; --pad: 16px; --gap: 12px; --sec: 24px; }
+.screen { padding-left: var(--m); padding-right: var(--m); }
+main { padding-bottom: calc(var(--tabs-h) + var(--bar-bottom) + var(--sec)); }
+.layer { padding-bottom: calc(var(--safe-bottom) + var(--sec)); }
+.sheet { padding-left: var(--m); padding-right: var(--m); }
+.sheet-body { padding-bottom: var(--sec); }
+.grp-title, .msg, .info, .version, .legend, .monthline, .small-note { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+.grp-title { margin-top: var(--sec); margin-bottom: 8px; }
+.cta, .list-h { margin-top: var(--sec); }
+.card, .ctx-card, .timer, .link-card2, .tiles, .remind, .stats3, .entry, .danger-card { margin-top: var(--gap); }
+.card, .entry, .tiles > div, .stats3 > div { padding: var(--pad); }
+.ctx-card, .link-card2 { padding: 12px var(--pad); }
+.timer { padding: 10px var(--pad) 10px 10px; }
+.tiles, .stats3 { gap: var(--gap); }
+/* The calendar keeps 8 at the sides so each day stays at least 44 points wide to tap. */
+.cal { padding: var(--pad) 8px; }
+.mhead { margin: var(--gap) 0 var(--gap); }
+.legend, .monthline { margin-top: var(--gap); }
+.daypanel { margin-top: var(--sec); padding-top: var(--sec); }
+.ctx-line { margin-top: var(--gap); }
+.seg.wide { margin-top: var(--pad); margin-bottom: 0; }
+.small-note { margin-top: 8px; }
+.version { margin-top: var(--sec); }
+.grp-l { flex-wrap: wrap; gap: 4px 12px; }
+.avatar-btn { padding: 0; display: grid; place-items: center; }
+
+/* Focus rings are never cut off: sheet content scrolls in an area that reaches the sheet's edges, with the
+   20-point margin inside it, and rows that fill a rounded card draw their ring inside themselves. */
+.sheet-body { margin: -6px calc(-1 * var(--m)) 0; padding: 6px var(--m) var(--sec); }
+.set-card :focus-visible, .set-card:focus-within .ctl:focus-visible { outline-offset: -3px; border-radius: 16px; }
+.set-card input:focus-visible { outline-offset: -3px; }

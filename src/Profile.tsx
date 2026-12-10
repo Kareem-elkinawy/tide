@@ -144,13 +144,13 @@ export function Profile({ profile, setProfile, theme, setTheme, count, days, con
           {rState === 'ready' ? (
             <div className="set-card">
               <button className="ctl" role="switch" aria-checked={rOn} onClick={toggleReminder} disabled={busy}>
-                <span>Daily reminder<small>A notification from Tide</small></span>
+                <span>Daily reminder<small>{rOn ? `Every day at ${clock(rTime || DEFAULT_TIME)}` : 'Off'}</small></span>
                 <span className="switch" aria-hidden="true" data-on={rOn} />
               </button>
-              <label className="ctl">
+              {rOn && <label className="ctl">
                 <span>Time</span>
                 <input className="box" type="time" value={rTime || DEFAULT_TIME} onChange={(e) => changeTime(e.target.value)} />
-              </label>
+              </label>}
               {rOn && (
                 <button className="act" onClick={() => run(async () => (await sendTestReminder(), 'Test sent. It should arrive in a few seconds.'))} disabled={busy}>
                   <span className="ic"><BellIcon /></span>

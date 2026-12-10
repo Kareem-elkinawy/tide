@@ -27,7 +27,7 @@ export function TopBar({ children, profile, onProfile }: { children: ReactNode; 
     <div className="topbar">
       <div className="topbar-main">{children}</div>
       <button className="avatar-btn" onClick={onProfile} aria-label="Open your profile">
-        <Avatar type={profile.type} color={profile.color} />
+        <Avatar type={profile.type} color={profile.color} size={44} />
       </button>
     </div>
   )
