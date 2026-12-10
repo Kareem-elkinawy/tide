@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { db } from './db'
 import { Sheet } from './Sheet'
 import { TypesGuide } from './TypesGuide'
-import { Pebble, TypeTag } from './Pebbles'
+import { Pebble } from './Pebbles'
 import { showToast } from './Toast'
 import { CheckIcon, PlusCircleIcon, WarnIcon } from './Icons'
 import { COLORS, TYPES, VOLUMES, needsCare, type Log } from './types'
@@ -61,10 +61,9 @@ function TypeHero({ type, onGuide }: { type: number | null; onGuide: () => void 
   return (
     <div className="hero" aria-live="polite">
       {t ? <Pebble n={t.n} size={96} /> : <span className="hero-empty" aria-hidden="true" />}
-      <h3>{t ? `Type ${t.n}` : 'Pick the closest pebble'}</h3>
-      {t && <TypeTag n={t.n} />}
-      <p>{t ? t.desc : 'Harder ones are on the left, looser ones on the right.'}</p>
-      <button className="link" onClick={onGuide}>What do the 7 types mean?</button>
+      <h3>{t ? `Type ${t.n}` : 'Pick a type'}</h3>
+      {t && <p className="hero-name">{t.name}</p>}
+      <button className="link hero-link" onClick={onGuide}>What do the 7 types mean?</button>
     </div>
   )
 }
@@ -181,7 +180,6 @@ export function LogSheet({ initial, defaultAt, presetType, presetMinutes, onClos
               <TypeStrip type={type} onPick={(n) => { setType(n); setTypeErr(false) }} invalid={typeErr && !type} />
             </div>
             {typeErr && !type && <div className="err" id="type-err" role="alert"><WarnIcon />Pick a type to save this log.</div>}
-            <p className="helper">You can add symptoms and more after saving.</p>
           </div>
           <div className="savebar">
             <button className="save" onClick={saveNew}>Save</button>

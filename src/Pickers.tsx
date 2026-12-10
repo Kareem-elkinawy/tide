@@ -11,7 +11,7 @@ interface P<T> {
   onClose: () => void
 }
 
-/** Symptoms she can tick, each with a short explanation. */
+/** Symptoms she can tick: just the names. */
 export function SymptomSheet({ value, onSave, onClose }: P<string[]>) {
   const prefs = useSymptomPrefs()
   const [sel, setSel] = useState<string[]>(value)
@@ -24,7 +24,6 @@ export function SymptomSheet({ value, onSave, onClose }: P<string[]>) {
   return (
     <Sheet label="Symptoms" onClose={onClose} dirty={!same}>
       <div className="sheet-body">
-        <p className="hint">Tick any you noticed. You can add your own in your profile.</p>
         <div className="sym-list">
           {all.map((s) => {
             const on = sel.includes(s.key)
@@ -38,7 +37,6 @@ export function SymptomSheet({ value, onSave, onClose }: P<string[]>) {
               >
                 <span className="sym-t">
                   <b>{s.label}</b>
-                  {s.desc && <small>{s.desc}</small>}
                 </span>
                 <span className="tick" aria-hidden="true">{on && <CheckIcon />}</span>
               </button>
@@ -95,17 +93,41 @@ export function SizeSheet(p: P<Volume | undefined>) {
   return <OneOf {...p} title="Size" options={VOLUMES.map((v) => ({ v: v.key, label: v.label }))} />
 }
 
+/** Pain as a slider from 0 (none) to 5 (worst), with a dash for each number. It snaps to whole numbers. */
 export function PainSheet({ value, onSave, onClose }: P<number>) {
+  const [pain, setPain] = useState(value)
   return (
-    <OneOf<number>
-      value={value}
-      onSave={(v) => onSave(v ?? 0)}
-      onClose={onClose}
-      title="Pain"
-      hint="How much did it hurt? 1 is mild, 5 is the worst."
-      round
-      options={[0, 1, 2, 3, 4, 5].map((n) => ({ v: n, label: n === 0 ? 'None' : String(n) }))}
-    />
+    <Sheet label="Pain" onClose={onClose} dirty={pain !== value}>
+      <div className="sheet-body">
+        <p className="pain-big" aria-hidden="true">{pain === 0 ? 'None' : <>{pain} <small>out of 5</small></>}</p>
+        <div className="pain">
+          <input
+            type="range"
+            min={0}
+            max={5}
+            step={1}
+            value={pain}
+            aria-label="Pain"
+            aria-valuetext={pain === 0 ? 'None' : `${pain} out of 5`}
+            style={{ '--pct': `${pain * 20}%` } as React.CSSProperties}
+            onChange={(e) => {
+              const v = Number(e.target.value)
+              if (v !== pain) haptic()
+              setPain(v)
+            }}
+          />
+          <div className="pain-ticks" aria-hidden="true">
+            {[0, 1, 2, 3, 4, 5].map((n) => (
+              <button key={n} tabIndex={-1} className={n === pain ? 'on' : ''} onClick={() => { if (n !== pain) haptic(); setPain(n) }}>{n}</button>
+            ))}
+          </div>
+          <div className="pain-ends" aria-hidden="true"><span>None</span><span>Worst</span></div>
+        </div>
+      </div>
+      <div className="savebar">
+        <button className="save" onClick={() => onSave(pain)}>Save</button>
+      </div>
+    </Sheet>
   )
 }
 
