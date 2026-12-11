@@ -1,14 +1,28 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Pebble } from './Pebbles'
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from './Icons'
-import { detailLine } from './Home'
+import { symptomLabel } from './symptoms'
 import { contextTags, useContextPrefs, type DayContext } from './context'
 import { TopBar, type ProfilePrefs } from './Avatar'
 import { dayKey, longDay, timeStr } from './dates'
 import { COLORS, VOLUMES, needsCare, typeName, type Log } from './types'
 import { SOFT, SPRING, haptic, play } from './motion'
 
-const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+const WEEK_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
+/** A log's details as one plain sentence, for example "Bloating, pain 2 of 5, 6 minutes, brown, medium size". */
+function details(l: Log) {
+  const bits = [
+    ...(l.symptoms ?? []).map((k) => symptomLabel(k)),
+    l.pain ? `pain ${l.pain} of 5` : '',
+    l.minutes ? `${l.minutes} minute${l.minutes === 1 ? '' : 's'}` : '',
+    l.color ? COLORS[l.color].label.toLowerCase() : '',
+    l.volume ? `${VOLUMES.find((v) => v.key === l.volume)?.label.toLowerCase()} size` : '',
+  ].filter(Boolean)
+  const t = bits.join(', ')
+  return t ? t[0].toUpperCase() + t.slice(1) : ''
+}
 
 interface Props {
   logs: Log[]
@@ -96,13 +110,6 @@ export function History({ logs, profile, onProfile, onEdit, onAdd, days, onConte
   const atCurrentMonth = ym.y === now.getFullYear() && ym.m === now.getMonth()
   const monthLabel = new Date(ym.y, ym.m, 1).toLocaleDateString(undefined, { month: 'long' })
 
-  const prefix = `${ym.y}-${String(ym.m + 1).padStart(2, '0')}-`
-  const monthLogs = logs.filter((l) => dayKey(l.at).startsWith(prefix))
-  const monthDays = new Set(monthLogs.map((l) => dayKey(l.at))).size
-  const counts = new Array(8).fill(0)
-  monthLogs.forEach((l) => counts[l.type]++)
-  const common = counts.indexOf(Math.max(...counts))
-
   const go = (delta: number) => {
     const d = new Date(ym.y, ym.m + delta, 1)
     slide.current = delta
@@ -128,6 +135,7 @@ export function History({ logs, profile, onProfile, onEdit, onAdd, days, onConte
         <p className="lede">The details, when you need them.</p>
       </TopBar>
 
+      {/* Month, year, Today (only away from this month) and the arrows, all on one line. */}
       <div className="mhead">
         <h2>
           {monthLabel} <small>{ym.y}</small>
@@ -145,8 +153,8 @@ export function History({ logs, profile, onProfile, onEdit, onAdd, days, onConte
 
       <div className="cal">
         <div className="cal-head" aria-hidden="true">
-          {WEEK.map((d) => (
-            <div key={d}>{d}</div>
+          {WEEK.map((d, i) => (
+            <div key={i} title={WEEK_LONG[i]}>{d}</div>
           ))}
         </div>
         <div className="cal-cells" ref={cells}>
@@ -173,70 +181,53 @@ export function History({ logs, profile, onProfile, onEdit, onAdd, days, onConte
               aria-label={`${d} ${monthLabel}, ${list.length} log${list.length === 1 ? '' : 's'}${period ? ', period' : ''}`}
             >
               <span className="num">{d}</span>
-              <span className="dots" aria-hidden="true">{list.length > 0 && <i />}</span>
+              <span className="dots" aria-hidden="true">{list.slice(0, 2).map((_, j) => <i key={j} />)}</span>
             </button>
           )
         })}
         </div>
       </div>
 
-      <div className="legend">
-        <span><i className="g" />Logged</span>
-        {cprefs.cycle && <span><i className="per" />Period</span>}
-      </div>
-
-      <p className="monthline">
-        {monthLogs.length === 0 ? (
-          'Nothing logged this month.'
-        ) : (
-          <>
-            <b>{monthLogs.length} log{monthLogs.length === 1 ? '' : 's'}</b> on {monthDays} day{monthDays === 1 ? '' : 's'}. Most common: type {common}, {typeName(common).toLowerCase()}.
-          </>
-        )}
-      </p>
-
       <section className="daypanel" key={sel} aria-label={longDay(selDate)} aria-live="polite">
-        <h2>{longDay(selDate)}</h2>
-        <p className="hint">
-          {selLogs.length === 0 ? 'Nothing logged.' : `${selLogs.length} log${selLogs.length === 1 ? '' : 's'}`}
-        </p>
+        <div className="day-head">
+          <h2>{longDay(selDate)}</h2>
+          <span>{selLogs.length === 0 ? 'Nothing logged' : `${selLogs.length} log${selLogs.length === 1 ? '' : 's'}`}</span>
+        </div>
 
         {!selFuture && (
           <button className="ctx-line" onClick={() => onContext(sel)}>
+            <span className="ctx-dot" aria-hidden="true"><MoonIcon /></span>
             {contextTags(days.get(sel), cprefs).length ? (
-              <span className="tags">{contextTags(days.get(sel), cprefs).map((t) => <span key={t}>{t}</span>)}</span>
+              <span>{contextTags(days.get(sel), cprefs).map((t, i) => (i ? t.toLowerCase() : t)).join(', ')}</span>
             ) : (
-              <span className="muted">Add a little context for this day</span>
+              <span className="muted">Add a little context</span>
             )}
             <span className="sr">. Change context</span>
           </button>
         )}
 
         {selLogs.map((l) => (
-          <button key={l.id} className="entry" onClick={() => onEdit(l)} aria-label={`Edit log at ${timeStr(l.at)}`}>
-            <div className="top">
-              <Pebble n={l.type} size={44} />
-              <div className="t">Type {l.type}, {typeName(l.type).toLowerCase()}</div>
-              <div className="tm">{timeStr(l.at)}</div>
-            </div>
-            {(l.color || l.volume || detailLine(l)) && (
-              <div className="mini">
-                {detailLine(l).split(', ').filter(Boolean).map((t) => <span key={t}>{t}</span>)}
-                {l.color && <span>{COLORS[l.color].label}</span>}
-                {l.volume && <span>{VOLUMES.find((v) => v.key === l.volume)?.label} size</span>}
-              </div>
-            )}
-            {l.note && <div className="entry-note">“{l.note}”</div>}
-            {needsCare(l) && <div className="entry-care">Worth mentioning to a doctor.</div>}
+          <button key={l.id} className="entry" onClick={() => onEdit(l)} aria-label={`Type ${l.type} at ${timeStr(l.at)}. Edit`}>
+            <span className="ent-ic"><Pebble n={l.type} size={40} /></span>
+            <span className="ent-m">
+              <span className="ent-r"><b>Type {l.type}, {typeName(l.type).toLowerCase()}</b><time>{timeStr(l.at)}</time></span>
+              {details(l) && <span className="ent-d">{details(l)}</span>}
+              {l.note && <span className="entry-note">“{l.note}”</span>}
+              {needsCare(l) && <span className="entry-care">Worth mentioning to a doctor.</span>}
+            </span>
           </button>
         ))}
 
         {!selFuture && (
-          <div className="day-actions">
-            <button className="ghost" onClick={() => onAdd(selDate)}><PlusIcon /> Add a log for this day</button>
-          </div>
+          <button className="add-day" onClick={() => onAdd(selDate)}><PlusIcon /> Add a log for this day</button>
         )}
       </section>
     </div>
   )
 }
+
+const MoonIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" />
+  </svg>
+)

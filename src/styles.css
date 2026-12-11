@@ -860,3 +860,81 @@ main { padding-bottom: calc(var(--tabs-h) + var(--bar-bottom) + var(--sec)); }
 /* ---- "How was it?": just the icon, the number and the short name. ---- */
 .hero-name { font-size: 15px; color: var(--ink2); margin-top: 1px; }
 .hero .hero-link { font-size: 14px; font-weight: 400; color: var(--ink2); margin-top: 10px; }
+
+/* ---- Journal, roomier: the calendar sits on the page, one line for the month, bigger round days. ---- */
+.mhead { gap: 8px; margin: var(--sec) 0 14px; }
+.mhead h2 { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 26px; line-height: 1.15; }
+.mhead h2 small { font-size: 15px; margin-left: 2px; }
+.today-chip { flex: none; min-height: 40px; padding: 0 14px; border-radius: 20px; background: var(--paper); color: var(--acc); box-shadow: 0 0 0 1px var(--line); }
+.mnav { margin-left: 0; flex: none; gap: 8px; }
+.mnav button { width: 44px; height: 44px; }
+.cal, .cal { background: none; border: 0; border-radius: 0; padding: 0; }
+.cal-head { gap: 0; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+.cal-head div { font-size: 13px; font-weight: 500; }
+.cal-cells { gap: 8px 0; }
+.cell { width: 44px; height: 44px; margin: 0 auto; border-radius: 50%; gap: 2px; font-size: 16px; padding-top: 2px; }
+.cell .dots { display: flex; gap: 3px; height: 4px; }
+.cell .dots i { width: 4px; height: 4px; }
+.cal-cells .hl { border-radius: 50%; }
+.cell.today { box-shadow: inset 0 0 0 1.5px var(--ink2); }
+.cell.period { box-shadow: inset 0 -3px 0 #C27A84; }
+.cell.period.today { box-shadow: inset 0 0 0 1.5px var(--ink2), inset 0 -3px 0 #C27A84; }
+.daypanel { margin-top: var(--sec); padding-top: 0; border-top: 0; }
+.day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.day-head h2 { font-size: 24px; }
+.day-head span { flex: none; color: var(--ink2); font-size: 15px; }
+.ctx-line { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 0; min-height: 44px; border: 0; border-radius: 0; font-size: 15px; color: var(--ink2); background: none; }
+.ctx-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--paper); color: var(--ink2); display: grid; place-items: center; flex: none; }
+.daypanel .entry { display: flex; gap: 14px; align-items: flex-start; text-align: left; margin-top: var(--gap); padding: 16px; border-radius: 20px; border: 0; background: var(--paper); }
+.ent-ic { width: 48px; height: 48px; border-radius: 14px; background: var(--tile); display: grid; place-items: center; flex: none; }
+.ent-m { flex: 1; min-width: 0; display: block; }
+.ent-r { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.ent-r b { font-size: 17px; font-weight: 600; }
+.ent-r time { flex: none; color: var(--ink2); font-size: 15px; }
+.ent-d { display: block; margin-top: 4px; color: var(--ink2); font-size: 15px; line-height: 1.45; }
+.daypanel .entry-note { display: block; margin-top: 6px; }
+.daypanel .entry-care { margin-top: 8px; }
+.add-day { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; margin-top: var(--gap); border-radius: 20px; border: 1.5px dashed var(--line); color: var(--ink2); font-weight: 600; font-size: 16px; }
+.add-day svg { width: 18px; height: 18px; }
+
+/* ---- Patterns, roomier: one summary line, titles above the cards, 24 between sections. ---- */
+.p-hero { margin-top: var(--sec); }
+.p-big { font-size: 18px; color: var(--ink2); line-height: 1.2; }
+.p-big b { font-family: var(--serif); font-weight: 500; font-size: 52px; line-height: 1; color: var(--ink); font-variant-numeric: lining-nums; }
+.p-line { margin-top: 8px; font-size: 16px; line-height: 1.5; color: var(--ink2); }
+.p-sec { margin-top: var(--sec); }
+.p-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: var(--gap); }
+.p-head h2 { font-size: 24px; }
+.p-head span { flex: none; color: var(--ink2); font-size: 15px; }
+.p-sec .card { margin-top: 0; }
+/* The chart: whole-number lines across, their numbers set into the card's left edge so the bars start at the content line. */
+.p-chart { padding: 18px var(--pad) 14px 24px; }
+.p-chart .plot { position: relative; height: 130px; }
+.p-chart .gl { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+.p-chart .gl em { position: absolute; left: -20px; top: -8px; width: 16px; text-align: right; font-style: normal; font-size: 12px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.p-chart .vbars { position: absolute; inset: 0; height: auto; margin: 0; border: 0; gap: 3px; }
+.p-chart .vbars i.z { height: 3px; }
+.p-chart .axis { margin-top: 8px; }
+.tcols { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 150px; align-items: end; }
+.tcol { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+.tcol .n { font-size: 14px; font-weight: 600; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+.tcol .b { width: 100%; border-radius: 8px 8px 0 0; background: var(--tile); transform-origin: bottom; }
+.tcol .b.u { background: var(--acc); }
+.tcol .b.z { height: 4px; }
+.tico { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px; }
+.tico span { display: grid; place-items: center; }
+.tband { display: grid; grid-template-columns: 2fr 3fr 2fr; gap: 6px; margin-top: 6px; font-size: 13px; color: var(--ink2); text-align: center; }
+.tband span { border-top: 2px solid var(--line); padding-top: 5px; }
+.tband span.u { border-color: var(--acc); color: var(--ink); }
+.p-list { list-style: none; padding-top: 4px; padding-bottom: 4px; }
+.p-list li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+.p-list li:last-child { border-bottom: 0; }
+.p-list b { font-weight: 500; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.p-obs { margin-top: var(--gap) !important; font-size: 16px; line-height: 1.45; }
+.p-obs:first-of-type { margin-top: 0 !important; }
+.p-doc { margin-top: var(--sec); }
+/* Hard and loose columns: a softer blue that still stands out from the card in both modes. */
+.tcol .b { background: #B9C7D3; }
+.tcol .b.z { background: var(--tile); }
+:root[data-theme='dark'] .tcol .b:not(.u):not(.z) { background: #4F6476; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .tcol .b:not(.u):not(.z) { background: #4F6476; } }

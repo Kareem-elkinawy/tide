@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { daysAgoStart, dayKey } from './dates'
 import { TopBar, type ProfilePrefs } from './Avatar'
-import { typeName, type Log } from './types'
+import { type Log } from './types'
+import { Pebble, typeRange } from './Pebbles'
 import { Seg } from './Seg'
 import { CountUp } from './CountUp'
 import { SOFT, play } from './motion'
@@ -12,6 +13,24 @@ import { observations } from './patterns'
 
 const RANGES = { week: { days: 7, label: 'Week' }, month: { days: 30, label: 'Month' }, quarter: { days: 90, label: '90 days' }, all: { days: 0, label: 'All time' } } as const
 type Range = keyof typeof RANGES
+
+/** Whole-number steps for the chart's scale: 0, 1, 2 for small counts, then 0, 5, 10 and so on. */
+function scale(max: number) {
+  if (max <= 4) return { top: Math.max(1, max), step: 1 }
+  const raw = max / 2
+  const mag = 10 ** Math.floor(Math.log10(raw))
+  const step = [1, 2, 5, 10].map((m) => m * mag).find((v) => v >= raw)!
+  return { top: Math.ceil(max / step) * step, step }
+}
+
+const WORDS = ['none', 'one', 'two', 'three', 'four', 'five']
+/** "about one a day", "about 1.5 a day", "fewer than one a day". */
+function perDay(n: number, days: number) {
+  const r = n / days
+  if (r < 0.75) return 'fewer than one a day'
+  const k = Math.round(r)
+  return Math.abs(r - k) <= 0.2 && k < WORDS.length ? `about ${WORDS[k]} a day` : `about ${r.toFixed(1)} a day`
+}
 
 const short = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
 
@@ -50,7 +69,8 @@ export function Insights({ logs, days, profile, onProfile, onReport, active }: P
   } else {
     for (let i = span - 1; i >= 0; i--) bins.push({ from: daysAgoStart(i), count: dayCount.get(dayKey(daysAgoStart(i))) ?? 0 })
   }
-  const maxBin = Math.max(1, ...bins.map((b) => b.count))
+  const sc = scale(Math.max(1, ...bins.map((b) => b.count)))
+  const ticks = Array.from({ length: sc.top / sc.step + 1 }, (_, i) => i * sc.step)
 
   const counts = new Array(8).fill(0)
   inRange.forEach((l) => counts[l.type]++)
@@ -60,7 +80,6 @@ export function Insights({ logs, days, profile, onProfile, onReport, active }: P
   const sym = new Map<string, number>()
   inRange.forEach((l) => l.symptoms?.forEach((s) => sym.set(s, (sym.get(s) ?? 0) + 1)))
   const symList = [...sym.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6)
-  const maxSym = Math.max(1, ...symList.map((s) => s[1]))
 
   const notes = observations(inRange, days, sp, cp)
 
@@ -68,7 +87,7 @@ export function Insights({ logs, days, profile, onProfile, onReport, active }: P
   useLayoutEffect(() => {
     if (!active) return
     box.current?.querySelectorAll<HTMLElement>('.vbars i').forEach((el, i) => play(el, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], 520, SOFT, { delay: Math.min(i * 12, 300), fill: 'backwards' }))
-    box.current?.querySelectorAll<HTMLElement>('.hbar i').forEach((el, i) => play(el, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], 560, SOFT, { delay: 120 + i * 40, fill: 'backwards' }))
+    box.current?.querySelectorAll<HTMLElement>('.tcols .b').forEach((el, i) => play(el, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], 560, SOFT, { delay: 120 + i * 40, fill: 'backwards' }))
   }, [active, range])
 
   return (
@@ -93,74 +112,79 @@ export function Insights({ logs, days, profile, onProfile, onReport, active }: P
         </div>
       ) : (
         <>
-          <div className="tiles">
-            <div><b><CountUp value={inRange.length} /></b><span>log{inRange.length === 1 ? '' : 's'}</span></div>
-            <div><b><CountUp value={dayCount.size} /><small> / {span}</small></b><span>days with logs</span></div>
+          <div className="p-hero">
+            <p className="p-big"><b><CountUp value={dayCount.size} /></b> <span>of {span} day{span === 1 ? '' : 's'} with a log</span></p>
+            <p className="p-line">
+              {inRange.length === 0
+                ? 'Nothing logged in this time.'
+                : `${inRange.length} log${inRange.length === 1 ? '' : 's'}, ${perDay(inRange.length, span)}. Most were type ${common}, ${typeRange(common).key === 'ok' ? 'in the usual range' : typeRange(common).label.toLowerCase()}.`}
+            </p>
           </div>
 
-          <section className="card">
-            <h2>Logs per {weekly ? 'week' : 'day'}</h2>
-            <div className="vbars" role="img" aria-label={`Logs per ${weekly ? 'week' : 'day'}, oldest first: ${bins.map((b) => b.count).join(', ')}`}>
-              {bins.map((b, i) => (
-                <i key={i} className={b.count ? '' : 'z'} style={b.count ? { height: `${(b.count / maxBin) * 100}%` } : undefined} />
-              ))}
+          <section className="p-sec">
+            <div className="p-head"><h2>Logs per {weekly ? 'week' : 'day'}</h2><span>{range === 'all' ? `since ${short(start)}` : weekly ? `last ${bins.length} weeks` : `last ${span} days`}</span></div>
+            <div className="card p-chart">
+              <div className="plot" role="img" aria-label={`Logs per ${weekly ? 'week' : 'day'}, oldest first: ${bins.map((b) => b.count).join(', ')}`}>
+                {ticks.map((t) => (
+                  <span key={t} className="gl" style={{ bottom: `${(t / sc.top) * 100}%` }} aria-hidden="true"><em>{t}</em></span>
+                ))}
+                <div className="vbars">
+                  {bins.map((b, i) => (
+                    <i key={i} className={b.count ? '' : 'z'} style={b.count ? { height: `${(b.count / sc.top) * 100}%` } : undefined} />
+                  ))}
+                </div>
+              </div>
+              <div className="axis" aria-hidden="true">
+                <span>{short(bins[0].from)}</span>
+                <span>{short(bins[Math.floor(bins.length / 2)].from)}</span>
+                <span>{short(Date.now())}</span>
+              </div>
             </div>
-            <div className="axis" aria-hidden="true">
-              <span>{short(bins[0].from)}</span>
-              <span>{short(bins[Math.floor(bins.length / 2)].from)}</span>
-              <span>{short(Date.now())}</span>
-            </div>
-            <p className="foot">A day without a log is unknown, not a confirmed zero.</p>
           </section>
 
           {inRange.length > 0 && (
-            <section className="card">
-              <h2>Worth noticing</h2>
-              {notes.length ? (
-                notes.map((t) => (
-                  <p key={t} className="obs"><InfoDot />{t}</p>
-                ))
-              ) : (
-                <p className="hint">Nothing stands out yet. Patterns show up after a couple of weeks of logs, and more with a little context each day.</p>
-              )}
-              <p className="foot">Patterns in your own logs, not a diagnosis.</p>
-            </section>
-          )}
-
-          {inRange.length > 0 && (
-            <section className="card">
-              <h2>Types</h2>
-              <ul className="hbars">
-                {counts.slice(1).map((c, i) => (
-                  <li key={i} className="hbar">
-                    <span>Type {i + 1}</span>
-                    <span className="track"><i style={{ width: `${(c / maxType) * 100}%` }} /></span>
-                    <b>{c}</b>
-                  </li>
-                ))}
-              </ul>
-              <p className="foot">Most common: type {common}, {typeName(common).toLowerCase()}. A description of your logs, not a health rating.</p>
+            <section className="p-sec">
+              <div className="p-head"><h2>Types</h2><span>most common: {common}</span></div>
+              <div className="card">
+                <div className="tcols" role="img" aria-label={counts.slice(1).map((c, i) => `type ${i + 1}: ${c}`).join(', ')}>
+                  {counts.slice(1).map((c, i) => (
+                    <div key={i} className="tcol">
+                      <span className="n">{c}</span>
+                      <span className={'b' + (i >= 2 && i <= 4 ? ' u' : '') + (c ? '' : ' z')} style={c ? { height: `${(c / maxType) * 100}%` } : undefined} />
+                    </div>
+                  ))}
+                </div>
+                <div className="tico" aria-hidden="true">{[1, 2, 3, 4, 5, 6, 7].map((n) => <span key={n}><Pebble n={n} size={34} /></span>)}</div>
+                <div className="tband" aria-hidden="true"><span>hard</span><span className="u">usual range</span><span>loose</span></div>
+              </div>
             </section>
           )}
 
           {symList.length > 0 && (
-            <section className="card">
-              <h2>Symptoms</h2>
-              <ul className="hbars wide">
+            <section className="p-sec">
+              <div className="p-head"><h2>Symptoms</h2><span>times logged</span></div>
+              <ul className="card p-list">
                 {symList.map(([k, c]) => (
-                  <li key={k} className="hbar">
-                    <span>{symptomLabel(k, sp)}</span>
-                    <span className="track"><i style={{ width: `${(c / maxSym) * 100}%` }} /></span>
-                    <b>{c}</b>
-                  </li>
+                  <li key={k}><span>{symptomLabel(k, sp)}</span><b>{c}</b></li>
                 ))}
               </ul>
             </section>
           )}
 
-          <button className="link-card2" onClick={onReport}>
+          {/* Only once her own logs show something worth a look. */}
+          {notes.length > 0 && (
+            <section className="p-sec">
+              <div className="p-head"><h2>Worth noticing</h2><span>from your own logs</span></div>
+              {notes.map((t) => (
+                <p key={t} className="card p-obs">{t}</p>
+              ))}
+              <p className="foot">Patterns in your own logs, not a diagnosis.</p>
+            </section>
+          )}
+
+          <button className="link-card2 p-doc" onClick={onReport}>
             <span className="ctx-ic" aria-hidden="true"><DocIcon /></span>
-            <span className="ctx-t"><b>Take it to your doctor</b><small>A one-page report, or all logs as a spreadsheet</small></span>
+            <span className="ctx-t"><b>Take it to your doctor</b><small>A PDF summary, or every log as a spreadsheet</small></span>
             <span className="chev" aria-hidden="true"><ChevronRightIcon /></span>
           </button>
         </>
@@ -169,12 +193,6 @@ export function Insights({ logs, days, profile, onProfile, onReport, active }: P
   )
 }
 
-const InfoDot = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-    <circle cx="12" cy="12" r="8" />
-    <path d="M12 8v5M12 16v.01" />
-  </svg>
-)
 const DocIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
     <path d="M7 3h7l4 4v14H7z" />

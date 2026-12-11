@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tide: roomier Journal and Patterns</title>
+<style>
+  :root { --bg:#F3F4F2; --paper:#FFF; --tile:#E7EBEE; --ink:#1E2A33; --ink2:#56616B; --line:#DCE1E4; --acc:#2F4A62; --period:#B5576A;
+    --t1:#5E4A3A; --t2:#6B5442; --t3:#7A6049; --t4:#8A6B4E; --t5:#A07C58; --t6:#B48F67; --t7:#C2A47C; --tcrack:#2E241C;
+    --serif: ui-serif,'New York',Georgia,serif; --sans:-apple-system,system-ui,'Segoe UI',sans-serif; }
+  body { margin:0; padding:28px; background:#E4E7E5; font-family:var(--sans); color:var(--ink); }
+  h1.t { font-family:var(--serif); font-weight:500; font-size:28px; margin:0 0 4px; }
+  .note { color:var(--ink2); margin:0 0 18px; max-width:860px; line-height:1.5; }
+  .row { display:flex; gap:22px; flex-wrap:wrap; align-items:flex-start; }
+  .cap { font-size:13px; color:var(--ink2); margin:8px 0 0; max-width:393px; line-height:1.45; }
+  .cap b { color:var(--ink); }
+  .phone { width:393px; height:1240px; background:var(--bg); overflow:hidden; border-radius:36px; position:relative; box-shadow:0 10px 30px rgba(0,0,0,.12); }
+  .scr { padding:26px 20px 120px; }
+  .top { display:flex; justify-content:space-between; align-items:center; }
+  .title { font-family:var(--serif); font-weight:500; font-size:34px; line-height:1.1; margin:0; }
+  .lede { color:var(--ink2); margin:4px 0 0; font-size:16px; }
+  .av { width:44px; height:44px; border-radius:50%; background:var(--acc); flex:none; display:grid; place-items:center; }
+  .sec { margin-top:32px; }
+  .sec-h { display:flex; justify-content:space-between; align-items:baseline; margin:0 0 12px; }
+  .sec-h h2 { font-family:var(--serif); font-weight:500; font-size:24px; margin:0; }
+  .sec-h span { color:var(--ink2); font-size:15px; }
+  .card { background:var(--paper); border-radius:24px; padding:20px; }
+
+  /* Journal */
+  .mhead { display:flex; align-items:center; justify-content:space-between; margin:28px 0 14px; }
+  .mhead h2 { font-family:var(--serif); font-weight:500; font-size:26px; margin:0; }
+  .arrows { display:flex; gap:8px; }
+  .arrows span { width:44px; height:44px; border-radius:50%; background:var(--paper); display:grid; place-items:center; color:var(--ink2); font-size:18px; }
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); row-gap:10px; text-align:center; }
+  .cal .h { font-size:13px; color:var(--ink2); padding-bottom:4px; }
+  .d { width:42px; height:42px; margin:0 auto; border-radius:50%; display:grid; place-items:center; font-size:16px; position:relative; }
+  .d.l { background:var(--tile); font-weight:600; }
+  .d.l::after { content:''; position:absolute; bottom:5px; width:4px; height:4px; border-radius:50%; background:var(--acc); }
+  .d.l2::before { content:''; position:absolute; bottom:5px; left:15px; width:4px; height:4px; border-radius:50%; background:var(--acc); } .d.l2::after { left:23px; }
+  .d.sel { background:var(--acc); color:#fff; } .d.sel::after { background:#fff; }
+  .d.p { box-shadow: inset 0 -3px 0 var(--period); }
+  .d.f { color:#A9B2BA; }
+  .sum { color:var(--ink2); font-size:15px; line-height:1.5; margin-top:16px; }
+  .sum b { color:var(--ink); }
+  .ctx { color:var(--ink2); font-size:15px; margin:0 0 12px; display:flex; gap:8px; align-items:center; }
+  .ctx i { width:28px; height:28px; border-radius:50%; background:var(--paper); display:grid; place-items:center; font-style:normal; font-size:13px; }
+  .entry { background:var(--paper); border-radius:20px; padding:16px; display:flex; gap:14px; margin-bottom:12px; }
+  .entry svg { width:48px; height:48px; flex:none; background:var(--tile); border-radius:14px; padding:4px; box-sizing:border-box; }
+  .entry .m { flex:1; min-width:0; }
+  .entry .r { display:flex; justify-content:space-between; align-items:baseline; }
+  .entry b { font-size:17px; }
+  .entry time { color:var(--ink2); font-size:15px; }
+  .entry p { margin:4px 0 0; color:var(--ink2); font-size:15px; line-height:1.45; }
+  .add { border:1.5px dashed var(--line); border-radius:20px; height:56px; display:grid; place-items:center; color:var(--ink2); font-weight:600; }
+
+  /* Patterns */
+  .seg { display:grid; grid-template-columns:repeat(4,1fr); background:var(--tile); border-radius:14px; padding:4px; margin-top:24px; }
+  .seg span { text-align:center; padding:10px 0; font-size:15px; border-radius:10px; color:var(--ink2); }
+  .seg span.on { background:var(--paper); color:var(--ink); font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .hero { margin-top:24px; }
+  .hero .big { font-family:var(--serif); font-size:52px; line-height:1; font-weight:500; }
+  .hero .big small { font-family:var(--sans); font-size:18px; color:var(--ink2); font-weight:400; }
+  .hero p { color:var(--ink2); font-size:16px; line-height:1.5; margin:8px 0 0; }
+  .bars { display:flex; align-items:flex-end; gap:3px; height:120px; margin-top:8px; }
+  .bars i { flex:1; background:var(--acc); border-radius:3px 3px 0 0; opacity:.85; }
+  .bars i.z { background:var(--tile); height:6px !important; }
+  .axis { display:flex; justify-content:space-between; color:var(--ink2); font-size:13px; margin-top:8px; }
+  .types { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; align-items:end; height:150px; }
+  .types .col { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
+  .types .n { font-size:14px; font-weight:600; margin-bottom:4px; }
+  .types .b { width:100%; border-radius:8px 8px 0 0; background:var(--tile); }
+  .types .b.u { background:var(--acc); }
+  .tico { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:8px; }
+  .tico span { display:grid; place-items:center; }
+  .tico svg { width:36px; height:36px; }
+  .band { display:grid; grid-template-columns:2fr 3fr 2fr; gap:6px; margin-top:6px; font-size:13px; color:var(--ink2); text-align:center; }
+  .band span { border-top:2px solid var(--line); padding-top:5px; }
+  .band span.u { border-color:var(--acc); color:var(--ink); }
+  .list .it { display:flex; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--line); font-size:16px; }
+  .list .it:last-child { border-bottom:0; padding-bottom:0; } .list .it:first-child { padding-top:0; }
+  .list .it span { color:var(--ink2); }
+  .obs { font-size:16px; line-height:1.5; color:var(--ink2); }
+  .doc { display:flex; gap:14px; align-items:center; }
+  .doc .ic { width:44px; height:44px; border-radius:14px; background:var(--tile); display:grid; place-items:center; flex:none; }
+  .doc b { display:block; font-size:17px; }
+  .doc span { color:var(--ink2); font-size:15px; }
+  .tabs { position:absolute; left:14px; right:14px; bottom:20px; height:64px; border-radius:32px; background:rgba(255,255,255,.92); box-shadow:0 6px 20px rgba(0,0,0,.1); display:grid; grid-template-columns:repeat(3,1fr); align-items:center; text-align:center; font-size:12px; color:var(--ink2); padding:6px; }
+  .tabs span.on { background:var(--tile); border-radius:26px; height:100%; display:grid; place-items:center; color:var(--ink); font-weight:600; }
+
+  .mhead h2 { white-space:nowrap; }
+  .mhead h2 small { font-family:var(--sans); font-size:16px; color:var(--ink2); margin-left:4px; }
+  .msub { display:flex; justify-content:space-between; align-items:center; min-height:36px; margin:-6px 0 12px; }
+  .msub p { margin:0; color:var(--ink2); font-size:15px; } .msub p b { color:var(--ink); }
+  .back { background:var(--paper); border-radius:18px; height:36px; padding:0 14px; display:inline-flex; align-items:center; gap:6px; font-size:15px; font-weight:600; color:var(--acc); box-shadow:0 0 0 1px var(--line); }
+  .cal .h { border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:6px; }
+  .chart { display:grid; grid-template-columns:22px 1fr; gap:8px; }
+  .yax { position:relative; height:120px; font-size:12px; color:var(--ink2); }
+  .yax span { position:absolute; right:0; transform:translateY(50%); }
+  .plot { position:relative; height:120px; }
+  .plot .g { position:absolute; left:0; right:0; border-top:1px solid var(--line); }
+  .plot .bars { position:absolute; inset:0; margin:0; height:auto; }
+  .axis.x { margin-left:30px; }
+  .ytitle { font-size:12px; color:var(--ink2); margin:0 0 8px; }
+</style>
+
+<style>
+  .mhead { display:flex; align-items:center; gap:8px; margin:28px 0 14px; }
+  .mhead h2 { flex:1; min-width:0; white-space:nowrap; font-family:var(--serif); font-weight:500; font-size:26px; margin:0; }
+  .mhead h2 small { font-family:var(--sans); font-size:15px; color:var(--ink2); margin-left:2px; }
+  .tpill { height:36px; padding:0 14px; border-radius:18px; background:var(--paper); box-shadow:0 0 0 1px var(--line); display:inline-flex; align-items:center; font-size:15px; font-weight:600; color:var(--acc); flex:none; }
+  .arrows span { width:40px; height:40px; }
+  .cal .h { border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:6px; }
+  .calcard { background:var(--paper); border-radius:24px; padding:16px 8px 14px; }
+  .calcard .mhead { margin:0 6px 12px; }
+  .calcard .arrows span { background:var(--tile); }
+  .calcard .tpill { background:var(--tile); box-shadow:none; }
+  .chart { position:relative; display:block; }
+  .calcard { margin-top:24px; }
+  .calcard .mhead h2 { font-size:24px; }
+  .calcard .mhead h2 small { font-size:14px; }
+  .plot { position:relative; height:130px; margin-left:0; }
+  .plot .g { position:absolute; left:0; right:0; border-top:1px solid var(--line); }
+  .plot .g span { position:absolute; right:0; top:-17px; font-size:12px; color:var(--ink2); background:var(--paper); padding-left:4px; }
+  .plot .bars { position:absolute; left:0; right:22px; top:0; bottom:0; display:flex; align-items:flex-end; gap:3px; margin:0; height:auto; }
+  .axis { margin-right:22px; }
+  .obs-list { display:grid; gap:10px; }
+  .obs-it { background:var(--paper); border-radius:20px; padding:16px; font-size:16px; line-height:1.45; }
+  .obs-it small { display:block; color:var(--ink2); font-size:14px; margin-top:6px; }
+  .phone.p2 { height:1980px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="t1" viewBox="0 0 64 64"><g fill="var(--t1)"><path d="M10 22l6-3 5 3 0 6-6 3-5-3z"/><path d="M30 14l6-1 4 5-2 6-7 1-3-6z"/><path d="M46 22l6 0 3 5-3 5-6 0-3-5z"/><path d="M16 40l6-2 4 4-1 6-6 1-4-5z"/><path d="M34 34l7-1 3 6-4 5-6-1-2-5z"/><path d="M48 44l5 1 2 5-4 4-5-2-1-5z"/><path d="M26 52l5-1 3 4-3 4-5-1z"/></g></symbol>
+  <symbol id="t2" viewBox="0 0 64 64"><g fill="var(--t2)"><circle cx="13" cy="34" r="7"/><circle cx="23" cy="30" r="8"/><circle cx="34" cy="31" r="8"/><circle cx="45" cy="30" r="8"/><circle cx="54" cy="34" r="6.5"/><rect x="13" y="30" width="41" height="10"/></g></symbol>
+  <symbol id="t3" viewBox="0 0 64 64"><rect x="6" y="24" width="52" height="18" rx="9" fill="var(--t3)"/><path d="M17 24l2 6-2 3M28 24l-1 5 2 4M39 42l1-6-2-3M50 24l-1 6" stroke="var(--tcrack)" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="t4" viewBox="0 0 64 64"><path d="M8 40c8-14 18-14 26-6s18 8 22-6" stroke="var(--t4)" stroke-width="13" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="t5" viewBox="0 0 64 64"><g fill="var(--t5)"><path d="M6 40c0-9 7-13 14-12 8 1 11 7 10 13-1 6-6 8-12 8S6 47 6 40z"/><path d="M32 30c0-8 7-12 14-11 8 1 12 7 11 13-1 7-7 9-13 9s-12-3-12-11z"/></g></symbol>
+  <symbol id="t6" viewBox="0 0 64 64"><path fill="var(--t6)" d="M6 44c-1-4 3-6 5-5 0-5 4-7 7-5 1-6 6-8 10-5 3-5 9-4 11 0 4-3 9 0 9 4 4-1 8 2 7 6 4 1 4 6 1 8 1 4-3 6-6 5-2 3-6 3-8 1-3 3-8 3-10 0-3 3-8 2-9-1-4 1-8-1-8-4-3-1-4-3-2-4z"/></symbol>
+  <symbol id="t7" viewBox="0 0 64 64"><path fill="var(--t7)" d="M5 46c0-5 8-7 15-6 6-3 16-3 22 0 8-1 17 1 17 6s-9 8-18 7c-7 2-17 2-23 0-8 1-13-2-13-7z"/><g fill="var(--t7)"><path d="M22 24c2 4 4 6 4 8a4 4 0 0 1-8 0c0-2 2-4 4-8z"/><path d="M40 18c2 4 3 5 3 7a3 3 0 0 1-6 0c0-2 1-3 3-7z"/></g></symbol>
+  <symbol id="wv" viewBox="0 0 100 100"><path d="M18 44c8-7 16-7 24 0s16 7 24 0 12-6 16-3" stroke="#E7EBEE" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M18 62c8-7 16-7 24 0s16 7 24 0 12-6 16-3" stroke="#9DB8D0" stroke-width="8" fill="none" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="t1" viewBox="0 0 64 64"><g fill="var(--t1)"><path d="M10 22l6-3 5 3 0 6-6 3-5-3z"/><path d="M30 14l6-1 4 5-2 6-7 1-3-6z"/><path d="M46 22l6 0 3 5-3 5-6 0-3-5z"/><path d="M16 40l6-2 4 4-1 6-6 1-4-5z"/><path d="M34 34l7-1 3 6-4 5-6-1-2-5z"/><path d="M48 44l5 1 2 5-4 4-5-2-1-5z"/><path d="M26 52l5-1 3 4-3 4-5-1z"/></g></symbol>
+  <symbol id="t2" viewBox="0 0 64 64"><g fill="var(--t2)"><circle cx="13" cy="34" r="7"/><circle cx="23" cy="30" r="8"/><circle cx="34" cy="31" r="8"/><circle cx="45" cy="30" r="8"/><circle cx="54" cy="34" r="6.5"/><rect x="13" y="30" width="41" height="10"/></g></symbol>
+  <symbol id="t3" viewBox="0 0 64 64"><rect x="6" y="24" width="52" height="18" rx="9" fill="var(--t3)"/><path d="M17 24l2 6-2 3M28 24l-1 5 2 4M39 42l1-6-2-3M50 24l-1 6" stroke="var(--tcrack)" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="t4" viewBox="0 0 64 64"><path d="M8 40c8-14 18-14 26-6s18 8 22-6" stroke="var(--t4)" stroke-width="13" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="t5" viewBox="0 0 64 64"><g fill="var(--t5)"><path d="M6 40c0-9 7-13 14-12 8 1 11 7 10 13-1 6-6 8-12 8S6 47 6 40z"/><path d="M32 30c0-8 7-12 14-11 8 1 12 7 11 13-1 7-7 9-13 9s-12-3-12-11z"/></g></symbol>
+  <symbol id="t6" viewBox="0 0 64 64"><path fill="var(--t6)" d="M6 44c-1-4 3-6 5-5 0-5 4-7 7-5 1-6 6-8 10-5 3-5 9-4 11 0 4-3 9 0 9 4 4-1 8 2 7 6 4 1 4 6 1 8 1 4-3 6-6 5-2 3-6 3-8 1-3 3-8 3-10 0-3 3-8 2-9-1-4 1-8-1-8-4-3-1-4-3-2-4z"/></symbol>
+  <symbol id="t7" viewBox="0 0 64 64"><path fill="var(--t7)" d="M5 46c0-5 8-7 15-6 6-3 16-3 22 0 8-1 17 1 17 6s-9 8-18 7c-7 2-17 2-23 0-8 1-13-2-13-7z"/><g fill="var(--t7)"><path d="M22 24c2 4 4 6 4 8a4 4 0 0 1-8 0c0-2 2-4 4-8z"/><path d="M40 18c2 4 3 5 3 7a3 3 0 0 1-6 0c0-2 1-3 3-7z"/></g></symbol>
+  <symbol id="wv" viewBox="0 0 100 100"><path d="M18 44c8-7 16-7 24 0s16 7 24 0 12-6 16-3" stroke="#E7EBEE" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M18 62c8-7 16-7 24 0s16 7 24 0 12-6 16-3" stroke="#9DB8D0" stroke-width="8" fill="none" stroke-linecap="round"/></symbol>
+</defs></svg><h1 class="t">Journal and Patterns, version 3</h1>
+<p class="note">Mockups only, nothing built yet. Journal: one line for the month, the Today button and the arrows, with no count line. Shown without a card (top) and with the calendar in a card (bottom), same design otherwise. Patterns: the chart numbers sit on the right, small, so the bars start at the same left edge as everything else. Left is a month of logs; right is after about three months.</p>
+<div class="row">
+<div><div class="phone" style="height:1150px"><div class="scr">
+  <div class="top"><div><p class="title">Journal</p><p class="lede">The details, when you need them.</p></div><div class="av"><svg width="30" height="30"><use href="#wv"/></svg></div></div>
+  <div class="mhead" style="margin-top:28px"><h2>December <small>2026</small></h2><div class="arrows"><span>‹</span><span style="opacity:.4">›</span></div></div><div class="cal"><span class="h">M</span><span class="h">T</span><span class="h">W</span><span class="h">T</span><span class="h">F</span><span class="h">S</span><span class="h">S</span>    <span></span><span class="d">1</span><span class="d l">2</span><span class="d l">3</span><span class="d l l2">4</span><span class="d l">5</span><span class="d l p">6</span><span class="d l p">7</span><span class="d">8</span><span class="d l">9</span><span class="d l">10</span><span class="d sel l2">11</span><span class="d f">12</span><span class="d f">13</span><span class="d f">14</span><span class="d f">15</span><span class="d f">16</span><span class="d f">17</span><span class="d f">18</span><span class="d f">19</span><span class="d f">20</span><span class="d f">21</span><span class="d f">22</span><span class="d f">23</span><span class="d f">24</span><span class="d f">25</span><span class="d f">26</span><span class="d f">27</span><span class="d f">28</span><span class="d f">29</span><span class="d f">30</span><span class="d f">31</span></div>
+  <div class="sec">
+    <div class="sec-h"><h2>Friday, 11 December</h2><span>2 logs</span></div>
+    <p class="ctx"><i>☾</i>Slept poorly, high stress, coffee</p><div class="entry"><svg viewBox="0 0 64 64"><use href="#t4"/></svg><div class="m"><div class="r"><b>Type 4, smooth and soft</b><time>8:00</time></div><p>Bloating, pain 2 of 5, 6 minutes, brown, medium</p></div></div><div class="entry"><svg viewBox="0 0 64 64"><use href="#t5"/></svg><div class="m"><div class="r"><b>Type 5, soft blobs</b><time>14:15</time></div></div></div>
+    <div class="add">+ Add a log for this day</div>
+  </div>
+</div><div class="tabs"><span>Today</span><span class="on">Journal</span><span>Patterns</span></div></div><p class="cap"><b>No card, this month.</b> "December 2026" and the arrows on one line. The forward arrow is faint because there are no later months yet.</p></div>
+<div><div class="phone" style="height:1150px"><div class="scr">
+  <div class="top"><div><p class="title">Journal</p><p class="lede">The details, when you need them.</p></div><div class="av"><svg width="30" height="30"><use href="#wv"/></svg></div></div>
+  <div class="mhead" style="margin-top:28px"><h2>September <small>2026</small></h2><span class="tpill">Today</span><div class="arrows"><span>‹</span><span>›</span></div></div><div class="cal"><span class="h">M</span><span class="h">T</span><span class="h">W</span><span class="h">T</span><span class="h">F</span><span class="h">S</span><span class="h">S</span>    <span></span><span class="d l">1</span><span class="d l">2</span><span class="d l">3</span><span class="d">4</span><span class="d l">5</span><span class="d l">6</span><span class="d l">7</span><span class="d">8</span><span class="d l">9</span><span class="d l">10</span><span class="d l">11</span><span class="d">12</span><span class="d l">13</span><span class="d l">14</span><span class="d sel">15</span><span class="d">16</span><span class="d l">17</span><span class="d l">18</span><span class="d l">19</span><span class="d">20</span><span class="d l">21</span><span class="d l">22</span><span class="d l">23</span><span class="d">24</span><span class="d l">25</span><span class="d l">26</span><span class="d l">27</span><span class="d">28</span><span class="d l">29</span><span class="d l">30</span></div>
+  <div class="sec">
+    <div class="sec-h"><h2>Tuesday, 15 September</h2><span>1 log</span></div>
+    <div class="entry"><svg viewBox="0 0 64 64"><use href="#t4"/></svg><div class="m"><div class="r"><b>Type 4, smooth and soft</b><time>8:00</time></div><p>Bloating, pain 2 of 5, 6 minutes, brown, medium</p></div></div>
+    <div class="add">+ Add a log for this day</div>
+  </div>
+</div><div class="tabs"><span>Today</span><span class="on">Journal</span><span>Patterns</span></div></div><p class="cap"><b>No card, a past month.</b> "September 2026", then the Today button, then the arrows, all on one line at iPhone 16 width. Today only shows while she's away from this month.</p></div>
+</div>
+<div class="row" style="margin-top:26px">
+<div><div class="phone" style="height:1150px"><div class="scr">
+  <div class="top"><div><p class="title">Journal</p><p class="lede">The details, when you need them.</p></div><div class="av"><svg width="30" height="30"><use href="#wv"/></svg></div></div>
+  <div class="calcard"><div class="mhead"><h2>December <small>2026</small></h2><div class="arrows"><span>‹</span><span style="opacity:.4">›</span></div></div><div class="cal"><span class="h">M</span><span class="h">T</span><span class="h">W</span><span class="h">T</span><span class="h">F</span><span class="h">S</span><span class="h">S</span>    <span></span><span class="d">1</span><span class="d l">2</span><span class="d l">3</span><span class="d l l2">4</span><span class="d l">5</span><span class="d l p">6</span><span class="d l p">7</span><span class="d">8</span><span class="d l">9</span><span class="d l">10</span><span class="d sel l2">11</span><span class="d f">12</span><span class="d f">13</span><span class="d f">14</span><span class="d f">15</span><span class="d f">16</span><span class="d f">17</span><span class="d f">18</span><span class="d f">19</span><span class="d f">20</span><span class="d f">21</span><span class="d f">22</span><span class="d f">23</span><span class="d f">24</span><span class="d f">25</span><span class="d f">26</span><span class="d f">27</span><span class="d f">28</span><span class="d f">29</span><span class="d f">30</span><span class="d f">31</span></div></div>
+  <div class="sec">
+    <div class="sec-h"><h2>Friday, 11 December</h2><span>2 logs</span></div>
+    <p class="ctx"><i>☾</i>Slept poorly, high stress, coffee</p><div class="entry"><svg viewBox="0 0 64 64"><use href="#t4"/></svg><div class="m"><div class="r"><b>Type 4, smooth and soft</b><time>8:00</time></div><p>Bloating, pain 2 of 5, 6 minutes, brown, medium</p></div></div><div class="entry"><svg viewBox="0 0 64 64"><use href="#t5"/></svg><div class="m"><div class="r"><b>Type 5, soft blobs</b><time>14:15</time></div></div></div>
+    <div class="add">+ Add a log for this day</div>
+  </div>
+</div><div class="tabs"><span>Today</span><span class="on">Journal</span><span>Patterns</span></div></div><p class="cap"><b>In a card, this month.</b> The same, with the calendar on a white card. The arrows and Today button sit on grey so they still read as buttons.</p></div>
+<div><div class="phone" style="height:1150px"><div class="scr">
+  <div class="top"><div><p class="title">Journal</p><p class="lede">The details, when you need them.</p></div><div class="av"><svg width="30" height="30"><use href="#wv"/></svg></div></div>
+  <div class="calcard"><div class="mhead"><h2>September <small>2026</small></h2><span class="tpill">Today</span><div class="arrows"><span>‹</span><span>›</span></div></div><div class="cal"><span class="h">M</span><span class="h">T</span><span class="h">W</span><span class="h">T</span><span class="h">F</span><span class="h">S</span><span class="h">S</span>    <span></span><span class="d l">1</span><span class="d l">2</span><span class="d l">3</span><span class="d">4</span><span class="d l">5</span><span class="d l">6</span><span class="d l">7</span><span class="d">8</span><span class="d l">9</span><span class="d l">10</span><span class="d l">11</span><span class="d">12</span><span class="d l">13</span><span class="d l">14</span><span class="d sel">15</span><span class="d">16</span><span class="d l">17</span><span class="d l">18</span><span class="d l">19</span><span class="d">20</span><span class="d l">21</span><span class="d l">22</span><span class="d l">23</span><span class="d">24</span><span class="d l">25</span><span class="d l">26</span><span class="d l">27</span><span class="d">28</span><span class="d l">29</span><span class="d l">30</span></div></div>
+  <div class="sec">
+    <div class="sec-h"><h2>Tuesday, 15 September</h2><span>1 log</span></div>
+    <div class="entry"><svg viewBox="0 0 64 64"><use href="#t4"/></svg><div class="m"><div class="r"><b>Type 4, smooth and soft</b><time>8:00</time></div><p>Bloating, pain 2 of 5, 6 minutes, brown, medium</p></div></div>
+    <div class="add">+ Add a log for this day</div>
+  </div>
+</div><div class="tabs"><span>Today</span><span class="on">Journal</span><span>Patterns</span></div></div><p class="cap"><b>In a card, a past month.</b></p></div>
+</div>
+<div class="row" style="margin-top:26px">
+<div><div class="phone p2" style="height:1620px"><div class="scr">
+  <div class="top"><div><p class="title">Patterns</p><p class="lede">Observations, not a score.</p></div><div class="av"><svg width="30" height="30"><use href="#wv"/></svg></div></div>
+  <div class="seg"><span>Week</span><span class="on">Month</span><span>90 days</span><span>All time</span></div>
+  <div class="hero"><div class="big">26 <small>of 30 days with a log</small></div><p>30 logs, about one a day. Most were type 4, in the usual range.</p></div>
+  <div class="sec"><div class="sec-h"><h2>Logs per day</h2><span>last 30 days</span></div><div class="card"><div class="chart"><div class="plot"><div class="g" style="bottom:0%"><span>0</span></div><div class="g" style="bottom:50%"><span>1</span></div><div class="g" style="bottom:100%"><span>2</span></div><div class="bars"><i style="height:50%"></i><i style="height:50%"></i><i style="height:50%"></i><i class="z"></i><i style="height:50%"></i><i style="height:50%"></i><i style="height:100%"></i><i style="height:50%"></i><i style="height:50%"></i><i class="z"></i><i style="height:50%"></i><i style="height:100%"></i><i style="height:50%"></i><i style="height:50%"></i><i class="z"></i><i style="height:50%"></i><i style="height:50%"></i><i style="height:100%"></i><i style="height:50%"></i><i class="z"></i><i style="height:50%"></i><i style="height:50%"></i><i style="height:100%"></i><i style="height:50%"></i><i style="height:50%"></i><i style="height:50%"></i><i style="height:50%"></i><i class="z"></i><i style="height:50%"></i><i style="height:100%"></i></div></div></div><div class="axis"><span>12 Nov</span><span>27 Nov</span><span>11 Dec</span></div></div></div>
+  <div class="sec"><div class="sec-h"><h2>Types</h2><span>most common: 4</span></div><div class="card"><div class="types"><div class="col"><span class="n">0</span><div class="b" style="height:4px"></div></div><div class="col"><span class="n">2</span><div class="b" style="height:13%"></div></div><div class="col"><span class="n">4</span><div class="b u" style="height:26%"></div></div><div class="col"><span class="n">13</span><div class="b u" style="height:85%"></div></div><div class="col"><span class="n">8</span><div class="b u" style="height:52%"></div></div><div class="col"><span class="n">3</span><div class="b" style="height:19%"></div></div><div class="col"><span class="n">0</span><div class="b" style="height:4px"></div></div></div><div class="tico"><span><svg viewBox="0 0 64 64"><use href="#t1"/></svg></span><span><svg viewBox="0 0 64 64"><use href="#t2"/></svg></span><span><svg viewBox="0 0 64 64"><use href="#t3"/></svg></span><span><svg viewBox="0 0 64 64"><use href="#t4"/></svg></span><span><svg viewBox="0 0 64 64"><use href="#t5"/></svg></span><span><svg viewBox="0 0 64 64"><use href="#t6"/></svg></span><span><svg viewBox="0 0 64 64"><use href="#t7"/></svg></span></div><div class="band"><span>hard</span><span class="u">usual range</span><span>loose</span></div></div></div>
+  <div class="sec"><div class="sec-h"><h2>Symptoms</h2><span>times logged</span></div><div class="card list"><div class="it">Bloating<span>7</span></div><div class="it">Blood on the paper<span>1</span></div><div class="it">Straining<span>1</span></div></div></div>
+  
+  <div class="sec"><div class="card doc"><span class="ic">▤</span><span><b>Take it to your doctor</b><span>A PDF summary, or every log as a spreadsheet</span></span></div></div>
+</div><div class="tabs"><span>Today</span><span>Journal</span><span class="on">Patterns</span></div></div><p class="cap"><b>Patterns after a month.</b> No "Worth noticing" yet: nothing stands out with this little context. The chart numbers sit small on the right above each line.</p></div>
+<div><div class="phone p2" style="height:2080px"><div class="scr">
+  <div class="top"><div><p class="title">Patterns</p><p class="lede">Observations, not a score.</p></div><div class="av"><svg width="30" height="30"><use href="#wv"/></svg></div></div>
+  <div class="seg"><span>Week</span><span>Month</span><span class="on">90 days</span><span>All time</span></div>
+  <div class="hero"><div class="big">78 <small>of 90 days with a log</small></div><p>98 logs, about one a day. Most were type 4, in the usual range. Fewer hard days than in the first month.</p></div>
+  <div class="sec"><div class="sec-h"><h2>Logs per week</h2><span>last 13 weeks</span></div><div class="card"><div class="chart"><div class="plot"><div class="g" style="bottom:0%"><span>0</span></div><div class="g" style="bottom:50%"><span>5</span></div><div class="g" style="bottom:100%"><span>10</span></div><div class="bars"><i style="height:60%"></i><i style="height:80%"></i><i style="height:70%"></i><i style="height:90%"></i><i style="height:50%"></i><i style="height:80%"></i><i style="height:100%"></i><i style="height:70%"></i><i style="height:60%"></i><i style="height:90%"></i><i style="height:80%"></i><i style="height:70%"></i><i style="height:90%"></i></div></div></div><div class="axis"><span>14 Sep</span><span>26 Oct</span><span>7 Dec</span></div></div></div>
+  <div class="sec"><div class="sec-h"><h2>Types</h2><span>most common: 4</span></div><div class="card"><div class="types"><div class="col"><span class="n">3</span><div class="b" style="height:6%"></div></div><div class="col"><span class="n">6</span><div class="b" style="height:12%"></div></div><div class="col"><span class="n">14</span><div class="b u" style="height:29%"></div></div><div class="col"><span class="n">41</span><div class="b u" style="height:85%"></div></div><div class="col"><span class="n">22</span><div class="b u" style="height:45%"></div></div><div class="col"><span class="n">9</span><div class="b" style="height:18%"></div></div><div class="col"><span class="n">3</span><div class="b" style="height:6%"></div></div></div><div class="tico"><span><svg viewBox="0 0 64 64"><use href="#t1"/></svg></span><span><svg viewBox="0 0 64 64"><use href="#t2"/></svg></span><span><svg viewBox="0 0 64 64"><use href="#t3"/></svg></span><span><svg viewBox="0 0 64 64"><use href="#t4"/></svg></span><span><svg viewBox="0 0 64 64"><use href="#t5"/></svg></span><span><svg viewBox="0 0 64 64"><use href="#t6"/></svg></span><span><svg viewBox="0 0 64 64"><use href="#t7"/></svg></span></div><div class="band"><span>hard</span><span class="u">usual range</span><span>loose</span></div></div></div>
+  <div class="sec"><div class="sec-h"><h2>Symptoms</h2><span>times logged</span></div><div class="card list"><div class="it">Bloating<span>21</span></div><div class="it">Cramping<span>9</span></div><div class="it">Straining<span>6</span></div><div class="it">Not finished<span>4</span></div><div class="it">Blood on the paper<span>2</span></div></div></div>
+  <div class="sec"><div class="sec-h"><h2>Worth noticing</h2><span>from your own logs</span></div><div class="obs-list">
+<div class="obs-it">After nights of poor sleep, 5 of your 9 logs were type 1 or 2.<small>On other days it was 6 of 89.</small></div>
+<div class="obs-it">On high-stress days, 4 of your 11 logs were type 6 or 7.<small>On other days it was 5 of 87.</small></div>
+<div class="obs-it">Bloating showed up on 14 days with context. 9 of those were dairy days.<small>A pattern in your logs, not a diagnosis.</small></div>
+</div></div>
+  <div class="sec"><div class="card doc"><span class="ic">▤</span><span><b>Take it to your doctor</b><span>A PDF summary, or every log as a spreadsheet</span></span></div></div>
+</div><div class="tabs"><span>Today</span><span>Journal</span><span class="on">Patterns</span></div></div><p class="cap"><b>Patterns after about three months, on 90 days.</b> The chart counts per week (0, 5, 10). Types and symptoms fill out. "Worth noticing" appears above the doctor card with each finding as its own card, and a quiet line comparing it with other days.</p></div>
+</div>
+</body></html>
