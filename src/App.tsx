@@ -107,14 +107,18 @@ export default function App() {
   const closing = useRef(false)
   const opener = useRef<HTMLElement | null>(null)
 
-  // Each tab remembers its scroll position, so coming back puts her where she was.
+  // Every tab opens at its top. Tapping the tab she is already on slides that page back to the top.
   const scrollMemo = useRef<Record<string, number>>({})
   const rememberScroll = () => {
     if (mainRef.current) scrollMemo.current[nav.current.tab] = mainRef.current.scrollTop
   }
   const changeTab = (t: Tab) => {
-    if (t === nav.current.tab) return
-    rememberScroll()
+    if (t === nav.current.tab) {
+      const el = mainRef.current
+      if (el && el.scrollTop > 0) el.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' })
+      return
+    }
+    scrollMemo.current[t] = 0
     haptic()
     setTab(t)
   }
@@ -360,6 +364,7 @@ export default function App() {
                   onLockChange={setLock}
                   onBack={closeProfile}
                   onGuide={() => setGuideAgain(true)}
+                  onReport={() => setReportOpen(true)}
                 />
               </div>
             )}

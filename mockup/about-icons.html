@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tide: About Tide and profile icons</title>
+<style>
+  :root { --bg:#F3F4F2; --paper:#FFF; --tile:#E7EBEE; --ink:#1E2A33; --ink2:#56616B; --line:#DCE1E4; --acc:#2F4A62; --onacc:#fff;
+    --serif: ui-serif,'New York',Georgia,serif; --sans:-apple-system,system-ui,'Segoe UI',sans-serif; }
+  .dark { --bg:#11161B; --paper:#182028; --tile:#222C36; --ink:#E6EBEF; --ink2:#A6B1BB; --line:#2B3640; --acc:#9DB8D0; --onacc:#0F1A24; }
+  body { margin:0; padding:28px; background:#E4E7E5; font-family:var(--sans); color:#1E2A33; }
+  h1.t { font-family:var(--serif); font-weight:500; font-size:28px; margin:0 0 4px; }
+  h2.t { font-size:18px; margin:30px 0 8px; }
+  .note { color:#56616B; margin:0 0 16px; max-width:900px; line-height:1.5; }
+  .row { display:flex; gap:22px; flex-wrap:wrap; align-items:flex-start; }
+  .cap { font-size:13px; color:#56616B; margin:8px 0 0; max-width:393px; line-height:1.45; }
+  .phone { width:393px; height:852px; background:var(--bg); color:var(--ink); overflow:hidden; border-radius:36px; position:relative; box-shadow:0 10px 30px rgba(0,0,0,.12); }
+  .dim { position:absolute; inset:0; background:rgba(20,30,38,.35); }
+  .sheet { position:absolute; left:0; right:0; bottom:0; top:56px; background:var(--paper); border-radius:26px 26px 0 0; padding:8px 20px 20px; }
+  .grab { width:40px; height:5px; border-radius:3px; background:var(--line); margin:0 auto 8px; }
+  .tr { display:flex; justify-content:space-between; align-items:center; }
+  .tr h3 { font-family:var(--serif); font-weight:500; font-size:26px; margin:0; }
+  .x { width:30px; height:30px; border-radius:50%; background:var(--tile); color:var(--ink2); display:grid; place-items:center; font-size:14px; }
+  .app { text-align:center; margin-top:16px; }
+  .app .ic { width:72px; height:72px; border-radius:18px; margin:0 auto; overflow:hidden; }
+  .app b { display:block; font-family:var(--serif); font-weight:500; font-size:24px; margin-top:10px; }
+  .app span { color:var(--ink2); font-size:14px; }
+  .blk { margin-top:18px; }
+  .blk h4 { font-size:16px; margin:0 0 4px; }
+  .blk p { margin:0; color:var(--ink2); font-size:15px; line-height:1.5; }
+  .grid { background:#fff; border-radius:20px; padding:18px 20px; display:grid; grid-template-columns:150px 64px 1fr; gap:10px 16px; align-items:center; max-width:1000px; }
+  .grid .hd { font-size:12px; font-weight:700; color:#56616B; letter-spacing:.02em; }
+  .grid .lab { font-weight:600; font-size:15px; }
+  .grid .lab small { display:block; font-weight:400; color:#56616B; font-size:13px; }
+  .opts { display:flex; gap:14px; flex-wrap:wrap; }
+  .opt { display:flex; flex-direction:column; align-items:center; gap:4px; width:84px; text-align:center; font-size:12px; color:#56616B; }
+  .sq { width:40px; height:40px; border-radius:11px; background:#E7EBEE; color:#2F4A62; display:grid; place-items:center; }
+  .sq svg { width:22px; height:22px; }
+  .opt.pick .sq { box-shadow:0 0 0 2px #2F4A62; }
+  .opt.pick span { color:#1E2A33; font-weight:700; }
+  .cur .sq { opacity:.75; }
+  .sep { grid-column:1/-1; border-top:1px solid #DCE1E4; }
+  /* rows preview */
+  .gh { font-size:14px; font-weight:600; color:var(--ink2); margin:22px 4px 8px; }
+  .grp { background:var(--paper); border-radius:20px; overflow:hidden; }
+  .r { display:flex; align-items:center; gap:12px; min-height:52px; padding:0 14px; }
+  .r + .r { box-shadow: inset 0 1px 0 var(--line); }
+  .r .i { width:32px; height:32px; border-radius:9px; background:var(--tile); color:var(--acc); display:grid; place-items:center; flex:none; }
+  .r .i svg { width:18px; height:18px; }
+  .r b { flex:1; font-weight:500; font-size:16px; }
+  .chev { color:var(--ink2); font-size:20px; }
+  .scr { padding:20px 20px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="wv" viewBox="0 0 100 100"><rect width="100" height="100" fill="#2F4A62"/><path d="M18 44c8-7 16-7 24 0s16 7 24 0 12-6 16-3" stroke="#E7EBEE" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M18 62c8-7 16-7 24 0s16 7 24 0 12-6 16-3" stroke="#9DB8D0" stroke-width="7" fill="none" stroke-linecap="round"/></symbol>
+  <!-- current -->
+  <symbol id="c-sym" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></g></symbol>
+  <symbol id="c-ctx" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="c-cyc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/></g></symbol>
+  <symbol id="c-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
+  <symbol id="c-tap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 10a2 2 0 0 1 4 0v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-3l-2-3a2 2 0 0 1 3-2l2 2"/></g></symbol>
+  <symbol id="c-guide" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></g></symbol>
+  <symbol id="c-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></g></symbol>
+  <symbol id="c-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></g></symbol>
+  <!-- new options -->
+  <symbol id="n-clip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></g></symbol>
+  <symbol id="n-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="n-belly" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v4c0 2-3 3-3 7a7 7 0 0 0 14 0c0-3-2-4-4-4h-2"/><path d="M12 14v.01M16 3v3"/></g></symbol>
+  <symbol id="n-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h3M8 17h6"/></g></symbol>
+  <symbol id="n-cup" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11h1a3 3 0 0 1 0 6h-1M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3"/></g></symbol>
+  <symbol id="n-sliders" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></g></symbol>
+  <symbol id="n-drop" viewBox="0 0 24 24"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="n-calDrop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M12 12.5c1.3 1.6 2.3 2.8 2.3 4a2.3 2.3 0 0 1-4.6 0c0-1.2 1-2.4 2.3-4z"/></g></symbol>
+  <symbol id="n-loop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></g></symbol>
+  <symbol id="n-half" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8" fill="none"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></g></symbol>
+  <symbol id="n-moonsun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5A6.5 6.5 0 1 0 19.5 13 5 5 0 0 1 14 4.5z"/><path d="M18 3v1.5M21 6h-1.5"/></g></symbol>
+  <symbol id="n-buzz" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M20 9v6M2 11v2M22 11v2"/></g></symbol>
+  <symbol id="n-wave" viewBox="0 0 24 24"><path d="M3 12c1.5-3 3-3 4.5 0s3 3 4.5 0 3-3 4.5 0 3 3 4.5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="n-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.4M12 17v.01"/></g></symbol>
+  <symbol id="n-play" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></g></symbol>
+  <symbol id="n-sign" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V3M5 6h11l3 2.5-3 2.5H5zM19 13H8l-3 2.5L8 18h11z"/></g></symbol>
+  <symbol id="n-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></g></symbol>
+  <symbol id="n-phoneplus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 9v6M9 12h6"/></g></symbol>
+  <symbol id="n-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M17 14v6M14 17h6" stroke-linecap="round"/></g></symbol>
+  <symbol id="n-leaf" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19l7-7"/></g></symbol>
+  <!-- unchanged ones for the preview -->
+  <symbol id="c-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></g></symbol>
+  <symbol id="c-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+  <symbol id="c-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g></symbol>
+  <symbol id="c-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></g></symbol>
+  <symbol id="c-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></g></symbol>
+  <symbol id="c-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></g></symbol>
+  <symbol id="c-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></g></symbol>
+</defs></svg>
+
+<h1 class="t">About Tide, and new icons</h1>
+<p class="note">Mockups only, nothing built yet.</p>
+
+<h2 class="t">1. About Tide</h2>
+<div class="row">
+  <div>
+    <div class="phone"><div class="dim"></div><div class="sheet">
+      <div class="grab"></div><div class="tr"><h3>About Tide</h3><div class="x">✕</div></div>
+      <div class="app"><div class="ic"><svg width="72" height="72"><use href="#wv"/></svg></div><b>Tide</b><span>Version 1.0, updated 11 December 2026</span></div>
+      <div class="blk"><h4>Private by design</h4><p>No account and no sign-in. Your logs, notes and context are stored only on this phone and are never sent anywhere.</p></div>
+      <div class="blk"><h4>Reminders</h4><p>If you turn on the daily reminder, a small service keeps only the reminder time, your time zone and an address to reach this phone. It never sees your logs.</p></div>
+      <div class="blk"><h4>The seven types</h4><p>Types follow the Bristol stool scale, a chart doctors use. Tide describes what you log; it isn't a diagnosis or medical advice.</p></div>
+      <div class="blk"><h4>Keep a backup</h4><p>Deleting the app or clearing Safari's data erases your logs. A backup from your profile keeps them safe.</p></div>
+    </div></div>
+    <p class="cap">Opens as a sheet from the About Tide row. Four short, plain sections: what's stored and where, what the reminder service knows, where the types come from, and why to back up. This also replaces the two grey info paragraphs that were at the bottom of the profile.</p>
+  </div>
+  <div>
+    <div class="phone dark"><div class="dim"></div><div class="sheet">
+      <div class="grab"></div><div class="tr"><h3>About Tide</h3><div class="x">✕</div></div>
+      <div class="app"><div class="ic"><svg width="72" height="72"><use href="#wv"/></svg></div><b>Tide</b><span>Version 1.0, updated 11 December 2026</span></div>
+      <div class="blk"><h4>Private by design</h4><p>No account and no sign-in. Your logs, notes and context are stored only on this phone and are never sent anywhere.</p></div>
+      <div class="blk"><h4>Reminders</h4><p>If you turn on the daily reminder, a small service keeps only the reminder time, your time zone and an address to reach this phone. It never sees your logs.</p></div>
+      <div class="blk"><h4>The seven types</h4><p>Types follow the Bristol stool scale, a chart doctors use. Tide describes what you log; it isn't a diagnosis or medical advice.</p></div>
+      <div class="blk"><h4>Keep a backup</h4><p>Deleting the app or clearing Safari's data erases your logs. A backup from your profile keeps them safe.</p></div>
+    </div></div>
+  </div>
+</div>
+
+<h2 class="t">2. Icons: the ones that don't say enough</h2>
+<p class="note">The others (bell, clock, lock, back up, restore, doctor report, delete) already say what they do, so they stay. For each weak one: what it is now, then two or three options. My pick has a dark ring.</p>
+<div class="grid">
+  <span class="hd">ROW</span><span class="hd">NOW</span><span class="hd">OPTIONS</span>
+  <span class="lab">Symptoms<small>a tick box says "done", not "symptoms"</small></span><span class="opt cur"><span class="sq"><svg><use href="#c-sym"/></svg></span></span>
+  <span class="opts"><span class="opt pick"><span class="sq"><svg><use href="#n-pulse"/></svg></span><span>Pulse line</span></span><span class="opt"><span class="sq"><svg><use href="#n-clip"/></svg></span><span>Checklist</span></span><span class="opt"><span class="sq"><svg><use href="#n-belly"/></svg></span><span>Tummy</span></span></span>
+  <span class="sep"></span>
+  <span class="lab">Daily context<small>a moon only means sleep</small></span><span class="opt cur"><span class="sq"><svg><use href="#c-ctx"/></svg></span></span>
+  <span class="opts"><span class="opt pick"><span class="sq"><svg><use href="#n-sliders"/></svg></span><span>Sliders</span></span><span class="opt"><span class="sq"><svg><use href="#n-cal"/></svg></span><span>Day note</span></span><span class="opt"><span class="sq"><svg><use href="#n-cup"/></svg></span><span>Cup</span></span></span>
+  <span class="sep"></span>
+  <span class="lab">Cycle tracking<small>a crosshair means nothing here</small></span><span class="opt cur"><span class="sq"><svg><use href="#c-cyc"/></svg></span></span>
+  <span class="opts"><span class="opt pick"><span class="sq"><svg><use href="#n-drop"/></svg></span><span>Drop</span></span><span class="opt"><span class="sq"><svg><use href="#n-calDrop"/></svg></span><span>Calendar drop</span></span><span class="opt"><span class="sq"><svg><use href="#n-loop"/></svg></span><span>Cycle arrows</span></span></span>
+  <span class="sep"></span>
+  <span class="lab">Theme<small>a sun reads as "light" only</small></span><span class="opt cur"><span class="sq"><svg><use href="#c-sun"/></svg></span></span>
+  <span class="opts"><span class="opt pick"><span class="sq"><svg><use href="#n-half"/></svg></span><span>Half circle</span></span><span class="opt"><span class="sq"><svg><use href="#n-moonsun"/></svg></span><span>Moon and star</span></span></span>
+  <span class="sep"></span>
+  <span class="lab">Tap feedback<small>a hand looks like "tap here"</small></span><span class="opt cur"><span class="sq"><svg><use href="#c-tap"/></svg></span></span>
+  <span class="opts"><span class="opt pick"><span class="sq"><svg><use href="#n-buzz"/></svg></span><span>Phone buzz</span></span><span class="opt"><span class="sq"><svg><use href="#n-wave"/></svg></span><span>Vibration</span></span></span>
+  <span class="sep"></span>
+  <span class="lab">Show the guide again<small>a closed book is vague</small></span><span class="opt cur"><span class="sq"><svg><use href="#c-guide"/></svg></span></span>
+  <span class="opts"><span class="opt pick"><span class="sq"><svg><use href="#n-help"/></svg></span><span>Question mark</span></span><span class="opt"><span class="sq"><svg><use href="#n-play"/></svg></span><span>Play</span></span><span class="opt"><span class="sq"><svg><use href="#n-sign"/></svg></span><span>Signpost</span></span></span>
+  <span class="sep"></span>
+  <span class="lab">Add to Home Screen<small>a plus box looks like "add a log"</small></span><span class="opt cur"><span class="sq"><svg><use href="#c-home"/></svg></span></span>
+  <span class="opts"><span class="opt pick"><span class="sq"><svg><use href="#n-share"/></svg></span><span>Safari Share</span></span><span class="opt"><span class="sq"><svg><use href="#n-phoneplus"/></svg></span><span>Phone plus</span></span><span class="opt"><span class="sq"><svg><use href="#n-grid"/></svg></span><span>App grid</span></span></span>
+  <span class="sep"></span>
+  <span class="lab">About Tide<small>fine, but generic</small></span><span class="opt cur"><span class="sq"><svg><use href="#c-info"/></svg></span></span>
+  <span class="opts"><span class="opt pick"><span class="sq" style="background:#2F4A62;padding:0;overflow:hidden"><svg width="40" height="40" style="width:40px;height:40px"><use href="#wv"/></svg></span><span>Tide icon</span></span><span class="opt"><span class="sq"><svg><use href="#c-info"/></svg></span><span>Keep "i"</span></span></span>
+</div>
+
+<h2 class="t">3. The picks in place</h2>
+<div class="row">
+  <div class="phone" style="height:980px"><div class="scr">
+    <p class="gh" style="margin-top:0">Tracking</p>
+    <div class="grp">
+      <div class="r"><span class="i"><svg><use href="#n-pulse"/></svg></span><b>Symptoms</b><span class="chev">›</span></div>
+      <div class="r"><span class="i"><svg><use href="#n-sliders"/></svg></span><b>Daily context</b><span class="chev">›</span></div>
+      <div class="r"><span class="i"><svg><use href="#n-drop"/></svg></span><b>Cycle tracking</b></div>
+    </div>
+    <p class="gh">Reminder</p>
+    <div class="grp"><div class="r"><span class="i"><svg><use href="#c-bell"/></svg></span><b>Daily reminder</b></div><div class="r"><span class="i"><svg><use href="#c-clock"/></svg></span><b>Time</b></div></div>
+    <p class="gh">Privacy</p>
+    <div class="grp"><div class="r"><span class="i"><svg><use href="#c-lock"/></svg></span><b>App lock</b><span class="chev">›</span></div></div>
+    <p class="gh">Appearance</p>
+    <div class="grp"><div class="r"><span class="i"><svg><use href="#n-half"/></svg></span><b>Theme</b></div><div class="r"><span class="i"><svg><use href="#n-buzz"/></svg></span><b>Tap feedback</b></div></div>
+    <p class="gh">Your data</p>
+    <div class="grp"><div class="r"><span class="i"><svg><use href="#c-up"/></svg></span><b>Back up</b><span class="chev">›</span></div><div class="r"><span class="i"><svg><use href="#c-down"/></svg></span><b>Restore from backup</b><span class="chev">›</span></div><div class="r"><span class="i"><svg><use href="#c-doc"/></svg></span><b>Doctor report</b><span class="chev">›</span></div></div>
+    <p class="gh">Help</p>
+    <div class="grp"><div class="r"><span class="i"><svg><use href="#n-help"/></svg></span><b>Show the guide again</b><span class="chev">›</span></div><div class="r"><span class="i"><svg><use href="#n-share"/></svg></span><b>Add to Home Screen</b><span class="chev">›</span></div><div class="r"><span class="i" style="padding:0;overflow:hidden;background:#2F4A62"><svg width="32" height="32" style="width:32px;height:32px"><use href="#wv"/></svg></span><b>About Tide</b><span class="chev">›</span></div></div>
+  </div></div>
+  <div class="phone dark" style="height:980px"><div class="scr">
+    <p class="gh" style="margin-top:0">Tracking</p>
+    <div class="grp">
+      <div class="r"><span class="i"><svg><use href="#n-pulse"/></svg></span><b>Symptoms</b><span class="chev">›</span></div>
+      <div class="r"><span class="i"><svg><use href="#n-sliders"/></svg></span><b>Daily context</b><span class="chev">›</span></div>
+      <div class="r"><span class="i"><svg><use href="#n-drop"/></svg></span><b>Cycle tracking</b></div>
+    </div>
+    <p class="gh">Reminder</p>
+    <div class="grp"><div class="r"><span class="i"><svg><use href="#c-bell"/></svg></span><b>Daily reminder</b></div><div class="r"><span class="i"><svg><use href="#c-clock"/></svg></span><b>Time</b></div></div>
+    <p class="gh">Privacy</p>
+    <div class="grp"><div class="r"><span class="i"><svg><use href="#c-lock"/></svg></span><b>App lock</b><span class="chev">›</span></div></div>
+    <p class="gh">Appearance</p>
+    <div class="grp"><div class="r"><span class="i"><svg><use href="#n-half"/></svg></span><b>Theme</b></div><div class="r"><span class="i"><svg><use href="#n-buzz"/></svg></span><b>Tap feedback</b></div></div>
+    <p class="gh">Your data</p>
+    <div class="grp"><div class="r"><span class="i"><svg><use href="#c-up"/></svg></span><b>Back up</b><span class="chev">›</span></div><div class="r"><span class="i"><svg><use href="#c-down"/></svg></span><b>Restore from backup</b><span class="chev">›</span></div><div class="r"><span class="i"><svg><use href="#c-doc"/></svg></span><b>Doctor report</b><span class="chev">›</span></div></div>
+    <p class="gh">Help</p>
+    <div class="grp"><div class="r"><span class="i"><svg><use href="#n-help"/></svg></span><b>Show the guide again</b><span class="chev">›</span></div><div class="r"><span class="i"><svg><use href="#n-share"/></svg></span><b>Add to Home Screen</b><span class="chev">›</span></div><div class="r"><span class="i" style="padding:0;overflow:hidden;background:#2F4A62"><svg width="32" height="32" style="width:32px;height:32px"><use href="#wv"/></svg></span><b>About Tide</b><span class="chev">›</span></div></div>
+  </div></div>
+</div>
+</body>
+</html>

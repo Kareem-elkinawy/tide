@@ -4,3 +4,6 @@ interface ImportMetaEnv {
   /** Public half of the push key pair. Not secret. */
   readonly VITE_VAPID_PUBLIC_KEY?: string
 }
+
+/** The day this version was built, set in vite.config.ts. */
+declare const __BUILD_DATE__: string

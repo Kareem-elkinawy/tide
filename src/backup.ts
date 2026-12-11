@@ -5,7 +5,16 @@ import { readSymptomPrefs, writeSymptomPrefs } from './symptoms'
 import { timer } from './timer'
 import { readContextPrefs, writeContextPrefs, saveDay, type DayContext } from './context'
 
-export async function exportBackup() {
+/** When she last saved a backup (ms), or 0 if never. Kept so the profile can remind her. */
+export const LAST_BACKUP_KEY = 'tide.lastBackup'
+export const lastBackup = () => Number(localStorage.getItem(LAST_BACKUP_KEY) || 0)
+const markBackedUp = () => {
+  localStorage.setItem(LAST_BACKUP_KEY, String(Date.now()))
+  window.dispatchEvent(new StorageEvent('storage', { key: LAST_BACKUP_KEY }))
+}
+
+/** Saves everything as a file. Returns false if she cancelled the share sheet. */
+export async function exportBackup(): Promise<boolean> {
   const logs = await db.logs.toArray()
   const days = await db.days.toArray()
   const body = JSON.stringify({ app: 'tide', version: 5, exportedAt: new Date().toISOString(), logs, days, symptoms: readSymptomPrefs(), context: readContextPrefs() }, null, 2)
@@ -16,9 +25,10 @@ export async function exportBackup() {
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] })
-      return
+      markBackedUp()
+      return true
     } catch (e) {
-      if ((e as Error).name === 'AbortError') return
+      if ((e as Error).name === 'AbortError') return false
     }
   }
   const a = document.createElement('a')
@@ -26,6 +36,8 @@ export async function exportBackup() {
   a.download = name
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  markBackedUp()
+  return true
 }
 
 /** Backups made before version 3 stored pain from 0 to 10. */
